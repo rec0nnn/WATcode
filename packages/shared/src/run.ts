@@ -1,0 +1,73 @@
+import { z } from 'zod';
+import { LANGUAGE_LEVELS } from './languages.ts';
+
+/** Hard cap on submitted source size; anything larger is rejected before it reaches the queue. */
+export const MAX_CODE_BYTES = 64 * 1024;
+
+export const runRequestSchema = z.object({
+  language: z.enum(LANGUAGE_LEVELS),
+  code: z.string().max(MAX_CODE_BYTES),
+});
+export type RunRequest = z.infer<typeof runRequestSchema>;
+
+/**
+ * Final outcome of one sandbox run.
+ * - ok:             the program ran to completion (individual tests may still have failed)
+ * - compile_error:  syntax / language-level error before anything ran
+ * - runtime_error:  the program raised an error while running
+ * - timeout / memory_limit / output_limit: a sandbox limit was hit and the run was stopped
+ * - internal_error: something went wrong on our side, not in the student's code
+ */
+export const RUN_STATUSES = [
+  'ok',
+  'compile_error',
+  'runtime_error',
+  'timeout',
+  'memory_limit',
+  'output_limit',
+  'internal_error',
+] as const;
+export type RunStatus = (typeof RUN_STATUSES)[number];
+
+export const testResultSchema = z.object({
+  name: z.string(),
+  /** hidden/public tests come from the problem; student tests are the user's own check-expects. */
+  kind: z.enum(['public', 'hidden', 'student']),
+  passed: z.boolean(),
+  /** Omitted for hidden tests so they can't be reverse-engineered from the feedback. */
+  expected: z.string().optional(),
+  actual: z.string().optional(),
+  error: z.string().optional(),
+});
+export type TestResult = z.infer<typeof testResultSchema>;
+
+export const runResultSchema = z.object({
+  status: z.enum(RUN_STATUSES),
+  /** What the program printed / the values of its top-level expressions. */
+  output: z.string(),
+  outputTruncated: z.boolean(),
+  error: z.string().optional(),
+  tests: z.array(testResultSchema),
+  durationMs: z.number().int().nonnegative(),
+});
+export type RunResult = z.infer<typeof runResultSchema>;
+
+/** A human-readable label for each status, shared by the UI and the API docs. */
+export const STATUS_LABELS: Record<RunStatus, string> = {
+  ok: 'Ran successfully',
+  compile_error: 'Syntax error',
+  runtime_error: 'Runtime error',
+  timeout: 'Time limit exceeded',
+  memory_limit: 'Memory limit exceeded',
+  output_limit: 'Output limit exceeded',
+  internal_error: 'Internal error',
+};
+
+/** One problem test as stored with the problem: a single check form such as check-expect. */
+export const problemTestSchema = z.object({
+  name: z.string().min(1),
+  /** public tests show expected/actual on failure; hidden tests only show pass/fail. */
+  kind: z.enum(['public', 'hidden']),
+  check: z.string().min(1),
+});
+export type ProblemTest = z.infer<typeof problemTestSchema>;
