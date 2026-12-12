@@ -1,0 +1,22 @@
+{
+  "name": "racket-practice",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @rp/api",
+    "dev:worker": "npm run dev -w @rp/worker",
+    "dev:web": "npm run dev -w @rp/web",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}
