@@ -1,0 +1,145 @@
+# Racket Practice: the whole stack with one command.
+#
+#   docker compose up --build        then open http://localhost:8080
+#
+# Networks keep each service reachable only by the services that need it:
+#   edge     web <-> api                       (the only network with a published port)
+#   backend  api, worker <-> redis, postgres   (internal: no route to the internet)
+#   docker   worker <-> docker-proxy           (internal: the only path to Docker)
+name: racket-practice
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - '${WEB_PORT:-8080}:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [edge]
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      args: { APP: api }
+    environment:
+      REDIS_URL: redis://redis:6379
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/health']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks: [edge, backend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      args: { APP: worker }
+    environment:
+      REDIS_URL: redis://redis:6379
+      # dockerode reads DOCKER_HOST: the worker talks to the filtering proxy, never the socket.
+      DOCKER_HOST: tcp://docker-proxy:2375
+      SANDBOX_IMAGE: racket-practice-sandbox:latest
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      redis:
+        condition: service_healthy
+      docker-proxy:
+        condition: service_started
+      sandbox:
+        condition: service_completed_successfully
+    networks: [backend, docker]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  # Builds the sandbox image that the worker starts one throwaway container from per run, and
+  # checks it can grade a trivial program. It exits immediately; it never serves anything.
+  sandbox:
+    build: ./sandbox
+    image: racket-practice-sandbox:latest
+    network_mode: none
+    entrypoint: ['sh', '-c']
+    command:
+      - >-
+        echo '{"nonce":"N","language":"bsl","code":"(check-expect 1 1)","tests":[]}'
+        | racket /opt/harness/runner.rkt | grep -q '"passed":true'
+    restart: 'no'
+
+  # Filters the Docker API so the worker can only manage containers: no images, volumes,
+  # networks, exec, swarm or system calls. Only the worker can reach it (docker network).
+  docker-proxy:
+    image: tecnativa/docker-socket-proxy:v0.4.2
+    environment:
+      CONTAINERS: 1
+      POST: 1
+      ALLOW_START: 1
+      ALLOW_STOP: 1
+      ALLOW_RESTARTS: 0
+      EXEC: 0
+      IMAGES: 0
+      NETWORKS: 0
+      VOLUMES: 0
+      BUILD: 0
+      SYSTEM: 0
+      INFO: 0
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [docker]
+    read_only: true
+    tmpfs: [/run, /tmp]
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--save', '']
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - redis-data:/data
+    networks: [backend]
+    restart: unless-stopped
+
+  # Not used until milestone 2 (problems, submissions, users), but part of the stack from day 1.
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-racket_practice}
+      POSTGRES_USER: ${POSTGRES_USER:-racket}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-in-dotenv}
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    networks: [backend]
+    restart: unless-stopped
+
+networks:
+  edge: {}
+  backend:
+    internal: true
+  docker:
+    internal: true
+
+volumes:
+  redis-data: {}
+  postgres-data: {}
