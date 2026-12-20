@@ -8,7 +8,8 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test:integration": "vitest run --dir test"
+    "test": "vitest run test/unit",
+    "test:integration": "vitest run test/integration"
   },
   "devDependencies": {
     "@types/dockerode": "^4.0.2"
