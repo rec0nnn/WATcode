@@ -10,6 +10,7 @@ import {
 import { runCode } from './api.ts';
 import { ResultPanel } from './components/ResultPanel.tsx';
 import { monaco, RACKET_LANGUAGE_ID } from './editor/monaco.ts';
+import { installRacketEnter } from './editor/racket-editing.ts';
 
 const STARTER = `;; Welcome to Racket Practice!
 ;; Press "Run" (or Ctrl+Enter) to run this program.
@@ -81,6 +82,7 @@ export function App() {
   useEffect(() => () => abortRef.current?.abort(), []);
 
   const onMount: OnMount = (editor) => {
+    installRacketEnter(editor);
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, () => {
       void runRef.current();
     });
@@ -140,6 +142,11 @@ export function App() {
                 scrollBeyondLastLine: false,
                 automaticLayout: true,
                 matchBrackets: 'always',
+                // Like DrRacket: students type their own closing brackets and quotes. Auto-inserted
+                // closers get carried onto new lines by Enter and then duplicated or skipped as
+                // students type, which is confusing in bracket-heavy Racket code.
+                autoClosingBrackets: 'never',
+                autoClosingQuotes: 'never',
                 bracketPairColorization: { enabled: true },
               }}
             />
