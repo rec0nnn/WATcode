@@ -1,14 +1,48 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './editor/monaco.ts';
-import { App } from './App.tsx';
+import { createBrowserRouter, RouterProvider } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { Layout } from './pages/Layout.tsx';
+import { NotFoundPage } from './pages/NotFoundPage.tsx';
+import { ProblemsPage } from './pages/ProblemsPage.tsx';
 import './styles.css';
+
+// Pages with the code editor load on demand: Monaco is most of the app's weight, and the
+// problem list doesn't need it.
+const ProblemPage = lazy(() =>
+  import('./pages/ProblemPage.tsx').then((m) => ({ default: m.ProblemPage })),
+);
+const PlaygroundPage = lazy(() =>
+  import('./pages/PlaygroundPage.tsx').then((m) => ({ default: m.PlaygroundPage })),
+);
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    // Problems change only on deploy, so there's no need to refetch them all the time.
+    queries: { staleTime: 5 * 60_000, refetchOnWindowFocus: false, retry: 1 },
+  },
+});
+
+const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <Layout />,
+    children: [
+      { index: true, element: <ProblemsPage /> },
+      { path: 'problems/:slug', element: <ProblemPage /> },
+      { path: 'playground', element: <PlaygroundPage /> },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]);
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root element missing from index.html');
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <QueryClientProvider client={queryClient}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>
   </StrictMode>,
 );

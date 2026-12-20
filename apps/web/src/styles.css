@@ -48,12 +48,45 @@ h3 {
   background: var(--navy);
   color: #fff;
   padding: 0.75rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 2rem;
 }
 
-.topbar h1 {
+.brand {
+  color: #fff;
+  text-decoration: none;
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: 0.01em;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.topbar nav a {
+  color: #c9d1e3;
+  text-decoration: none;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
+  font-size: 0.95rem;
+}
+
+.topbar nav a:hover {
+  color: #fff;
+}
+
+.topbar nav a.active {
+  color: var(--navy);
+  background: var(--accent);
+  font-weight: 600;
+}
+
+a:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .logo {
@@ -123,6 +156,50 @@ button.primary:disabled {
   cursor: progress;
 }
 
+button.secondary {
+  font: inherit;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+button.secondary:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+button.secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.link {
+  font: inherit;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+button.link.danger {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.confirm {
+  font-size: 0.85rem;
+}
+
 button:focus-visible,
 select:focus-visible {
   outline: 3px solid var(--accent);
@@ -142,6 +219,13 @@ select:focus-visible {
 
 .results-pane h2 {
   font-size: 1rem;
+}
+
+.results-pane h3 .count {
+  text-transform: none;
+  letter-spacing: normal;
+  font-weight: 400;
+  margin-left: 0.4rem;
 }
 
 .results-pane h3 {
@@ -313,4 +397,192 @@ code {
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
+}
+
+/* ---------- Pages ---------- */
+
+.page {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+}
+
+.page-head h1 {
+  font-size: 1.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.page-head p {
+  margin: 0 0 1.5rem;
+  max-width: 60ch;
+  line-height: 1.5;
+}
+
+.page-pending {
+  padding: 2rem 1.5rem;
+}
+
+.editor-loading {
+  padding: 1rem;
+}
+
+.topic h2 {
+  font-size: 1rem;
+  margin: 1.75rem 0 0.6rem;
+}
+
+.problem-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.problem-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.problem-card:hover {
+  border-color: var(--navy);
+}
+
+.problem-title {
+  font-weight: 600;
+}
+
+.solved {
+  color: var(--good);
+  margin-right: 0.5rem;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.pill {
+  font-size: 0.75rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.pill.easy {
+  color: var(--good);
+  background: var(--good-bg);
+  border-color: transparent;
+}
+
+.pill.medium {
+  color: var(--mixed);
+  background: var(--mixed-bg);
+  border-color: transparent;
+}
+
+.pill.hard {
+  color: var(--bad);
+  background: var(--bad-bg);
+  border-color: transparent;
+}
+
+/* ---------- Problem page ---------- */
+
+.problem-layout {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) minmax(0, 3fr);
+  gap: 1rem;
+  padding: 1rem 1.5rem 1.5rem;
+}
+
+@media (max-width: 1000px) {
+  .problem-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.statement {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1.25rem 1.5rem;
+  line-height: 1.55;
+  align-self: start;
+}
+
+.statement h1 {
+  font-size: 1.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.statement h2 {
+  font-size: 1rem;
+  margin: 1.5rem 0 0.5rem;
+}
+
+.breadcrumb {
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.breadcrumb a {
+  color: var(--navy);
+}
+
+.markdown pre,
+.examples pre {
+  background: #fafaf7;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.markdown :not(pre) > code {
+  background: #f0eee7;
+  border-radius: 4px;
+  padding: 0.05rem 0.3rem;
+  font-size: 0.9em;
+}
+
+.examples {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.examples .muted {
+  font-size: 0.85rem;
+}
+
+.work {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.work .editor {
+  height: 55vh;
 }

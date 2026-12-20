@@ -1,4 +1,4 @@
-import type { RunRequest, RunView } from '@rp/shared';
+import type { ProblemDetail, ProblemSummary, RunRequest, RunView } from '@rp/shared';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -58,3 +58,9 @@ export async function runCode(
   }
   throw new ApiError(504, 'The run is taking too long. Please try again.');
 }
+
+export const getProblems = (signal?: AbortSignal) =>
+  request<ProblemSummary[]>('/api/problems', signal ? { signal } : {});
+
+export const getProblem = (slug: string, signal?: AbortSignal) =>
+  request<ProblemDetail>(`/api/problems/${encodeURIComponent(slug)}`, signal ? { signal } : {});
