@@ -4,3 +4,5 @@ coverage
 package-lock.json
 *.rkt
 apps/web/nginx
+# Written by drizzle-kit
+packages/db/drizzle

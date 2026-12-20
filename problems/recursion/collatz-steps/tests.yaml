@@ -1,0 +1,19 @@
+tests:
+  - name: one is already done
+    kind: public
+    check: (check-expect (collatz-steps 1) 0)
+  - name: six takes eight steps
+    kind: public
+    check: (check-expect (collatz-steps 6) 8)
+  - name: two
+    kind: hidden
+    check: (check-expect (collatz-steps 2) 1)
+  - name: a power of two
+    kind: hidden
+    check: (check-expect (collatz-steps 64) 6)
+  - name: an odd start
+    kind: hidden
+    check: (check-expect (collatz-steps 7) 16)
+  - name: a long chain
+    kind: hidden
+    check: (check-expect (collatz-steps 27) 111)

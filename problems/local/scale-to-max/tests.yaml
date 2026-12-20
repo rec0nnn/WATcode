@@ -1,0 +1,19 @@
+tests:
+  - name: empty list
+    kind: public
+    check: (check-expect (scale-to-max empty) empty)
+  - name: powers of two
+    kind: public
+    check: (check-expect (scale-to-max (list 1 2 4)) (list 0.25 0.5 1))
+  - name: one number
+    kind: hidden
+    check: (check-expect (scale-to-max (list 7)) (list 1))
+  - name: the maximum is in the middle
+    kind: hidden
+    check: (check-expect (scale-to-max (list 5 10 2)) (list 1/2 1 1/5))
+  - name: ties
+    kind: hidden
+    check: (check-expect (scale-to-max (list 3 3)) (list 1 1))
+  - name: a long list
+    kind: hidden
+    check: (check-expect (length (scale-to-max (build-list 20000 add1))) 20000)

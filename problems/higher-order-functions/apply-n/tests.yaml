@@ -1,0 +1,19 @@
+tests:
+  - name: zero times
+    kind: public
+    check: (check-expect (apply-n add1 0 10) 10)
+  - name: add one three times
+    kind: public
+    check: (check-expect (apply-n add1 3 10) 13)
+  - name: squaring twice
+    kind: hidden
+    check: (check-expect (apply-n sqr 2 3) 81)
+  - name: works on lists
+    kind: hidden
+    check: (check-expect (apply-n rest 2 (list 1 2 3 4)) (list 3 4))
+  - name: works on strings
+    kind: hidden
+    check: (check-expect (apply-n string-upcase 1 "shout") "SHOUT")
+  - name: many applications
+    kind: hidden
+    check: (check-expect (apply-n sub1 1000 1000) 0)

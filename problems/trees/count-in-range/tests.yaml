@@ -1,0 +1,19 @@
+tests:
+  - name: empty tree
+    kind: public
+    check: (check-expect (count-in-range 0 10 empty) 0)
+  - name: only the root is in range
+    kind: public
+    check: (check-expect (count-in-range 3 7 (make-node 5 (make-node 2 empty empty) (make-node 8 empty empty))) 1)
+  - name: bounds are inclusive
+    kind: hidden
+    check: (check-expect (count-in-range 2 8 (make-node 5 (make-node 2 empty empty) (make-node 8 empty empty))) 3)
+  - name: a range below every key
+    kind: hidden
+    check: (check-expect (count-in-range -10 0 (make-node 5 (make-node 2 empty empty) (make-node 8 empty empty))) 0)
+  - name: a deeper tree
+    kind: hidden
+    check: (check-expect (count-in-range 4 13 (make-node 10 (make-node 4 (make-node 1 empty empty) (make-node 6 empty (make-node 7 empty empty))) (make-node 15 (make-node 12 empty (make-node 13 empty empty)) (make-node 20 empty empty)))) 6)
+  - name: a range with one key
+    kind: hidden
+    check: (check-expect (count-in-range 7 7 (make-node 10 (make-node 4 (make-node 1 empty empty) (make-node 6 empty (make-node 7 empty empty))) (make-node 15 empty empty))) 1)

@@ -1,0 +1,19 @@
+tests:
+  - name: empty list
+    kind: public
+    check: (check-expect (count-longer empty 5) 0)
+  - name: tea time
+    kind: public
+    check: (check-expect (count-longer (list "tea" "biscuit" "jam" "crumpet") 3) 2)
+  - name: exactly k characters is not longer
+    kind: hidden
+    check: (check-expect (count-longer (list "abc" "abcd") 3) 1)
+  - name: every word counts
+    kind: hidden
+    check: (check-expect (count-longer (list "kiwi" "mango" "lime") 0) 3)
+  - name: empty strings
+    kind: hidden
+    check: (check-expect (count-longer (list "" "" "a") 0) 1)
+  - name: nothing is long enough
+    kind: hidden
+    check: (check-expect (count-longer (list "fig" "pear") 10) 0)

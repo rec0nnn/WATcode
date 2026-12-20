@@ -1,0 +1,19 @@
+tests:
+  - name: on time
+    kind: public
+    check: (check-expect (fine (make-loan "Dune" 0)) 0)
+  - name: four days late
+    kind: public
+    check: (check-expect (fine (make-loan "Emma" 4)) 100)
+  - name: returned early
+    kind: hidden
+    check: (check-expect (fine (make-loan "Ulysses" -3)) 0)
+  - name: one day late
+    kind: hidden
+    check: (check-expect (fine (make-loan "Beloved" 1)) 25)
+  - name: right at the cap
+    kind: hidden
+    check: (check-expect (fine (make-loan "Middlemarch" 20)) 500)
+  - name: past the cap
+    kind: hidden
+    check: (check-expect (fine (make-loan "War and Peace" 365)) 500)

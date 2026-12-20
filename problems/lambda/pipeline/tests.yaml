@@ -1,0 +1,20 @@
+tests:
+  - name: empty pipeline
+    kind: public
+    check: (check-expect ((pipeline empty) 5) 5)
+  - name: add one, then square
+    kind: public
+    check: (check-expect ((pipeline (list add1 sqr)) 3) 16)
+  - name: order matters
+    kind: hidden
+    check: (check-expect ((pipeline (list sqr add1)) 3) 10)
+  - name: one function
+    kind: hidden
+    check: (check-expect ((pipeline (list string-length)) "four") 4)
+  - name: changing types along the way
+    kind: hidden
+    # Quoted: in YAML an unquoted " #" starts a comment.
+    check: '(check-expect ((pipeline (list string-length even?)) "four") #true)'
+  - name: a pipeline can be reused
+    kind: hidden
+    check: (check-expect (map (pipeline (list add1 add1)) (list 1 2 3)) (list 3 4 5))
