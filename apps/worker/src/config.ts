@@ -1,0 +1,21 @@
+import { z } from 'zod';
+
+const schema = z.object({
+  REDIS_URL: z.url().default('redis://localhost:6379'),
+  /** Image built from sandbox/Dockerfile. */
+  SANDBOX_IMAGE: z.string().min(1).default('racket-practice-sandbox:dev'),
+  /** Runs handled at once by this worker process. Scale out with more worker replicas. */
+  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(2),
+  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+});
+
+export type WorkerConfig = z.infer<typeof schema>;
+
+/** Read and validate configuration from the environment. Throws with every problem listed. */
+export function loadConfig(env: NodeJS.ProcessEnv = process.env): WorkerConfig {
+  const parsed = schema.safeParse(env);
+  if (!parsed.success) {
+    throw new Error(`Invalid worker configuration:\n${z.prettifyError(parsed.error)}`);
+  }
+  return parsed.data;
+}
