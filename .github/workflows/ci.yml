@@ -17,6 +17,19 @@ jobs:
     name: Lint, types and unit tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # A throwaway Postgres for the data store's tests (packages/db).
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: racket_practice_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 3s
+          --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://postgres:test@localhost:5432/racket_practice_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,7 +57,9 @@ jobs:
       - run: npm ci
       - name: Build sandbox image
         run: docker build -t racket-practice-sandbox:dev sandbox
-      - name: Run integration tests
+      - name: Sandbox limit tests
         run: npm run test:integration --workspace=@rp/runner
+      - name: Every problem's solution passes and its starter does not
+        run: npm run test:integration --workspace=@rp/problems
       - name: No sandbox containers left behind
         run: test -z "$(docker ps -aq --filter label=racket-practice.sandbox=1)"
