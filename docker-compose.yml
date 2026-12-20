@@ -8,6 +8,9 @@
 #   docker   worker <-> docker-proxy           (internal: the only path to Docker)
 name: racket-practice
 
+# Every Node service reaches Postgres with the same URL, built from the POSTGRES_* settings.
+x-database-url: &database-url postgres://${POSTGRES_USER:-racket}:${POSTGRES_PASSWORD:-change-me-in-dotenv}@postgres:5432/${POSTGRES_DB:-racket_practice}
+
 services:
   web:
     build:
@@ -26,11 +29,14 @@ services:
       context: .
       args: { APP: api }
     environment:
+      DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379
       LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
       redis:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:3000/api/health']
       interval: 5s
@@ -47,6 +53,7 @@ services:
       context: .
       args: { APP: worker }
     environment:
+      DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379
       # dockerode reads DOCKER_HOST: the worker talks to the filtering proxy, never the socket.
       DOCKER_HOST: tcp://docker-proxy:2375
@@ -60,11 +67,31 @@ services:
         condition: service_started
       sandbox:
         condition: service_completed_successfully
+      migrate:
+        condition: service_completed_successfully
     networks: [backend, docker]
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
     restart: unless-stopped
+
+  # Applies database migrations and syncs the problem bank (problems/) into Postgres, then exits.
+  # The api and worker only start once it has succeeded.
+  migrate:
+    build:
+      context: .
+      args: { APP: migrate }
+    environment:
+      DATABASE_URL: *database-url
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    restart: 'no'
 
   # Builds the sandbox image that the worker starts one throwaway container from per run, and
   # checks it can grade a trivial program. It exits immediately; it never serves anything.
@@ -116,7 +143,7 @@ services:
     networks: [backend]
     restart: unless-stopped
 
-  # Not used until milestone 2 (problems, submissions, users), but part of the stack from day 1.
+  # Problems, their tests, and every submission with its result.
   postgres:
     image: postgres:18-alpine
     environment:

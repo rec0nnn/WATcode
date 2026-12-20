@@ -1,18 +1,20 @@
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 import { z } from 'zod';
+import type { ApiStore } from '@rp/db';
 import { MAX_CODE_BYTES, runRequestSchema } from '@rp/shared';
 import type { RunQueue } from './run-queue.ts';
 
 export interface AppDeps {
   runQueue: RunQueue;
+  store: ApiStore;
   logger?: FastifyServerOptions['logger'];
 }
 
 /**
  * Build the HTTP app. Dependencies are passed in (not imported), so tests can build the app
- * with fakes and exercise it with app.inject() — no network, no Redis.
+ * with fakes and exercise it with app.inject(): no network, no Redis, no Postgres.
  */
-export function buildApp({ runQueue, logger = false }: AppDeps): FastifyInstance {
+export function buildApp({ runQueue, store, logger = false }: AppDeps): FastifyInstance {
   const app = Fastify({
     logger,
     // Reject oversized bodies before they're parsed: code is capped at MAX_CODE_BYTES, plus
@@ -33,6 +35,16 @@ export function buildApp({ runQueue, logger = false }: AppDeps): FastifyInstance
 
   app.get('/api/health', () => ({ ok: true }));
 
+  /** Every problem, in teaching order. */
+  app.get('/api/problems', () => store.listProblems());
+
+  /** One problem: its description, starter code and public examples. Never the solution. */
+  app.get<{ Params: { slug: string } }>('/api/problems/:slug', async (request, reply) => {
+    const problem = await store.getProblem(request.params.slug);
+    if (!problem) return reply.code(404).send({ error: 'Problem not found' });
+    return problem;
+  });
+
   /** Submit code to run. Returns immediately with an id to poll. */
   app.post('/api/runs', async (request, reply) => {
     const parsed = runRequestSchema.safeParse(request.body);
@@ -41,16 +53,33 @@ export function buildApp({ runQueue, logger = false }: AppDeps): FastifyInstance
         .code(400)
         .send({ error: 'Invalid request', details: z.treeifyError(parsed.error) });
     }
-    const id = await runQueue.enqueue(parsed.data);
+    const run = parsed.data;
+
+    let problemId: number | null = null;
+    let language = 'language' in run ? run.language : null;
+    if ('problemSlug' in run) {
+      const problem = await store.findProblemForRun(run.problemSlug);
+      if (!problem) return reply.code(404).send({ error: 'Problem not found' });
+      // A problem always runs in its own language level, whatever the client asks for.
+      problemId = problem.id;
+      language = problem.language;
+    }
+    if (language === null) throw new Error('unreachable: run has neither problem nor language');
+
+    const id = await store.createSubmission({ problemId, language, code: run.code });
+    try {
+      await runQueue.enqueue(id);
+    } catch (err) {
+      // Don't leave a submission that will never run looking "queued" forever.
+      await store.markFailed(id);
+      throw err;
+    }
     return reply.code(202).send({ id });
   });
 
   /** Poll a run: queued -> running -> done (with result) or failed. */
   app.get<{ Params: { id: string } }>('/api/runs/:id', async (request, reply) => {
-    const { id } = request.params;
-    // Job ids are BullMQ's numeric counters; reject anything else before touching Redis.
-    if (!/^\d{1,20}$/.test(id)) return reply.code(404).send({ error: 'Run not found' });
-    const run = await runQueue.get(id);
+    const run = await store.getRunView(request.params.id);
     if (!run) return reply.code(404).send({ error: 'Run not found' });
     return run;
   });

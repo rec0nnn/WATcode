@@ -4,10 +4,16 @@ import { LANGUAGE_LEVELS } from './languages.ts';
 /** Hard cap on submitted source size; anything larger is rejected before it reaches the queue. */
 export const MAX_CODE_BYTES = 64 * 1024;
 
-export const runRequestSchema = z.object({
-  language: z.enum(LANGUAGE_LEVELS),
-  code: z.string().max(MAX_CODE_BYTES),
-});
+const code = z.string().max(MAX_CODE_BYTES);
+
+/**
+ * POST /api/runs. Either a problem (graded against its tests, in the problem's language) or a
+ * playground run in a chosen language. Unknown fields are rejected rather than ignored.
+ */
+export const runRequestSchema = z.union([
+  z.strictObject({ problemSlug: z.string().regex(/^[a-z0-9-]{1,100}$/), code }),
+  z.strictObject({ language: z.enum(LANGUAGE_LEVELS), code }),
+]);
 export type RunRequest = z.infer<typeof runRequestSchema>;
 
 /**
@@ -62,6 +68,15 @@ export const STATUS_LABELS: Record<RunStatus, string> = {
   output_limit: 'Output limit exceeded',
   internal_error: 'Internal error',
 };
+
+/**
+ * A problem is solved when the program ran and every problem test passed. The student's own
+ * check-expects don't count either way: they test the student's understanding, not the problem.
+ */
+export function isSolved(result: RunResult): boolean {
+  const problemTests = result.tests.filter((t) => t.kind !== 'student');
+  return result.status === 'ok' && problemTests.length > 0 && problemTests.every((t) => t.passed);
+}
 
 /** One problem test as stored with the problem: a single check form such as check-expect. */
 export const problemTestSchema = z.object({

@@ -1,11 +1,14 @@
+import { createDb, createStore } from '@rp/db';
 import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { createBullRunQueue } from './run-queue.ts';
 
 const config = loadConfig();
+const { db, close: closeDb } = createDb(config.DATABASE_URL);
 const runQueue = createBullRunQueue(config.REDIS_URL);
 const app = buildApp({
   runQueue,
+  store: createStore(db),
   logger: { level: config.LOG_LEVEL, base: { service: 'api' } },
 });
 
@@ -15,6 +18,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
     void app
       .close()
       .then(() => runQueue.close())
+      .then(() => closeDb())
       .then(() => process.exit(0));
   });
 }

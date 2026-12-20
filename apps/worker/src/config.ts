@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 const schema = z.object({
+  DATABASE_URL: z.url(),
   REDIS_URL: z.url().default('redis://localhost:6379'),
   /** Image built from sandbox/Dockerfile. */
   SANDBOX_IMAGE: z.string().min(1).default('racket-practice-sandbox:dev'),

@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@rp/db": "^0.0.0",
     "@rp/runner": "^0.0.0",
     "@rp/shared": "^0.0.0",
     "bullmq": "^6.9.0",
