@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
 import type Docker from 'dockerode';
+import type { ContainerCreateOptions } from 'dockerode';
 import type { LanguageLevel, ProblemTest, RunResult } from '@rp/shared';
 import { buildContainerSpec, SANDBOX_LABEL } from './container-spec.ts';
 import { createDemuxer } from './demux.ts';
 import { DEFAULT_LIMITS, type SandboxLimits } from './limits.ts';
 import { failureResult, parseHarnessOutput, redactHidden } from './result.ts';
+import { writeStdin } from './stdin.ts';
 
 export interface SandboxJob {
   language: LanguageLevel;
@@ -17,6 +19,18 @@ export interface SandboxOptions {
   docker: Docker;
   image: string;
   limits?: SandboxLimits;
+}
+
+/** What happened to a container, before any interpretation of its output. */
+export interface ContainerOutcome {
+  stdout: string;
+  stderr: string;
+  exitCode: number;
+  /** The kernel's OOM killer stopped it for exceeding the cgroup memory limit. */
+  oomKilled: boolean;
+  /** We killed it: it ran past the wall-clock limit, or printed more than streamBytes. */
+  killedFor: 'timeout' | 'output' | null;
+  durationMs: number;
 }
 
 /**
@@ -55,21 +69,27 @@ class CappedCollector extends Writable {
 }
 
 /**
- * Run one submission in a fresh, locked-down container and return its result.
+ * Create a container from `spec`, send `input` as JSON on its stdin, and wait for it to
+ * finish, enforcing the wall-clock and output limits from the worker's side. The container is
+ * always removed.
  *
- * Lifecycle: create -> attach -> start -> write job to stdin -> wait (with a hard wall-clock
- * timer) -> inspect -> remove. The container is always removed, whatever happens.
+ * Lifecycle: create -> attach -> start -> write stdin -> wait (hard timer) -> inspect -> remove.
+ *
+ * This is deliberately generic: the security tests call it with the real container spec but a
+ * shell command in place of the harness, to prove each OS-level control works on its own.
  */
-export async function runInSandbox(job: SandboxJob, opts: SandboxOptions): Promise<RunResult> {
-  const limits = opts.limits ?? DEFAULT_LIMITS;
-  const nonce = randomUUID();
+export async function runContainer(
+  docker: Docker,
+  spec: ContainerCreateOptions,
+  input: Record<string, unknown>,
+  limits: SandboxLimits,
+): Promise<ContainerOutcome> {
   const started = Date.now();
-  const elapsed = () => Date.now() - started;
-
-  const container = await opts.docker.createContainer(buildContainerSpec(opts.image, limits));
+  const container = await docker.createContainer(spec);
   try {
-    // An object rather than a `let`: it is set from callbacks, which TypeScript's narrowing can't see.
-    const run: { killedFor: 'timeout' | 'output' | null } = { killedFor: null };
+    // An object rather than a `let`: it is set from callbacks, which TypeScript's narrowing
+    // can't follow.
+    const run: { killedFor: ContainerOutcome['killedFor'] } = { killedFor: null };
     const kill = (reason: 'timeout' | 'output') => {
       run.killedFor ??= reason;
       container.kill().catch(() => {
@@ -84,19 +104,18 @@ export async function runInSandbox(job: SandboxJob, opts: SandboxOptions): Promi
       kill('output');
     });
 
-    // Attach before starting so no output is missed. `hijack` gives a two-way stream for stdin.
-    const stream = await container.attach({
-      stream: true,
-      hijack: true,
-      stdin: true,
-      stdout: true,
-      stderr: true,
-    });
-    stream.on('data', createDemuxer(stdout, stderr));
-    const streamEnded = new Promise<void>((resolve) => {
-      stream.on('end', resolve);
-      stream.on('close', resolve);
-      stream.on('error', () => {
+    // Output and input use separate connections. `output` only reads and stays open until the
+    // container exits. Input is written by writeStdin() on its own connection, which is then
+    // closed to signal end-of-file. (One two-way connection would need a half-close for that,
+    // and on some transports, e.g. Docker Desktop's Windows named pipe, a half-close tears down
+    // the read side too, losing everything printed after stdin closed.)
+    // Attaching before start means no output is missed.
+    const output = await container.attach({ stream: true, stdout: true, stderr: true });
+    output.on('data', createDemuxer(stdout, stderr));
+    const outputEnded = new Promise<void>((resolve) => {
+      output.on('end', resolve);
+      output.on('close', resolve);
+      output.on('error', () => {
         resolve();
       });
     });
@@ -106,53 +125,76 @@ export async function runInSandbox(job: SandboxJob, opts: SandboxOptions): Promi
       kill('timeout');
     }, limits.wallClockMs);
 
-    const request = {
-      nonce,
-      language: job.language,
-      code: job.code,
-      tests: job.tests,
-      limits: {
-        timeMs: limits.timeMs,
-        memoryMb: limits.programMemoryMb,
-        outputBytes: limits.outputBytes,
-      },
-    };
-    stream.end(JSON.stringify(request));
+    await writeStdin(docker, container.id, JSON.stringify(input));
 
     try {
       await container.wait();
-      // Give the stream a moment to flush the last bytes after the process exits.
-      await Promise.race([streamEnded, new Promise((r) => setTimeout(r, 1_000))]);
+      // Give the stream a moment to deliver its last bytes after the process exits.
+      await Promise.race([outputEnded, new Promise((r) => setTimeout(r, 1_000))]);
     } finally {
       clearTimeout(timer);
     }
 
     const state = (await container.inspect()).State;
-
-    if (run.killedFor === 'timeout') {
-      return failureResult('timeout', 'Time limit exceeded', elapsed());
-    }
-    if (state.OOMKilled) {
-      return failureResult('memory_limit', 'Memory limit exceeded', elapsed());
-    }
-    if (run.killedFor === 'output') {
-      return failureResult('output_limit', 'Output limit exceeded', elapsed());
-    }
-
-    const result = parseHarnessOutput(stdout.text(), nonce);
-    if (!result) {
-      return failureResult(
-        'internal_error',
-        `The grader exited without a result (exit code ${state.ExitCode}).`,
-        elapsed(),
-      );
-    }
-    return redactHidden(result);
+    return {
+      stdout: stdout.text(),
+      stderr: stderr.text(),
+      exitCode: state.ExitCode,
+      oomKilled: state.OOMKilled,
+      killedFor: run.killedFor,
+      durationMs: Date.now() - started,
+    };
   } finally {
     await container.remove({ force: true }).catch(() => {
       /* removed already, or the daemon is gone; the startup sweep will catch it */
     });
   }
+}
+
+/** Run one submission through the grading harness in a fresh, locked-down container. */
+export async function runInSandbox(job: SandboxJob, opts: SandboxOptions): Promise<RunResult> {
+  const limits = opts.limits ?? DEFAULT_LIMITS;
+  const nonce = randomUUID();
+  const request = {
+    nonce,
+    language: job.language,
+    code: job.code,
+    tests: job.tests,
+    limits: {
+      timeMs: limits.timeMs,
+      memoryMb: limits.programMemoryMb,
+      outputBytes: limits.outputBytes,
+    },
+  };
+
+  const outcome = await runContainer(
+    opts.docker,
+    buildContainerSpec(opts.image, limits),
+    request,
+    limits,
+  );
+
+  // Limits enforced outside the harness take priority: if we killed the container, whatever
+  // it printed is incomplete.
+  if (outcome.killedFor === 'timeout') {
+    return failureResult('timeout', 'Time limit exceeded', outcome.durationMs);
+  }
+  if (outcome.oomKilled) {
+    return failureResult('memory_limit', 'Memory limit exceeded', outcome.durationMs);
+  }
+  if (outcome.killedFor === 'output') {
+    return failureResult('output_limit', 'Output limit exceeded', outcome.durationMs);
+  }
+
+  const result = parseHarnessOutput(outcome.stdout, nonce);
+  if (!result) {
+    return failureResult(
+      'internal_error',
+      `The grader exited without a result (exit code ${outcome.exitCode}).`,
+      outcome.durationMs,
+    );
+  }
+  return redactHidden(result);
 }
 
 /**
