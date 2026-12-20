@@ -21,6 +21,11 @@ docker compose up --build
 
 Open <http://localhost:8080>, write some Racket, press **Run** (or Ctrl+Enter).
 
+The editor indents like DrRacket: pressing Enter puts the cursor where the Racket style guide
+expects it (bodies of `define`/`lambda`/`local` indented 2, `cond` clauses and function
+arguments lined up), and **Format Document** (Shift+Alt+F) re-indents the whole program. The
+rules are a small, unit-tested module: `apps/web/src/editor/indent.ts`.
+
 ## Architecture
 
 ```mermaid
