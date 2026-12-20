@@ -71,3 +71,14 @@ export const problemTestSchema = z.object({
   check: z.string().min(1),
 });
 export type ProblemTest = z.infer<typeof problemTestSchema>;
+
+/** Where a run is in its lifecycle, as seen by API clients. */
+export const RUN_STATES = ['queued', 'running', 'done', 'failed'] as const;
+export type RunState = (typeof RUN_STATES)[number];
+
+/** What GET /api/runs/:id returns. `result` is present once state is "done". */
+export interface RunView {
+  id: string;
+  state: RunState;
+  result?: RunResult;
+}
