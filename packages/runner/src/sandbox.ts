@@ -198,14 +198,32 @@ export async function runInSandbox(job: SandboxJob, opts: SandboxOptions): Promi
 }
 
 /**
- * Remove sandbox containers left behind by a worker that crashed mid-run. Called on startup.
- * Returns how many were removed.
+ * How old a sandbox container must be before the sweep treats it as abandoned. A live run is
+ * killed at wallClockMs, so anything much older than that has no worker looking after it.
  */
-export async function removeOrphanSandboxes(docker: Docker): Promise<number> {
-  const orphans = await docker.listContainers({
+export function orphanAgeMs(limits: SandboxLimits = DEFAULT_LIMITS): number {
+  return limits.wallClockMs + 30_000;
+}
+
+/**
+ * Remove sandbox containers left behind by a worker that crashed mid-run (or by a Docker call
+ * that hung). Workers call this on startup and then every minute. Returns how many it removed.
+ *
+ * Only containers older than `olderThanMs` are touched. Several worker replicas share one
+ * Docker host, so "every sandbox container" would include runs other workers are in the middle
+ * of; age is the one signal that is safe without knowing who owns what.
+ */
+export async function removeOrphanSandboxes(
+  docker: Pick<Docker, 'listContainers' | 'getContainer'>,
+  olderThanMs: number = orphanAgeMs(),
+  now: number = Date.now(),
+): Promise<number> {
+  const containers = await docker.listContainers({
     all: true,
     filters: { label: [`${SANDBOX_LABEL}=1`] },
   });
+  // Docker reports `Created` in whole seconds since the epoch.
+  const orphans = containers.filter((c) => now - c.Created * 1000 > olderThanMs);
   await Promise.all(
     orphans.map((c) =>
       docker
