@@ -427,44 +427,9 @@ code {
   padding: 1rem;
 }
 
-.topic h2 {
-  font-size: 1rem;
-  margin: 1.75rem 0 0.6rem;
-}
-
-.problem-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.problem-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 0.8rem 1rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.problem-card:hover {
-  border-color: var(--navy);
-}
-
-.problem-title {
-  font-weight: 600;
-}
-
 .solved {
   color: var(--good);
-  margin-right: 0.5rem;
+  font-weight: 700;
 }
 
 .meta {
@@ -743,4 +708,309 @@ a.button.primary.small {
 
 .verdict.muted {
   color: var(--muted);
+}
+
+/* ---------- Problem list ---------- */
+
+.page.problems-page {
+  max-width: 1180px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .page.problems-page {
+    grid-template-columns: 1fr;
+  }
+
+  .problems-side {
+    order: -1;
+  }
+}
+
+.topic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.chip {
+  font: inherit;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: var(--muted);
+}
+
+.chip.active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #fff;
+}
+
+.chip-count {
+  margin-left: 0.2rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.chip.active .chip-count {
+  color: #c9d1e3;
+}
+
+.chip:focus-visible,
+.sort:focus-visible,
+.search:focus-visible,
+.list-toolbar select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+}
+
+.search {
+  font: inherit;
+  flex: 1 1 14rem;
+  max-width: 20rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.result-count {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+
+.table-wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow-x: auto;
+}
+
+.problem-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.problem-table th {
+  text-align: left;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--muted);
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.problem-table td {
+  padding: 0.65rem 0.75rem;
+  white-space: nowrap;
+}
+
+/* Alternate row shading, as in most problem lists, for scanning across columns. */
+.problem-table tbody tr:nth-child(even) {
+  background: #faf9f6;
+}
+
+/* The row is the click target: the title's link is stretched over it. */
+.problem-table tbody tr {
+  position: relative;
+}
+
+.problem-table tbody tr:hover {
+  background: #f1efe8;
+}
+
+.row-link {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.row-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.problem-table tbody tr:hover .row-link {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+.col-status {
+  width: 2.5rem;
+  text-align: center;
+}
+
+.col-number {
+  width: 3.5rem;
+}
+
+.col-title {
+  white-space: normal;
+}
+
+/* Fixed widths, so filtering or sorting never makes the columns jump around. */
+.problem-table {
+  table-layout: fixed;
+}
+
+.problem-table .col-topic {
+  width: 12rem;
+}
+
+.problem-table .col-difficulty {
+  width: 7.5rem;
+}
+
+.problem-table .col-language {
+  width: 6rem;
+}
+
+.col-language abbr {
+  text-decoration: none;
+  cursor: help;
+}
+
+.sort {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.sort:hover,
+.sort.sorted {
+  color: var(--ink);
+}
+
+.sort-arrow {
+  font-size: 0.65rem;
+  opacity: 0.6;
+}
+
+.sort.sorted .sort-arrow {
+  opacity: 1;
+}
+
+.difficulty {
+  font-weight: 600;
+}
+
+.difficulty.easy {
+  color: var(--good);
+}
+
+.difficulty.medium {
+  color: var(--mixed);
+}
+
+.difficulty.hard {
+  color: var(--bad);
+}
+
+.empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--muted);
+}
+
+@media (max-width: 640px) {
+  .col-topic,
+  .col-language {
+    display: none;
+  }
+}
+
+.progress-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+
+.progress-card h2 {
+  font-size: 1rem;
+  margin: 0 0 0.5rem;
+}
+
+.progress-total {
+  margin: 0 0 0.9rem;
+}
+
+.progress-total strong {
+  font-size: 1.8rem;
+}
+
+.progress-row {
+  margin-bottom: 0.7rem;
+}
+
+.progress-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+.bar {
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.bar.easy {
+  background: var(--good-bg);
+}
+
+.bar.easy span {
+  background: var(--good);
+}
+
+.bar.medium {
+  background: var(--mixed-bg);
+}
+
+.bar.medium span {
+  background: var(--mixed);
+}
+
+.bar.hard {
+  background: var(--bad-bg);
+}
+
+.bar.hard span {
+  background: var(--bad);
 }
