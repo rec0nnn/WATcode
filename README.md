@@ -31,6 +31,12 @@ expects it (bodies of `define`/`lambda`/`local` indented 2, `cond` clauses and f
 arguments lined up), and **Format Document** (Shift+Alt+F) re-indents the whole program. The
 rules are a small, unit-tested module: `apps/web/src/editor/indent.ts`.
 
+The problem list can be filtered by topic, difficulty and (when signed in) solved status,
+searched by title, and sorted by any column. The filters live in the URL, so a filtered list
+can be bookmarked or shared.
+
+![The problem list: topic chips, search, difficulty and status filters, a sortable table, and a progress card](docs/problem-list.jpg)
+
 ## Architecture
 
 ```mermaid
