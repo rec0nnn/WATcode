@@ -6,10 +6,10 @@ submission runs in a throwaway, locked-down container.
 
 ![A problem page: the statement and examples on the left, a solution and its passing tests on the right](docs/screenshot.jpg)
 
-> **Status:** milestone 3 of 6. Students pick a problem, write a solution and get it graded
-> against public and hidden tests. Every run is stored in Postgres, every sandbox limit is
-> enforced and tested, and the worker pool recovers from crashes on its own. Accounts and
-> submission history come next. See [Roadmap](#roadmap).
+> **Status:** milestone 4 of 6. 35 original problems across 7 topics, graded against public and
+> hidden tests. Accounts keep each student's submission history and solved problems. Every
+> sandbox limit is enforced and tested, and the worker pool recovers from crashes on its own.
+> Polish (rate limits on runs, metrics) comes next. See [Roadmap](#roadmap).
 
 ## Quick start
 
@@ -20,9 +20,11 @@ cp .env.example .env          # optional: defaults work for local use
 docker compose up --build
 ```
 
-Open <http://localhost:8080>, pick a problem, write a solution and press **Run** (or
-Ctrl+Enter). The **Playground** runs any program in any teaching language, without a problem.
-Drafts are saved in the browser, so a refresh never loses work.
+Open <http://localhost:8080> and create an account (just a username and password: no email).
+Pick a problem, write a solution and press **Run** (or Ctrl+Enter). Each problem keeps your
+past submissions, and **Open** puts an old one back in the editor. The **Playground** runs any
+program in any teaching language, without a problem. Drafts are saved in the browser, so a
+refresh never loses work. Problems can be read without an account; running code needs one.
 
 The editor indents like DrRacket: pressing Enter puts the cursor where the Racket style guide
 expects it (bodies of `define`/`lambda`/`local` indented 2, `cond` clauses and function
@@ -46,7 +48,7 @@ flowchart LR
 ```
 
 1. The browser sends the code to `POST /api/runs`, naming a problem (or a language, for the
-   playground). The API validates it, **stores a submission in Postgres**, queues only the
+   playground). The API checks the session cookie, validates the request, **stores a submission in Postgres**, queues only the
    submission's id in Redis and immediately returns `202`.
 2. A **worker** takes the job, loads the code and the problem's tests (hidden ones too) from
    Postgres and starts a **fresh sandbox container**. It sends the run on the container's stdin
@@ -86,6 +88,12 @@ Each row is tested: the pool tests run the real BullMQ worker against a real Red
 checked end to end against the full compose stack.
 
 ## Problems
+
+35 original problems, five per topic: recursion, lists, structures, trees, higher-order
+functions, `local` and `lambda`. Each topic starts easy, and each one uses the teaching
+language it is about (no `lambda` before ISL+, no list abbreviations in BSL). They teach the
+same ideas as an intro course but are written from scratch for this project, not copied from
+any course's assignments.
 
 Problems are files in the repo, reviewed like code:
 
@@ -139,7 +147,8 @@ the teaching languages are _not_ a security boundary: BSL accepts `(require rack
   results are stored or returned. They never pass through Redis either, since the queue carries
   only a submission id.
 - **Run ids can't be guessed.** Submissions get random UUIDs, not counters, so nobody can walk
-  through other people's runs by changing the number in the URL.
+  through other people's runs by changing the number in the URL. Every query also filters by
+  the signed-in user, and someone else's run answers 404, exactly like one that doesn't exist.
 - **Postgres enforces its own rules.** CHECK constraints keep every enum-like column
   (state, status, language and so on) valid, whichever code writes to it.
 - **Forged results are ignored.** The harness tags its result line with a random per-run nonce
@@ -149,6 +158,23 @@ the teaching languages are _not_ a security boundary: BSL accepts `(require rack
   on a network only the worker can reach.
 - **The web app** sends a strict Content-Security-Policy; Monaco is bundled, not loaded from a
   CDN. The API never returns internal error details.
+
+**Accounts** (`apps/api/src/auth.ts`, `routes/auth.ts`):
+
+- **Passwords are hashed with argon2id** at OWASP's parameters (19 MiB, 2 passes): slow and
+  memory-hard, so a leaked hash is expensive to crack even on GPUs. Only a username and the
+  hash are stored: no email or other personal data.
+- **Sessions are random 256-bit tokens** in an `HttpOnly`, `SameSite=Lax` cookie (and `Secure`
+  over HTTPS). The database holds only each token's SHA-256, so a leaked sessions table can't
+  be used to sign in. Signing out deletes the session on the server, not just the cookie.
+- **CSRF:** the cookie isn't sent on cross-site POSTs, the API refuses state-changing requests
+  whose `Origin` (or `Sec-Fetch-Site`) is another site, and it accepts only JSON bodies, which an
+  HTML form on another site can't send.
+- **Brute force:** sign-in is limited to 10 attempts a minute per IP. nginx overwrites
+  `X-Forwarded-For` and the API trusts exactly one proxy hop, so the limit can't be dodged by
+  sending a fake IP header.
+- **No username enumeration:** a wrong password and an unknown username get the same message,
+  and an unknown username is still checked against a dummy hash, so they take the same time.
 
 All of this is tested — see below.
 
@@ -198,12 +224,14 @@ export TEST_REDIS_URL=redis://127.0.0.1:63790
 npm test
 ```
 
-- **Unit tests** cover the API routes (with an in-memory store and queue), problem-bank
+- **Unit tests** cover the API routes (with an in-memory store and queue), including sign-up,
+  sign-in, sessions, ownership of runs, the CSRF checks and the rate limit, plus problem-bank
   validation, the editor's indentation rules, result parsing, hidden-test redaction and Docker
   stream demultiplexing, and they pin every security flag of the container spec.
 - **Store tests** run every query against a real Postgres: syncing the bank, solutions never
   leaving the server, claiming and finishing submissions, finding stuck ones, malformed ids,
-  and the CHECK constraints.
+  the CHECK constraints, accounts and sessions (expired ones refused), history and solved
+  problems, and that one user can never read another's submissions.
 - **Worker pool tests** run the real BullMQ worker against a real Redis: the concurrency cap,
   retries for our failures but never for a student's, the per-job deadline, graceful shutdown
   and the stuck-submission reaper.
@@ -241,7 +269,7 @@ docs/         screenshots and design notes
 1. ✅ Monorepo, Docker Compose stack, sandboxed hello world in the browser
 2. ✅ Problems in the database, problem list and problem pages, per-test results
 3. ✅ Worker pool hardening and the full limit test suite in CI
-4. Accounts (argon2 + session cookies), submission history, 30–50 original problems
+4. ✅ Accounts (argon2 + session cookies), submission history, 35 original problems
 5. Polish: loading/error states, rate limiting, logging and metrics
 6. Deployment guide (single VPS), full security write-up
 
