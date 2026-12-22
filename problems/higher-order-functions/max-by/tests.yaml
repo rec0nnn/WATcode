@@ -1,0 +1,19 @@
+tests:
+  - name: "one element"
+    kind: public
+    check: "(check-expect (max-by abs (list 5)) 5)"
+  - name: "longest string"
+    kind: public
+    check: "(check-expect (max-by string-length (list \"fig\" \"banana\" \"kiwi\")) \"banana\")"
+  - name: "first of a tie"
+    kind: hidden
+    check: "(check-expect (max-by abs (list 3 -7 7)) -7)"
+  - name: "best at the end"
+    kind: hidden
+    check: "(check-expect (max-by sqr (list 1 2 -3)) -3)"
+  - name: "smallest, by negating"
+    kind: hidden
+    check: "(check-expect (max-by - (list 4 2 9 2)) 2)"
+  - name: "lists by length"
+    kind: hidden
+    check: "(check-expect (max-by length (list (list 1) (list 1 2 3) (list 4 5 6))) (list 1 2 3))"

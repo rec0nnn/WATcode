@@ -1,0 +1,19 @@
+tests:
+  - name: "zero"
+    kind: public
+    check: "(check-expect (binary-string 0) \"0\")"
+  - name: "six"
+    kind: public
+    check: "(check-expect (binary-string 6) \"110\")"
+  - name: "one"
+    kind: hidden
+    check: "(check-expect (binary-string 1) \"1\")"
+  - name: "a power of two"
+    kind: hidden
+    check: "(check-expect (binary-string 32) \"100000\")"
+  - name: "all ones"
+    kind: hidden
+    check: "(check-expect (binary-string 255) \"11111111\")"
+  - name: "mixed digits"
+    kind: hidden
+    check: "(check-expect (binary-string 1000) \"1111101000\")"

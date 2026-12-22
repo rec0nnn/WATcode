@@ -1,0 +1,19 @@
+tests:
+  - name: "no steps"
+    kind: public
+    check: "(check-expect (ways 0) 1)"
+  - name: "three steps"
+    kind: public
+    check: "(check-expect (ways 3) 3)"
+  - name: "one step"
+    kind: hidden
+    check: "(check-expect (ways 1) 1)"
+  - name: "two steps"
+    kind: hidden
+    check: "(check-expect (ways 2) 2)"
+  - name: "ten steps"
+    kind: hidden
+    check: "(check-expect (ways 10) 89)"
+  - name: "twenty steps"
+    kind: hidden
+    check: "(check-expect (ways 20) 10946)"

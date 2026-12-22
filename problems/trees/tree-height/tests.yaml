@@ -1,0 +1,16 @@
+tests:
+  - name: "empty tree"
+    kind: public
+    check: "(check-expect (height empty) 0)"
+  - name: "one node"
+    kind: public
+    check: "(check-expect (height (make-node 1 empty empty)) 1)"
+  - name: "balanced"
+    kind: hidden
+    check: "(check-expect (height (make-node 2 (make-node 1 empty empty) (make-node 3 empty empty))) 2)"
+  - name: "leaning left"
+    kind: hidden
+    check: "(check-expect (height (make-node 3 (make-node 2 (make-node 1 empty empty) empty) empty)) 3)"
+  - name: "deep on the right only"
+    kind: hidden
+    check: "(check-expect (height (make-node 1 (make-node 0 empty empty) (make-node 2 empty (make-node 3 empty (make-node 4 empty empty))))) 4)"

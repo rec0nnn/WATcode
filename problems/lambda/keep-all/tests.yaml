@@ -1,0 +1,19 @@
+tests:
+  - name: "no predicates"
+    kind: public
+    check: "(check-expect (keep-all empty (list 1 2)) (list 1 2))"
+  - name: "two predicates"
+    kind: public
+    check: "(check-expect (keep-all (list even? positive?) (list -2 -1 0 1 2 4)) (list 2 4))"
+  - name: "empty list"
+    kind: hidden
+    check: "(check-expect (keep-all (list odd?) empty) empty)"
+  - name: "nothing passes"
+    kind: hidden
+    check: "(check-expect (keep-all (list odd? even?) (list 1 2 3)) empty)"
+  - name: "lambda predicates"
+    kind: hidden
+    check: "(check-expect (keep-all (list (lambda (s) (> (string-length s) 2)) (lambda (s) (string=? (substring s 0 1) \"c\"))) (list \"cat\" \"co\" \"dog\" \"cow\")) (list \"cat\" \"cow\"))"
+  - name: "one predicate"
+    kind: hidden
+    check: "(check-expect (keep-all (list zero?) (list 0 1 0)) (list 0 0))"

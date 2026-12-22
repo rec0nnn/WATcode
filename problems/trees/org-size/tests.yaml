@@ -1,0 +1,16 @@
+tests:
+  - name: "nobody reports to them"
+    kind: public
+    check: "(check-expect (team-size (make-emp \"Ana\" empty)) 1)"
+  - name: "two direct reports"
+    kind: public
+    check: "(check-expect (team-size (make-emp \"Ana\" (list (make-emp \"Bo\" empty) (make-emp \"Cy\" empty)))) 3)"
+  - name: "a chain"
+    kind: hidden
+    check: "(check-expect (team-size (make-emp \"A\" (list (make-emp \"B\" (list (make-emp \"C\" (list (make-emp \"D\" empty)))))))) 4)"
+  - name: "a wide and deep team"
+    kind: hidden
+    check: "(check-expect (team-size (make-emp \"A\" (list (make-emp \"B\" (list (make-emp \"C\" empty) (make-emp \"D\" empty))) (make-emp \"E\" empty) (make-emp \"F\" (list (make-emp \"G\" (list (make-emp \"H\" empty)))))))) 8)"
+  - name: "reports with no reports"
+    kind: hidden
+    check: "(check-expect (team-size (make-emp \"A\" (list (make-emp \"B\" empty) (make-emp \"C\" empty) (make-emp \"D\" empty) (make-emp \"E\" empty)))) 5)"

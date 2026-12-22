@@ -1,0 +1,19 @@
+tests:
+  - name: "empty list"
+    kind: public
+    check: "(check-expect (encode empty) empty)"
+  - name: "example"
+    kind: public
+    check: "(check-expect (encode (list \"a\" \"a\" \"b\" \"a\")) (list (list \"a\" 2) (list \"b\" 1) (list \"a\" 1)))"
+  - name: "one element"
+    kind: hidden
+    check: "(check-expect (encode (list \"x\")) (list (list \"x\" 1)))"
+  - name: "one long run"
+    kind: hidden
+    check: "(check-expect (encode (list \"z\" \"z\" \"z\" \"z\")) (list (list \"z\" 4)))"
+  - name: "no runs"
+    kind: hidden
+    check: "(check-expect (encode (list \"a\" \"b\" \"c\")) (list (list \"a\" 1) (list \"b\" 1) (list \"c\" 1)))"
+  - name: "runs at both ends"
+    kind: hidden
+    check: "(check-expect (encode (list \"hi\" \"hi\" \"yo\" \"hi\" \"hi\" \"hi\")) (list (list \"hi\" 2) (list \"yo\" 1) (list \"hi\" 3)))"

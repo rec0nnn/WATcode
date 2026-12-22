@@ -1,0 +1,19 @@
+tests:
+  - name: "empty tree"
+    kind: public
+    check: "(check-expect (path-to 1 empty) false)"
+  - name: "left then right"
+    kind: public
+    check: "(check-expect (path-to 6 (make-node 8 (make-node 3 empty (make-node 6 empty empty)) empty)) (list 'left 'right))"
+  - name: "the root"
+    kind: hidden
+    check: "(check-expect (path-to 8 (make-node 8 (make-node 3 empty empty) empty)) empty)"
+  - name: "missing key"
+    kind: hidden
+    check: "(check-expect (path-to 7 (make-node 8 (make-node 3 empty (make-node 6 empty empty)) empty)) false)"
+  - name: "all the way right"
+    kind: hidden
+    check: "(check-expect (path-to 30 (make-node 10 empty (make-node 20 empty (make-node 30 empty empty)))) (list 'right 'right))"
+  - name: "a bigger tree"
+    kind: hidden
+    check: "(check-expect (path-to 13 (make-node 8 (make-node 3 (make-node 1 empty empty) (make-node 6 empty empty)) (make-node 10 empty (make-node 14 (make-node 13 empty empty) empty)))) (list 'right 'right 'left))"

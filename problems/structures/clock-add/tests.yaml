@@ -1,0 +1,19 @@
+tests:
+  - name: "no time passes"
+    kind: public
+    check: "(check-expect (add-minutes (make-clock 9 30) 0) (make-clock 9 30))"
+  - name: "into the next hour"
+    kind: public
+    check: "(check-expect (add-minutes (make-clock 9 30) 45) (make-clock 10 15))"
+  - name: "past midnight"
+    kind: hidden
+    check: "(check-expect (add-minutes (make-clock 23 50) 20) (make-clock 0 10))"
+  - name: "exactly a day"
+    kind: hidden
+    check: "(check-expect (add-minutes (make-clock 6 5) 1440) (make-clock 6 5))"
+  - name: "many days"
+    kind: hidden
+    check: "(check-expect (add-minutes (make-clock 0 0) 10000) (make-clock 22 40))"
+  - name: "to the hour"
+    kind: hidden
+    check: "(check-expect (add-minutes (make-clock 12 59) 1) (make-clock 13 0))"

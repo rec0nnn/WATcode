@@ -1,0 +1,19 @@
+tests:
+  - name: "empty list"
+    kind: public
+    check: "(check-expect (above-average empty) empty)"
+  - name: "example"
+    kind: public
+    check: "(check-expect (above-average (list 1 5 3 7)) (list 5 7))"
+  - name: "all equal"
+    kind: hidden
+    check: "(check-expect (above-average (list 4 4 4)) empty)"
+  - name: "order kept"
+    kind: hidden
+    check: "(check-expect (above-average (list 10 0 8 1)) (list 10 8))"
+  - name: "fractional average"
+    kind: hidden
+    check: "(check-expect (above-average (list 1 2)) (list 2))"
+  - name: "one outlier"
+    kind: hidden
+    check: "(check-expect (above-average (list 1 1 1 1 100)) (list 100))"

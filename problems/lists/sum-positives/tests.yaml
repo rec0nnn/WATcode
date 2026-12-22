@@ -1,0 +1,19 @@
+tests:
+  - name: "empty list"
+    kind: public
+    check: "(check-expect (sum-positives empty) 0)"
+  - name: "mixed signs"
+    kind: public
+    check: "(check-expect (sum-positives (list 3 -2 5 0)) 8)"
+  - name: "all negative"
+    kind: hidden
+    check: "(check-expect (sum-positives (list -1 -2 -3)) 0)"
+  - name: "zero is not positive"
+    kind: hidden
+    check: "(check-expect (sum-positives (list 0 0 0)) 0)"
+  - name: "fractions"
+    kind: hidden
+    check: "(check-expect (sum-positives (list 1/2 -1/2 1/4)) 3/4)"
+  - name: "one element"
+    kind: hidden
+    check: "(check-expect (sum-positives (list 42)) 42)"
