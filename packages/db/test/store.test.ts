@@ -155,6 +155,30 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       expect((await store.getRunView(id))?.state).toBe('failed');
     });
 
+    it('finds submissions stuck in queued or running past a cutoff, oldest first', async () => {
+      const age = (id: string, seconds: number) =>
+        db.execute(
+          sql`update submissions set created_at = now() - make_interval(secs => ${seconds})
+              where id = ${id}`,
+        );
+      const fresh = (await newProblemRun()).id;
+      const queued = (await newProblemRun()).id;
+      const running = (await newProblemRun()).id;
+      const failed = (await newProblemRun()).id;
+      await age(queued, 600);
+      await age(running, 300);
+      await age(failed, 900);
+      await store.claimSubmission(running);
+      await store.markFailed(failed);
+
+      const stuck = await store.findStuckSubmissions(60_000);
+      expect(stuck).toContain(queued);
+      expect(stuck).toContain(running);
+      expect(stuck).not.toContain(fresh);
+      expect(stuck).not.toContain(failed);
+      expect(stuck.indexOf(queued)).toBeLessThan(stuck.indexOf(running));
+    });
+
     it('treats malformed and unknown ids as not found', async () => {
       expect(await store.getRunView('1')).toBeNull();
       expect(await store.getRunView("' or 1=1 --")).toBeNull();

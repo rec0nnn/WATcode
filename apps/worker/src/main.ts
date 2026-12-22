@@ -9,81 +9,79 @@
  * raw Docker socket). dockerode reads DOCKER_HOST itself.
  */
 import Docker from 'dockerode';
-import { Worker } from 'bullmq';
+import { Queue } from 'bullmq';
 import { pino } from 'pino';
 import { createDb, createStore } from '@rp/db';
+import { DEFAULT_LIMITS, orphanAgeMs, removeOrphanSandboxes, runInSandbox } from '@rp/runner';
 import { RUN_QUEUE, type RunJobData } from '@rp/shared';
-import { removeOrphanSandboxes, runInSandbox } from '@rp/runner';
 import { loadConfig } from './config.ts';
+import { every, reapStuckSubmissions } from './maintenance.ts';
+import { createRunWorker } from './run-worker.ts';
 
 const config = loadConfig();
 const log = pino({ level: config.LOG_LEVEL, base: { service: 'worker' } });
 const docker = new Docker();
 const { db, close: closeDb } = createDb(config.DATABASE_URL, {
+  // One connection per concurrent run, plus one for maintenance.
   max: config.WORKER_CONCURRENCY + 1,
 });
 const store = createStore(db);
+const connection = { url: config.REDIS_URL };
 
-// Containers left over from a previous crash would otherwise run (and use resources) forever.
-const removed = await removeOrphanSandboxes(docker);
-if (removed > 0) log.warn({ removed }, 'removed orphaned sandbox containers');
+// Fail fast with a clear message if Docker (the proxy) is unreachable, instead of failing
+// every job later.
+await docker.ping();
 
-const worker = new Worker<RunJobData>(
-  RUN_QUEUE,
-  async (job) => {
-    const { submissionId } = job.data;
-    const submission = await store.claimSubmission(submissionId);
-    if (!submission) {
-      log.warn({ submissionId }, 'submission not found or already finished; skipping');
-      return;
-    }
+// A job that ends at the wall clock has a little time to report; anything far past that is hung.
+const jobTimeoutMs = DEFAULT_LIMITS.wallClockMs + 30_000;
 
-    const result = await runInSandbox(
-      { language: submission.language, code: submission.code, tests: submission.tests },
-      { docker, image: config.SANDBOX_IMAGE },
-    );
-    await store.finishSubmission(submission, result);
-    log.info(
-      {
-        submissionId,
-        problemId: submission.problemId,
-        language: submission.language,
-        status: result.status,
-        passed: result.tests.filter((t) => t.passed).length,
-        tests: result.tests.length,
-        ms: result.durationMs,
-      },
-      'run finished',
-    );
-  },
-  {
-    connection: { url: config.REDIS_URL },
-    concurrency: config.WORKER_CONCURRENCY,
-  },
-);
-
-worker.on('failed', (job, err) => {
-  // runInSandbox turns student-caused problems into results, so a failed job means something
-  // went wrong on our side (e.g. Docker unavailable). Tell the student instead of leaving the
-  // run "running" forever.
-  log.error({ submissionId: job?.data.submissionId, err }, 'run job failed');
-  if (job) {
-    store.markFailed(job.data.submissionId).catch((markErr: unknown) => {
-      log.error({ err: markErr }, 'could not mark submission failed');
-    });
-  }
+const worker = createRunWorker({
+  connection,
+  store,
+  runSandbox: (job) => runInSandbox(job, { docker, image: config.SANDBOX_IMAGE }),
+  concurrency: config.WORKER_CONCURRENCY,
+  jobTimeoutMs,
+  log,
 });
 worker.on('ready', () => {
   log.info({ concurrency: config.WORKER_CONCURRENCY, image: config.SANDBOX_IMAGE }, 'ready');
 });
 
+// Read-only use of the queue: the reaper asks it whether a submission still has a live job.
+const queue = new Queue<RunJobData>(RUN_QUEUE, { connection });
+
+const stopMaintenance = every(
+  config.MAINTENANCE_INTERVAL_MS,
+  async () => {
+    const removed = await removeOrphanSandboxes(docker, orphanAgeMs());
+    if (removed > 0) log.warn({ removed }, 'removed orphaned sandbox containers');
+    await reapStuckSubmissions({
+      store,
+      jobState: (id) => queue.getJobState(id),
+      // Longer than a job can legitimately take with all its retries.
+      olderThanMs: 5 * 60_000,
+      log,
+    });
+  },
+  log,
+);
+
 // On shutdown, stop taking jobs and let running ones finish, so no container is abandoned.
+// docker-compose gives the worker 30 s (stop_grace_period) before it is killed; a run takes at
+// most wallClockMs (15 s), so in-flight runs normally complete. The hard exit below is a backstop.
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
     log.info({ signal }, 'shutting down');
-    void worker
-      .close()
-      .then(() => closeDb())
-      .then(() => process.exit(0));
+    setTimeout(() => {
+      log.error('shutdown took too long; exiting');
+      process.exit(1);
+    }, 25_000).unref();
+    void (async () => {
+      await worker.close();
+      await stopMaintenance();
+      await queue.close();
+      await closeDb();
+      process.exit(0);
+    })();
   });
 }

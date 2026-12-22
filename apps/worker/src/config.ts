@@ -7,6 +7,8 @@ const schema = z.object({
   SANDBOX_IMAGE: z.string().min(1).default('racket-practice-sandbox:dev'),
   /** Runs handled at once by this worker process. Scale out with more worker replicas. */
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(2),
+  /** How often to sweep orphaned containers and stuck submissions. */
+  MAINTENANCE_INTERVAL_MS: z.coerce.number().int().min(1_000).default(60_000),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
 });
 

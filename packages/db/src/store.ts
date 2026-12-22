@@ -3,7 +3,7 @@
  * depend on the interfaces, so API tests use an in-memory fake, while the real implementation
  * is tested against a real Postgres (test/store.test.ts).
  */
-import { and, asc, eq, inArray, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, lt, sql } from 'drizzle-orm';
 import {
   isSolved,
   type LanguageLevel,
@@ -48,6 +48,11 @@ export interface WorkerStore {
   claimSubmission(id: string): Promise<ClaimedSubmission | null>;
   finishSubmission(submission: ClaimedSubmission, result: RunResult): Promise<void>;
   markFailed(id: string): Promise<void>;
+  /**
+   * Submissions still queued or running more than `olderThanMs` after they were created, oldest
+   * first. Candidates for the reaper, which checks whether a job still exists for each.
+   */
+  findStuckSubmissions(olderThanMs: number, limit?: number): Promise<string[]>;
 }
 
 const summaryColumns = {
@@ -153,6 +158,21 @@ export function createStore(db: Db): ApiStore & WorkerStore {
               .where(eq(problemTests.problemId, sub.problemId))
               .orderBy(asc(problemTests.position));
       return { ...sub, tests };
+    },
+
+    async findStuckSubmissions(olderThanMs, limit = 100) {
+      const rows = await db
+        .select({ id: submissions.id })
+        .from(submissions)
+        .where(
+          and(
+            inArray(submissions.state, ['queued', 'running']),
+            lt(submissions.createdAt, sql`now() - make_interval(secs => ${olderThanMs / 1000})`),
+          ),
+        )
+        .orderBy(asc(submissions.createdAt))
+        .limit(limit);
+      return rows.map((r) => r.id);
     },
 
     async finishSubmission(submission, result) {
