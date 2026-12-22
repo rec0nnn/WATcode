@@ -13,7 +13,7 @@ f'(x)  ≈  (f(x + h) - f(x - h)) / (2h)
 ```
 
 Write `derivative`, which consumes a function `f` from numbers to numbers and produces a
-*function* that approximates the derivative of `f`, using `h = 0.0001`.
+_function_ that approximates the derivative of `f`, using `h = 0.0001`.
 
 ```racket
 ((derivative sqr) 3)   ; => about 6

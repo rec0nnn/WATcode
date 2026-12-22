@@ -1,19 +1,19 @@
 tests:
-  - name: "under the allowance"
+  - name: 'under the allowance'
     kind: public
-    check: "(check-expect (bill (make-plan 30 5 10) 2) 30)"
-  - name: "two GB over"
+    check: '(check-expect (bill (make-plan 30 5 10) 2) 30)'
+  - name: 'two GB over'
     kind: public
-    check: "(check-expect (bill (make-plan 30 5 10) 7) 50)"
-  - name: "exactly the allowance"
+    check: '(check-expect (bill (make-plan 30 5 10) 7) 50)'
+  - name: 'exactly the allowance'
     kind: hidden
-    check: "(check-expect (bill (make-plan 30 5 10) 5) 30)"
-  - name: "part of a GB over"
+    check: '(check-expect (bill (make-plan 30 5 10) 5) 30)'
+  - name: 'part of a GB over'
     kind: hidden
-    check: "(check-expect (bill (make-plan 20 1 8) 1.5) 24)"
-  - name: "no data included"
+    check: '(check-expect (bill (make-plan 20 1 8) 1.5) 24)'
+  - name: 'no data included'
     kind: hidden
-    check: "(check-expect (bill (make-plan 0 0 3) 4) 12)"
-  - name: "no data used"
+    check: '(check-expect (bill (make-plan 0 0 3) 4) 12)'
+  - name: 'no data used'
     kind: hidden
-    check: "(check-expect (bill (make-plan 45 10 2) 0) 45)"
+    check: '(check-expect (bill (make-plan 45 10 2) 0) 45)'

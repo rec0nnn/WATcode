@@ -13,4 +13,4 @@ one list in non-decreasing order containing every number from both (duplicates i
 ```
 
 Don't append and sort: compare the two first elements, take the smaller, and recurse. This is
-a recursion on *two* lists at once, so think about every combination of empty and non-empty.
+a recursion on _two_ lists at once, so think about every combination of empty and non-empty.

@@ -1,22 +1,22 @@
 tests:
-  - name: "empty cart"
+  - name: 'empty cart'
     kind: public
-    check: "(check-expect (cart-total empty) 0)"
-  - name: "one small line"
+    check: '(check-expect (cart-total empty) 0)'
+  - name: 'one small line'
     kind: public
-    check: "(check-expect (cart-total (cons (make-item \"pen\" 150 2) empty)) 300)"
-  - name: "several lines"
+    check: '(check-expect (cart-total (cons (make-item "pen" 150 2) empty)) 300)'
+  - name: 'several lines'
     kind: hidden
-    check: "(check-expect (cart-total (cons (make-item \"pen\" 150 2) (cons (make-item \"pad\" 400 1) empty))) 700)"
-  - name: "one discounted line"
+    check: '(check-expect (cart-total (cons (make-item "pen" 150 2) (cons (make-item "pad" 400 1) empty))) 700)'
+  - name: 'one discounted line'
     kind: hidden
-    check: "(check-expect (cart-total (cons (make-item \"chair\" 2500 4) empty)) 9000)"
-  - name: "exactly at the threshold"
+    check: '(check-expect (cart-total (cons (make-item "chair" 2500 4) empty)) 9000)'
+  - name: 'exactly at the threshold'
     kind: hidden
-    check: "(check-expect (cart-total (cons (make-item \"lamp\" 5000 1) empty)) 4500)"
-  - name: "mixed lines"
+    check: '(check-expect (cart-total (cons (make-item "lamp" 5000 1) empty)) 4500)'
+  - name: 'mixed lines'
     kind: hidden
-    check: "(check-expect (cart-total (cons (make-item \"desk\" 12000 1) (cons (make-item \"clip\" 5 10) empty))) 10850)"
-  - name: "zero quantity"
+    check: '(check-expect (cart-total (cons (make-item "desk" 12000 1) (cons (make-item "clip" 5 10) empty))) 10850)'
+  - name: 'zero quantity'
     kind: hidden
-    check: "(check-expect (cart-total (cons (make-item \"gift\" 9999 0) empty)) 0)"
+    check: '(check-expect (cart-total (cons (make-item "gift" 9999 0) empty)) 0)'

@@ -5,7 +5,7 @@ language: isl+
 order: 3
 ---
 
-*Currying* turns a function of two arguments into a function of one argument that produces
+_Currying_ turns a function of two arguments into a function of one argument that produces
 another function of one argument.
 
 Write `curry`, which consumes a two-argument function `f` and produces a function that takes

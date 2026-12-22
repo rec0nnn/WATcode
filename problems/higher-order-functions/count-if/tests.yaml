@@ -1,19 +1,19 @@
 tests:
-  - name: "empty list"
+  - name: 'empty list'
     kind: public
-    check: "(check-expect (count-if even? empty) 0)"
-  - name: "even numbers"
+    check: '(check-expect (count-if even? empty) 0)'
+  - name: 'even numbers'
     kind: public
-    check: "(check-expect (count-if even? (list 1 2 3 4)) 2)"
-  - name: "none match"
+    check: '(check-expect (count-if even? (list 1 2 3 4)) 2)'
+  - name: 'none match'
     kind: hidden
-    check: "(check-expect (count-if negative? (list 1 2 3)) 0)"
-  - name: "all match"
+    check: '(check-expect (count-if negative? (list 1 2 3)) 0)'
+  - name: 'all match'
     kind: hidden
-    check: "(check-expect (count-if positive? (list 1 2 3)) 3)"
-  - name: "mixed types"
+    check: '(check-expect (count-if positive? (list 1 2 3)) 3)'
+  - name: 'mixed types'
     kind: hidden
-    check: "(check-expect (count-if string? (list \"a\" 1 \"b\" empty)) 2)"
-  - name: "empty lists inside"
+    check: '(check-expect (count-if string? (list "a" 1 "b" empty)) 2)'
+  - name: 'empty lists inside'
     kind: hidden
-    check: "(check-expect (count-if empty? (list empty (list 1) empty)) 2)"
+    check: '(check-expect (count-if empty? (list empty (list 1) empty)) 2)'

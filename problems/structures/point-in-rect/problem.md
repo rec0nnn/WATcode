@@ -5,7 +5,7 @@ language: bsl
 order: 2
 ---
 
-Screen positions use `x` to the right and `y` *down*. A rectangle is stored by its top-left
+Screen positions use `x` to the right and `y` _down_. A rectangle is stored by its top-left
 corner and its size:
 
 ```racket

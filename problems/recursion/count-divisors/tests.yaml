@@ -1,19 +1,19 @@
 tests:
-  - name: "one"
+  - name: 'one'
     kind: public
-    check: "(check-expect (count-divisors 1) 1)"
-  - name: "twelve"
+    check: '(check-expect (count-divisors 1) 1)'
+  - name: 'twelve'
     kind: public
-    check: "(check-expect (count-divisors 12) 6)"
-  - name: "a prime"
+    check: '(check-expect (count-divisors 12) 6)'
+  - name: 'a prime'
     kind: hidden
-    check: "(check-expect (count-divisors 13) 2)"
-  - name: "a square"
+    check: '(check-expect (count-divisors 13) 2)'
+  - name: 'a square'
     kind: hidden
-    check: "(check-expect (count-divisors 36) 9)"
-  - name: "a power of two"
+    check: '(check-expect (count-divisors 36) 9)'
+  - name: 'a power of two'
     kind: hidden
-    check: "(check-expect (count-divisors 64) 7)"
-  - name: "two"
+    check: '(check-expect (count-divisors 64) 7)'
+  - name: 'two'
     kind: hidden
-    check: "(check-expect (count-divisors 2) 2)"
+    check: '(check-expect (count-divisors 2) 2)'

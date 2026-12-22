@@ -1,19 +1,19 @@
 tests:
-  - name: "zero"
+  - name: 'zero'
     kind: public
-    check: "(check-expect (digit-sum 0) 0)"
-  - name: "four digits"
+    check: '(check-expect (digit-sum 0) 0)'
+  - name: 'four digits'
     kind: public
-    check: "(check-expect (digit-sum 2025) 9)"
-  - name: "one digit"
+    check: '(check-expect (digit-sum 2025) 9)'
+  - name: 'one digit'
     kind: hidden
-    check: "(check-expect (digit-sum 7) 7)"
-  - name: "zeros in the middle"
+    check: '(check-expect (digit-sum 7) 7)'
+  - name: 'zeros in the middle'
     kind: hidden
-    check: "(check-expect (digit-sum 10001) 2)"
-  - name: "all nines"
+    check: '(check-expect (digit-sum 10001) 2)'
+  - name: 'all nines'
     kind: hidden
-    check: "(check-expect (digit-sum 99999) 45)"
-  - name: "a big number"
+    check: '(check-expect (digit-sum 99999) 45)'
+  - name: 'a big number'
     kind: hidden
-    check: "(check-expect (digit-sum 1234567890123) 51)"
+    check: '(check-expect (digit-sum 1234567890123) 51)'

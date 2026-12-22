@@ -1,19 +1,19 @@
 tests:
-  - name: "two roots"
+  - name: 'two roots'
     kind: public
-    check: "(check-expect (root-count 1 0 -4) 2)"
-  - name: "no roots"
+    check: '(check-expect (root-count 1 0 -4) 2)'
+  - name: 'no roots'
     kind: public
-    check: "(check-expect (root-count 1 0 4) 0)"
-  - name: "a double root"
+    check: '(check-expect (root-count 1 0 4) 0)'
+  - name: 'a double root'
     kind: hidden
-    check: "(check-expect (root-count 1 -6 9) 1)"
-  - name: "negative leading coefficient"
+    check: '(check-expect (root-count 1 -6 9) 1)'
+  - name: 'negative leading coefficient'
     kind: hidden
-    check: "(check-expect (root-count -2 3 5) 2)"
-  - name: "fractions"
+    check: '(check-expect (root-count -2 3 5) 2)'
+  - name: 'fractions'
     kind: hidden
-    check: "(check-expect (root-count 1/4 1 1) 1)"
-  - name: "no roots again"
+    check: '(check-expect (root-count 1/4 1 1) 1)'
+  - name: 'no roots again'
     kind: hidden
-    check: "(check-expect (root-count 3 2 1) 0)"
+    check: '(check-expect (root-count 3 2 1) 0)'

@@ -17,5 +17,5 @@ can have reports of their own:
 Write `team-size`, which consumes an `Emp` and produces how many people are in their team:
 themselves plus everyone below them, at any depth.
 
-This tree has a *list* of children, so you need two functions that call each other: one for an
+This tree has a _list_ of children, so you need two functions that call each other: one for an
 employee and one for a list of employees (or `map` and `foldr` for the list part).

@@ -6,7 +6,7 @@ order: 4
 ---
 
 Write `best-so-far`, which consumes a list of numbers and produces a list of the same length
-in which each element is the largest number seen *up to and including* that position.
+in which each element is the largest number seen _up to and including_ that position.
 
 ```racket
 (best-so-far (list 3 1 4 1 5))   ; => (list 3 3 4 4 5)

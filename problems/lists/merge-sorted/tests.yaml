@@ -1,19 +1,19 @@
 tests:
-  - name: "both empty"
+  - name: 'both empty'
     kind: public
-    check: "(check-expect (merge empty empty) empty)"
-  - name: "interleaved"
+    check: '(check-expect (merge empty empty) empty)'
+  - name: 'interleaved'
     kind: public
-    check: "(check-expect (merge (list 1 4 9) (list 2 3 10)) (list 1 2 3 4 9 10))"
-  - name: "first empty"
+    check: '(check-expect (merge (list 1 4 9) (list 2 3 10)) (list 1 2 3 4 9 10))'
+  - name: 'first empty'
     kind: hidden
-    check: "(check-expect (merge empty (list 1 2)) (list 1 2))"
-  - name: "second empty"
+    check: '(check-expect (merge empty (list 1 2)) (list 1 2))'
+  - name: 'second empty'
     kind: hidden
-    check: "(check-expect (merge (list 1 2) empty) (list 1 2))"
-  - name: "duplicates kept"
+    check: '(check-expect (merge (list 1 2) empty) (list 1 2))'
+  - name: 'duplicates kept'
     kind: hidden
-    check: "(check-expect (merge (list 1 2 2) (list 2 3)) (list 1 2 2 2 3))"
-  - name: "one after the other"
+    check: '(check-expect (merge (list 1 2 2) (list 2 3)) (list 1 2 2 2 3))'
+  - name: 'one after the other'
     kind: hidden
-    check: "(check-expect (merge (list 5 6) (list 1 2)) (list 1 2 5 6))"
+    check: '(check-expect (merge (list 5 6) (list 1 2)) (list 1 2 5 6))'

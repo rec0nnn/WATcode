@@ -1,22 +1,22 @@
 tests:
-  - name: "far outside"
+  - name: 'far outside'
     kind: public
-    check: "(check-expect (inside? (make-pt 50 50) (make-rect 0 0 10 10)) false)"
-  - name: "in the middle"
+    check: '(check-expect (inside? (make-pt 50 50) (make-rect 0 0 10 10)) false)'
+  - name: 'in the middle'
     kind: public
-    check: "(check-expect (inside? (make-pt 5 5) (make-rect 0 0 10 10)) true)"
-  - name: "on a corner"
+    check: '(check-expect (inside? (make-pt 5 5) (make-rect 0 0 10 10)) true)'
+  - name: 'on a corner'
     kind: hidden
-    check: "(check-expect (inside? (make-pt 10 10) (make-rect 0 0 10 10)) true)"
-  - name: "just right of it"
+    check: '(check-expect (inside? (make-pt 10 10) (make-rect 0 0 10 10)) true)'
+  - name: 'just right of it'
     kind: hidden
-    check: "(check-expect (inside? (make-pt 11 5) (make-rect 0 0 10 10)) false)"
-  - name: "above it"
+    check: '(check-expect (inside? (make-pt 11 5) (make-rect 0 0 10 10)) false)'
+  - name: 'above it'
     kind: hidden
-    check: "(check-expect (inside? (make-pt 15 19) (make-rect 10 20 30 5)) false)"
-  - name: "below it"
+    check: '(check-expect (inside? (make-pt 15 19) (make-rect 10 20 30 5)) false)'
+  - name: 'below it'
     kind: hidden
-    check: "(check-expect (inside? (make-pt 15 26) (make-rect 10 20 30 5)) false)"
-  - name: "offset box"
+    check: '(check-expect (inside? (make-pt 15 26) (make-rect 10 20 30 5)) false)'
+  - name: 'offset box'
     kind: hidden
-    check: "(check-expect (inside? (make-pt 15 22) (make-rect 10 20 30 5)) true)"
+    check: '(check-expect (inside? (make-pt 15 22) (make-rect 10 20 30 5)) true)'

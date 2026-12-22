@@ -15,4 +15,4 @@ If `x` already satisfies `done?`, it is produced unchanged.
 ```
 
 Unlike most recursion so far, the argument doesn't get structurally "smaller": this is
-*generative* recursion, and it only stops if `step` eventually reaches a `done?` value.
+_generative_ recursion, and it only stops if `step` eventually reaches a `done?` value.

@@ -6,7 +6,7 @@ order: 3
 ---
 
 Write `squash`, which consumes a list of numbers and produces the list with every run of equal
-*neighbouring* numbers replaced by a single copy. Numbers that repeat but aren't next to each
+_neighbouring_ numbers replaced by a single copy. Numbers that repeat but aren't next to each
 other stay.
 
 ```racket

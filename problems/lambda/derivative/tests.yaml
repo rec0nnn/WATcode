@@ -1,19 +1,19 @@
 tests:
-  - name: "a constant"
+  - name: 'a constant'
     kind: public
-    check: "(check-within ((derivative (lambda (x) 0)) 1) 0 0.001)"
-  - name: "a square"
+    check: '(check-within ((derivative (lambda (x) 0)) 1) 0 0.001)'
+  - name: 'a square'
     kind: public
-    check: "(check-within ((derivative sqr) 3) 6 0.001)"
-  - name: "a straight line"
+    check: '(check-within ((derivative sqr) 3) 6 0.001)'
+  - name: 'a straight line'
     kind: hidden
-    check: "(check-within ((derivative (lambda (x) (* 5 x))) 100) 5 0.001)"
-  - name: "sine at zero"
+    check: '(check-within ((derivative (lambda (x) (* 5 x))) 100) 5 0.001)'
+  - name: 'sine at zero'
     kind: hidden
-    check: "(check-within ((derivative sin) 0) 1 0.001)"
-  - name: "a cube"
+    check: '(check-within ((derivative sin) 0) 1 0.001)'
+  - name: 'a cube'
     kind: hidden
-    check: "(check-within ((derivative (lambda (x) (* x x x))) -2) 12 0.001)"
-  - name: "second derivative"
+    check: '(check-within ((derivative (lambda (x) (* x x x))) -2) 12 0.001)'
+  - name: 'second derivative'
     kind: hidden
-    check: "(check-within ((derivative (derivative sqr)) 1) 2 0.01)"
+    check: '(check-within ((derivative (derivative sqr)) 1) 2 0.01)'

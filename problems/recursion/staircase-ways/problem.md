@@ -13,5 +13,5 @@ top.
 (ways 3)   ; => 3: 1+1+1, 1+2, 2+1
 ```
 
-Think about your *first* move: after it, how many steps are left, and how many ways are there
+Think about your _first_ move: after it, how many steps are left, and how many ways are there
 to climb those? With no steps left there is exactly one way: do nothing. Tests use `n <= 20`.

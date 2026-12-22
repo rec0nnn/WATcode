@@ -1,19 +1,19 @@
 tests:
-  - name: "into an empty tree"
+  - name: 'into an empty tree'
     kind: public
-    check: "(check-expect (insert 5 empty) (make-node 5 empty empty))"
-  - name: "smaller goes left"
+    check: '(check-expect (insert 5 empty) (make-node 5 empty empty))'
+  - name: 'smaller goes left'
     kind: public
-    check: "(check-expect (insert 3 (make-node 5 empty empty)) (make-node 5 (make-node 3 empty empty) empty))"
-  - name: "larger goes right"
+    check: '(check-expect (insert 3 (make-node 5 empty empty)) (make-node 5 (make-node 3 empty empty) empty))'
+  - name: 'larger goes right'
     kind: hidden
-    check: "(check-expect (insert 8 (make-node 5 empty empty)) (make-node 5 empty (make-node 8 empty empty)))"
-  - name: "already there"
+    check: '(check-expect (insert 8 (make-node 5 empty empty)) (make-node 5 empty (make-node 8 empty empty)))'
+  - name: 'already there'
     kind: hidden
-    check: "(check-expect (insert 5 (make-node 5 (make-node 3 empty empty) empty)) (make-node 5 (make-node 3 empty empty) empty))"
-  - name: "several levels down"
+    check: '(check-expect (insert 5 (make-node 5 (make-node 3 empty empty) empty)) (make-node 5 (make-node 3 empty empty) empty))'
+  - name: 'several levels down'
     kind: hidden
-    check: "(check-expect (insert 4 (make-node 5 (make-node 2 empty empty) (make-node 9 empty empty))) (make-node 5 (make-node 2 empty (make-node 4 empty empty)) (make-node 9 empty empty)))"
-  - name: "built up one at a time"
+    check: '(check-expect (insert 4 (make-node 5 (make-node 2 empty empty) (make-node 9 empty empty))) (make-node 5 (make-node 2 empty (make-node 4 empty empty)) (make-node 9 empty empty)))'
+  - name: 'built up one at a time'
     kind: hidden
-    check: "(check-expect (insert 1 (insert 3 (insert 2 empty))) (make-node 2 (make-node 1 empty empty) (make-node 3 empty empty)))"
+    check: '(check-expect (insert 1 (insert 3 (insert 2 empty))) (make-node 2 (make-node 1 empty empty) (make-node 3 empty empty)))'

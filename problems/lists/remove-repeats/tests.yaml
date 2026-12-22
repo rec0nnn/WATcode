@@ -1,19 +1,19 @@
 tests:
-  - name: "empty list"
+  - name: 'empty list'
     kind: public
-    check: "(check-expect (squash empty) empty)"
-  - name: "runs"
+    check: '(check-expect (squash empty) empty)'
+  - name: 'runs'
     kind: public
-    check: "(check-expect (squash (list 1 1 2 2 2 1)) (list 1 2 1))"
-  - name: "nothing repeats"
+    check: '(check-expect (squash (list 1 1 2 2 2 1)) (list 1 2 1))'
+  - name: 'nothing repeats'
     kind: hidden
-    check: "(check-expect (squash (list 1 2 3)) (list 1 2 3))"
-  - name: "all the same"
+    check: '(check-expect (squash (list 1 2 3)) (list 1 2 3))'
+  - name: 'all the same'
     kind: hidden
-    check: "(check-expect (squash (list 7 7 7 7)) (list 7))"
-  - name: "one element"
+    check: '(check-expect (squash (list 7 7 7 7)) (list 7))'
+  - name: 'one element'
     kind: hidden
-    check: "(check-expect (squash (list 5)) (list 5))"
-  - name: "run at the end"
+    check: '(check-expect (squash (list 5)) (list 5))'
+  - name: 'run at the end'
     kind: hidden
-    check: "(check-expect (squash (list 1 2 3 3)) (list 1 2 3))"
+    check: '(check-expect (squash (list 1 2 3 3)) (list 1 2 3))'
