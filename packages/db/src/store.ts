@@ -3,18 +3,21 @@
  * depend on the interfaces, so API tests use an in-memory fake, while the real implementation
  * is tested against a real Postgres (test/store.test.ts).
  */
-import { and, asc, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
 import {
   isSolved,
+  type AuthUser,
   type LanguageLevel,
   type ProblemDetail,
   type ProblemSummary,
   type ProblemTest,
   type RunResult,
   type RunView,
+  type SubmissionDetail,
+  type SubmissionSummary,
 } from '@rp/shared';
 import type { Db } from './client.ts';
-import { problems, problemTests, submissions } from './schema.ts';
+import { problems, problemTests, sessions, submissions, users } from './schema.ts';
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -25,12 +28,39 @@ export interface ApiStore {
   /** The problem a run is for: its id and the language it must be run in. */
   findProblemForRun(slug: string): Promise<{ id: number; language: LanguageLevel } | null>;
   createSubmission(input: {
+    userId: string;
     problemId: number | null;
     language: LanguageLevel;
     code: string;
   }): Promise<string>;
-  getRunView(id: string): Promise<RunView | null>;
+  /**
+   * Every read of a submission takes the reader's user id and only matches their own rows, so
+   * someone else's run is "not found", exactly like one that doesn't exist.
+   */
+  getRunView(id: string, userId: string): Promise<RunView | null>;
   markFailed(id: string): Promise<void>;
+  /** The user's runs of one problem, newest first. */
+  listSubmissions(
+    userId: string,
+    problemSlug: string,
+    limit?: number,
+  ): Promise<SubmissionSummary[]>;
+  getSubmission(id: string, userId: string): Promise<SubmissionDetail | null>;
+  /** Slugs of the problems the user has solved at least once. */
+  solvedProblemSlugs(userId: string): Promise<string[]>;
+}
+
+/** Accounts and sessions. */
+export interface AuthStore {
+  /** The new user's id, or null if the username is taken. */
+  createUser(username: string, passwordHash: string): Promise<string | null>;
+  findUserForLogin(username: string): Promise<{ id: string; passwordHash: string } | null>;
+  createSession(tokenHash: string, userId: string, expiresAt: Date): Promise<void>;
+  /** The session's user, if the session exists and hasn't expired. */
+  findSessionUser(tokenHash: string): Promise<(AuthUser & { id: string }) | null>;
+  deleteSession(tokenHash: string): Promise<void>;
+  /** Housekeeping on each sign-in, so a user's dead sessions don't pile up. */
+  deleteExpiredSessions(userId: string): Promise<void>;
 }
 
 /** A submission, ready to run. */
@@ -63,7 +93,13 @@ const summaryColumns = {
   language: problems.language,
 };
 
-export function createStore(db: Db): ApiStore & WorkerStore {
+/** Problem tests (not the student's own) that passed, out of how many. */
+function problemTestCounts(result: RunResult | null) {
+  const tests = (result?.tests ?? []).filter((t) => t.kind !== 'student');
+  return { testsPassed: tests.filter((t) => t.passed).length, testsTotal: tests.length };
+}
+
+export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
   const markFailed = async (id: string) => {
     await db
       .update(submissions)
@@ -117,12 +153,12 @@ export function createStore(db: Db): ApiStore & WorkerStore {
       return row.id;
     },
 
-    async getRunView(id) {
+    async getRunView(id, userId) {
       if (!UUID_PATTERN.test(id)) return null;
       const [row] = await db
         .select({ id: submissions.id, state: submissions.state, result: submissions.result })
         .from(submissions)
-        .where(eq(submissions.id, id));
+        .where(and(eq(submissions.id, id), eq(submissions.userId, userId)));
       if (!row) return null;
       return row.result
         ? { id: row.id, state: row.state, result: row.result }
@@ -130,6 +166,103 @@ export function createStore(db: Db): ApiStore & WorkerStore {
     },
 
     markFailed,
+
+    async listSubmissions(userId, problemSlug, limit = 20) {
+      const rows = await db
+        .select({
+          id: submissions.id,
+          createdAt: submissions.createdAt,
+          state: submissions.state,
+          status: submissions.status,
+          passed: submissions.passed,
+          result: submissions.result,
+        })
+        .from(submissions)
+        .innerJoin(problems, eq(problems.id, submissions.problemId))
+        .where(and(eq(submissions.userId, userId), eq(problems.slug, problemSlug)))
+        .orderBy(desc(submissions.createdAt))
+        .limit(limit);
+      return rows.map(({ result, createdAt, ...row }) => ({
+        ...row,
+        createdAt: createdAt.toISOString(),
+        ...problemTestCounts(result),
+      }));
+    },
+
+    async getSubmission(id, userId) {
+      if (!UUID_PATTERN.test(id)) return null;
+      const [row] = await db
+        .select({
+          id: submissions.id,
+          problemSlug: problems.slug,
+          language: submissions.language,
+          code: submissions.code,
+          createdAt: submissions.createdAt,
+          state: submissions.state,
+          result: submissions.result,
+        })
+        .from(submissions)
+        .leftJoin(problems, eq(problems.id, submissions.problemId))
+        .where(and(eq(submissions.id, id), eq(submissions.userId, userId)));
+      if (!row) return null;
+      const { result, createdAt, ...rest } = row;
+      return {
+        ...rest,
+        createdAt: createdAt.toISOString(),
+        ...(result ? { result } : {}),
+      };
+    },
+
+    async solvedProblemSlugs(userId) {
+      const rows = await db
+        .selectDistinct({ slug: problems.slug })
+        .from(submissions)
+        .innerJoin(problems, eq(problems.id, submissions.problemId))
+        .where(and(eq(submissions.userId, userId), eq(submissions.passed, true)));
+      return rows.map((r) => r.slug);
+    },
+
+    async createUser(username, passwordHash) {
+      // ON CONFLICT DO NOTHING rather than catching the unique violation: a taken name is an
+      // expected outcome, not an error.
+      const [row] = await db
+        .insert(users)
+        .values({ username, passwordHash })
+        .onConflictDoNothing({ target: users.username })
+        .returning({ id: users.id });
+      return row?.id ?? null;
+    },
+
+    async findUserForLogin(username) {
+      const [row] = await db
+        .select({ id: users.id, passwordHash: users.passwordHash })
+        .from(users)
+        .where(eq(users.username, username));
+      return row ?? null;
+    },
+
+    async createSession(tokenHash, userId, expiresAt) {
+      await db.insert(sessions).values({ tokenHash, userId, expiresAt });
+    },
+
+    async findSessionUser(tokenHash) {
+      const [row] = await db
+        .select({ id: users.id, username: users.username })
+        .from(sessions)
+        .innerJoin(users, eq(users.id, sessions.userId))
+        .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, sql`now()`)));
+      return row ?? null;
+    },
+
+    async deleteSession(tokenHash) {
+      await db.delete(sessions).where(eq(sessions.tokenHash, tokenHash));
+    },
+
+    async deleteExpiredSessions(userId) {
+      await db
+        .delete(sessions)
+        .where(and(eq(sessions.userId, userId), lte(sessions.expiresAt, sql`now()`)));
+    },
 
     async claimSubmission(id) {
       // 'running' is accepted too: if a worker died mid-run, the queue hands the job to another.

@@ -38,6 +38,39 @@ const oneOf = (column: AnyPgColumn, values: readonly string[]): SQL =>
 
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
+/**
+ * Accounts. Only a username and a password hash: no email or other personal data.
+ */
+export const users = pgTable(
+  'users',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** Lower case, 3-32 of [a-z0-9_-] (USERNAME_PATTERN); the database enforces it too. */
+    username: text().notNull().unique(),
+    /** argon2id, in the PHC string format (algorithm, parameters and salt included). */
+    passwordHash: text().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [check('users_username_check', sql`${t.username} ~ '^[a-z0-9_-]{3,32}$'`)],
+);
+
+/**
+ * Signed-in sessions. The browser holds a random token in an HttpOnly cookie; only its SHA-256
+ * hash is stored, so a leaked copy of this table can't be used to sign in as anyone.
+ */
+export const sessions = pgTable(
+  'sessions',
+  {
+    tokenHash: text().primaryKey(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    createdAt: createdAt(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [index().on(t.userId)],
+);
+
 /** Problems are loaded from the repo's problems/ folder by the migrate service, never edited live. */
 export const problems = pgTable(
   'problems',
@@ -91,6 +124,8 @@ export const submissions = pgTable(
   {
     /** Random, not sequential, so one person's run can't be found by guessing the next id. */
     id: uuid().primaryKey().defaultRandom(),
+    /** Who ran it. Only they can see it. */
+    userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
     /** Null for playground runs, and if the problem is later removed from the bank. */
     problemId: integer().references(() => problems.id, { onDelete: 'set null' }),
     language: text({ enum: LANGUAGE_LEVELS }).notNull(),
@@ -107,6 +142,8 @@ export const submissions = pgTable(
   },
   (t) => [
     index().on(t.problemId, t.createdAt),
+    // A user's history for one problem, newest first.
+    index().on(t.userId, t.problemId, t.createdAt),
     check('submissions_language_check', oneOf(t.language, LANGUAGE_LEVELS)),
     check('submissions_state_check', oneOf(t.state, RUN_STATES)),
     check('submissions_status_check', oneOf(t.status, RUN_STATUSES)),
