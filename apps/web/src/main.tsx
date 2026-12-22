@@ -2,6 +2,7 @@ import { lazy, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { AuthPage } from './pages/AuthPage.tsx';
 import { Layout } from './pages/Layout.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
 import { ProblemsPage } from './pages/ProblemsPage.tsx';
@@ -31,6 +32,8 @@ const router = createBrowserRouter([
       { index: true, element: <ProblemsPage /> },
       { path: 'problems/:slug', element: <ProblemPage /> },
       { path: 'playground', element: <PlaygroundPage /> },
+      { path: 'login', element: <AuthPage key="login" mode="login" /> },
+      { path: 'register', element: <AuthPage key="register" mode="register" /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

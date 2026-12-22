@@ -2,14 +2,25 @@ import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { LANGUAGE_LABELS, TOPIC_LABELS, TOPICS, type ProblemSummary } from '@rp/shared';
-import { getProblems } from '../api.ts';
+import { getProblems, getSolved } from '../api.ts';
+import { useAuth } from '../hooks/useAuth.ts';
 import { useTitle } from '../hooks/useTitle.ts';
-import { solvedProblems } from '../lib/storage.ts';
 
 export function ProblemsPage() {
   useTitle('Problems');
   const query = useQuery({ queryKey: ['problems'], queryFn: ({ signal }) => getProblems(signal) });
-  const solved = useMemo(() => solvedProblems(), []);
+  const { user } = useAuth();
+  const solvedQuery = useQuery({
+    queryKey: ['solved'],
+    queryFn: ({ signal }) => getSolved(signal),
+    enabled: Boolean(user),
+    staleTime: 0,
+  });
+  const solved = useMemo(
+    () => new Set(user ? (solvedQuery.data?.slugs ?? []) : []),
+    [user, solvedQuery.data],
+  );
+  const total = query.data?.length ?? 0;
 
   const byTopic = useMemo(() => {
     const groups = new Map<string, ProblemSummary[]>();
@@ -28,6 +39,11 @@ export function ProblemsPage() {
           Short exercises in the HtDP teaching languages. Each one is checked by public tests, which
           show what went wrong, and hidden tests, which only say pass or fail.
         </p>
+        {user && total > 0 && (
+          <p className="progress">
+            <strong>{solved.size}</strong> of {total} solved
+          </p>
+        )}
       </div>
 
       {query.isPending && (
@@ -53,7 +69,7 @@ export function ProblemsPage() {
                 <Link to={`/problems/${p.slug}`} className="problem-card">
                   <span className="problem-title">
                     {solved.has(p.slug) && (
-                      <span className="solved" title="Solved on this device">
+                      <span className="solved" title="Solved">
                         ✓<span className="visually-hidden"> solved</span>
                       </span>
                     )}

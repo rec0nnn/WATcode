@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { LANGUAGE_LABELS, LANGUAGE_LEVELS, type LanguageLevel } from '@rp/shared';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { RunPanel } from '../components/RunPanel.tsx';
+import { SignInPrompt } from '../components/SignInPrompt.tsx';
+import { useAuth } from '../hooks/useAuth.ts';
 import { useRun } from '../hooks/useRun.ts';
 import { useTitle } from '../hooks/useTitle.ts';
 import { loadDraft, saveDraft } from '../lib/storage.ts';
@@ -22,6 +24,7 @@ export function PlaygroundPage() {
   const [code, setCode] = useState(() => loadDraft('playground') ?? STARTER);
   const [language, setLanguage] = useState<LanguageLevel>('bsl');
   const { phase, run, running } = useRun();
+  const { user } = useAuth();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -32,7 +35,9 @@ export function PlaygroundPage() {
     };
   }, [code]);
 
-  const submit = useCallback(() => void run({ language, code }), [run, language, code]);
+  const submit = useCallback(() => {
+    if (user) void run({ language, code });
+  }, [user, run, language, code]);
 
   return (
     <main className="workspace">
@@ -53,15 +58,19 @@ export function PlaygroundPage() {
               ))}
             </select>
           </label>
-          <button
-            type="button"
-            className="primary"
-            onClick={submit}
-            disabled={running}
-            aria-keyshortcuts="Control+Enter"
-          >
-            {running ? 'Running…' : 'Run ▸'}
-          </button>
+          {user === null ? (
+            <SignInPrompt />
+          ) : (
+            <button
+              type="button"
+              className="primary"
+              onClick={submit}
+              disabled={running || !user}
+              aria-keyshortcuts="Control+Enter"
+            >
+              {running ? 'Running…' : 'Run ▸'}
+            </button>
+          )}
         </div>
         <CodeEditor value={code} onChange={setCode} onRun={submit} label="Playground program" />
       </section>

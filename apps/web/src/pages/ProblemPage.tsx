@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Markdown from 'react-markdown';
 import { isSolved, LANGUAGE_LABELS, TOPIC_LABELS, type ProblemDetail } from '@rp/shared';
 import { ApiError, getProblem } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
+import { historyKey, HistoryPanel } from '../components/HistoryPanel.tsx';
 import { RunPanel } from '../components/RunPanel.tsx';
+import { SignInPrompt } from '../components/SignInPrompt.tsx';
+import { useAuth } from '../hooks/useAuth.ts';
 import { useRun } from '../hooks/useRun.ts';
 import { useTitle } from '../hooks/useTitle.ts';
-import { clearDraft, loadDraft, markSolved, saveDraft } from '../lib/storage.ts';
+import { clearDraft, loadDraft, saveDraft } from '../lib/storage.ts';
 import { NotFoundPage } from './NotFoundPage.tsx';
 
 export function ProblemPage() {
@@ -48,6 +51,8 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
   const [code, setCode] = useState(() => loadDraft(problem.slug) ?? problem.starterCode);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const { phase, run, running } = useRun();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
 
   // Save the draft shortly after typing stops, so a refresh never loses work.
   useEffect(() => {
@@ -61,9 +66,14 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
   }, [code, problem.slug, problem.starterCode]);
 
   const submit = useCallback(async () => {
+    if (!user) return;
     const view = await run({ problemSlug: problem.slug, code });
-    if (view?.result && isSolved(view.result)) markSolved(problem.slug);
-  }, [run, problem.slug, code]);
+    // The new run joins the history; a pass may add a tick to the problem list.
+    void queryClient.invalidateQueries({ queryKey: historyKey(problem.slug) });
+    if (view?.result && isSolved(view.result)) {
+      void queryClient.invalidateQueries({ queryKey: ['solved'] });
+    }
+  }, [user, run, problem.slug, code, queryClient]);
 
   return (
     <main className="problem-layout">
@@ -138,15 +148,19 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
                   Reset
                 </button>
               )}
-              <button
-                type="button"
-                className="primary"
-                onClick={() => void submit()}
-                disabled={running}
-                aria-keyshortcuts="Control+Enter"
-              >
-                {running ? 'Running…' : 'Run ▸'}
-              </button>
+              {user === null ? (
+                <SignInPrompt />
+              ) : (
+                <button
+                  type="button"
+                  className="primary"
+                  onClick={() => void submit()}
+                  disabled={running || !user}
+                  aria-keyshortcuts="Control+Enter"
+                >
+                  {running ? 'Running…' : 'Run ▸'}
+                </button>
+              )}
             </div>
           </div>
           <CodeEditor
@@ -157,6 +171,7 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
           />
         </section>
         <RunPanel phase={phase} graded />
+        {user && <HistoryPanel slug={problem.slug} onOpen={setCode} />}
       </div>
     </main>
   );

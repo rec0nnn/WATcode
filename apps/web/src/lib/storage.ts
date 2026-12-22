@@ -1,6 +1,6 @@
 /**
- * Small, failure-proof wrappers around localStorage: drafts survive a refresh, and the problem
- * list can show what you've solved on this device. Storage can be full or disabled (e.g. some
+ * Small, failure-proof wrappers around localStorage, so drafts survive a refresh. (What you've
+ * solved lives on the server, with your account.) Storage can be full or disabled (e.g. some
  * private-browsing modes), so every call is allowed to fail quietly.
  */
 const PREFIX = 'rp:';
@@ -29,18 +29,3 @@ export const saveDraft = (id: string, code: string) => {
 export const clearDraft = (id: string) => {
   write(`draft:${id}`, null);
 };
-
-export function solvedProblems(): Set<string> {
-  try {
-    const parsed: unknown = JSON.parse(read('solved') ?? '[]');
-    return new Set(Array.isArray(parsed) ? parsed.filter((s) => typeof s === 'string') : []);
-  } catch {
-    return new Set();
-  }
-}
-
-export function markSolved(slug: string): void {
-  const solved = solvedProblems();
-  solved.add(slug);
-  write('solved', JSON.stringify([...solved]));
-}

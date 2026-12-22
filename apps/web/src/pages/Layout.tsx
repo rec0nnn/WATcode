@@ -1,9 +1,12 @@
 import { Suspense } from 'react';
-import { Link, NavLink, Outlet, useMatch } from 'react-router';
+import { Link, NavLink, Outlet, useMatch, useNavigate } from 'react-router';
+import { useAuth } from '../hooks/useAuth.ts';
 
 export function Layout() {
   // "Problems" stays highlighted on a problem's own page, not just on the list.
   const onProblem = useMatch('/problems/*') !== null;
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
   return (
     <div className="app">
       <header className="topbar">
@@ -19,6 +22,37 @@ export function Layout() {
           </NavLink>
           <NavLink to="/playground">Playground</NavLink>
         </nav>
+        <div className="account">
+          {user && (
+            <>
+              <span className="muted">
+                Signed in as <strong>{user.username}</strong>
+              </span>
+              <button
+                type="button"
+                className="link"
+                disabled={signOut.isPending}
+                onClick={() => {
+                  signOut.mutate(undefined, {
+                    onSuccess: () => {
+                      void navigate('/');
+                    },
+                  });
+                }}
+              >
+                Sign out
+              </button>
+            </>
+          )}
+          {user === null && (
+            <>
+              <NavLink to="/login">Sign in</NavLink>
+              <Link to="/register" className="button primary small">
+                Create account
+              </Link>
+            </>
+          )}
+        </div>
       </header>
       <Suspense
         fallback={

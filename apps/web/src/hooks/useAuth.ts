@@ -1,0 +1,40 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { Credentials } from '@rp/shared';
+import { getMe, signIn, signOut } from '../api.ts';
+
+export const ME_KEY = ['me'];
+
+/**
+ * Who is signed in. The session lives in an HttpOnly cookie that JavaScript can't read, so the
+ * app asks the API. `user` is undefined while loading and null when signed out.
+ */
+export function useAuth() {
+  const client = useQueryClient();
+  const me = useQuery({ queryKey: ME_KEY, queryFn: ({ signal }) => getMe(signal) });
+
+  const signInMutation = useMutation({
+    mutationFn: ({ mode, credentials }: { mode: 'login' | 'register'; credentials: Credentials }) =>
+      signIn(mode, credentials),
+    onSuccess: ({ user }) => {
+      client.setQueryData(ME_KEY, { user });
+    },
+  });
+
+  const signOutMutation = useMutation({
+    mutationFn: signOut,
+    onSuccess: () => {
+      client.setQueryData(ME_KEY, { user: null });
+      // Forget everything that belonged to the old user (history, solved marks). Reset rather
+      // than remove: mounted pages keep watching the same queries and see them empty out.
+      void client.resetQueries({
+        predicate: (q) => q.queryKey[0] !== 'problems' && q.queryKey[0] !== ME_KEY[0],
+      });
+    },
+  });
+
+  return {
+    user: me.data?.user,
+    signIn: signInMutation,
+    signOut: signOutMutation,
+  };
+}

@@ -1,4 +1,14 @@
-import type { ProblemDetail, ProblemSummary, RunRequest, RunView } from '@rp/shared';
+import type {
+  AuthUser,
+  Credentials,
+  MeResponse,
+  ProblemDetail,
+  ProblemSummary,
+  RunRequest,
+  RunView,
+  SubmissionDetail,
+  SubmissionSummary,
+} from '@rp/shared';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -10,12 +20,15 @@ export class ApiError extends Error {
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers);
-  headers.set('Content-Type', 'application/json');
+  // Only when there is a body: the API rejects an empty body that claims to be JSON.
+  if (init?.body !== undefined) headers.set('Content-Type', 'application/json');
+  // Same-origin requests send cookies by default; the session cookie rides along.
   const res = await fetch(path, { ...init, headers });
   if (!res.ok) {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new ApiError(res.status, body?.error ?? `Request failed (${res.status})`);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -64,3 +77,27 @@ export const getProblems = (signal?: AbortSignal) =>
 
 export const getProblem = (slug: string, signal?: AbortSignal) =>
   request<ProblemDetail>(`/api/problems/${encodeURIComponent(slug)}`, signal ? { signal } : {});
+
+const opts = (signal?: AbortSignal) => (signal ? { signal } : {});
+
+export const getMe = (signal?: AbortSignal) => request<MeResponse>('/api/auth/me', opts(signal));
+
+export const signIn = (mode: 'login' | 'register', credentials: Credentials) =>
+  request<{ user: AuthUser }>(`/api/auth/${mode}`, {
+    method: 'POST',
+    body: JSON.stringify(credentials),
+  });
+
+export const signOut = () => request<undefined>('/api/auth/logout', { method: 'POST' });
+
+export const getSolved = (signal?: AbortSignal) =>
+  request<{ slugs: string[] }>('/api/me/solved', opts(signal));
+
+export const getHistory = (slug: string, signal?: AbortSignal) =>
+  request<SubmissionSummary[]>(
+    `/api/problems/${encodeURIComponent(slug)}/submissions`,
+    opts(signal),
+  );
+
+export const getSubmission = (id: string, signal?: AbortSignal) =>
+  request<SubmissionDetail>(`/api/submissions/${encodeURIComponent(id)}`, opts(signal));
