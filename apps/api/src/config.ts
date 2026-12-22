@@ -10,6 +10,17 @@ const schema = z.object({
    * wait would be long anyway, and an unbounded backlog is how a flood turns into an outage.
    */
   MAX_PENDING_RUNS: z.coerce.number().int().min(1).default(200),
+  /**
+   * Send the session cookie only over HTTPS. Browsers accept secure cookies on
+   * http://localhost, but not on a plain-HTTP LAN address, so this is opt-in for now; the
+   * deployment guide turns it on.
+   */
+  COOKIE_SECURE: z.stringbool().default(false),
+  /**
+   * How many reverse proxies sit in front of the API. Their X-Forwarded-For entries are
+   * trusted for the client's IP (used by rate limiting). 0 = use the TCP peer's address.
+   */
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

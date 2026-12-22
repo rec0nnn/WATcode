@@ -1,32 +1,75 @@
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
-import { z } from 'zod';
-import type { ApiStore } from '@rp/db';
-import { MAX_CODE_BYTES, runRequestSchema } from '@rp/shared';
+import cookie from '@fastify/cookie';
+import rateLimit from '@fastify/rate-limit';
+import type { ApiStore, AuthStore } from '@rp/db';
+import { MAX_CODE_BYTES } from '@rp/shared';
+import { hashToken, SESSION_COOKIE } from './auth.ts';
 import type { RunQueue } from './run-queue.ts';
+import './session.ts';
+import { authRoutes } from './routes/auth.ts';
+import { problemRoutes } from './routes/problems.ts';
+import { runRoutes } from './routes/runs.ts';
 
 export interface AppDeps {
   runQueue: RunQueue;
-  store: ApiStore;
+  store: ApiStore & AuthStore;
   /** See MAX_PENDING_RUNS in config.ts. */
   maxPendingRuns: number;
+  /** Send the session cookie only over HTTPS. On for any real deployment. */
+  cookieSecure: boolean;
+  /** Proxy hops to trust for the client's IP (rate limiting); see TRUST_PROXY in config.ts. */
+  trustProxy?: number;
   logger?: FastifyServerOptions['logger'];
 }
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 /**
  * Build the HTTP app. Dependencies are passed in (not imported), so tests can build the app
  * with fakes and exercise it with app.inject(): no network, no Redis, no Postgres.
  */
-export function buildApp({
-  runQueue,
-  store,
-  maxPendingRuns,
-  logger = false,
-}: AppDeps): FastifyInstance {
+export function buildApp(deps: AppDeps): FastifyInstance {
   const app = Fastify({
-    logger,
+    logger: deps.logger ?? false,
     // Reject oversized bodies before they're parsed: code is capped at MAX_CODE_BYTES, plus
     // some room for the JSON around it.
     bodyLimit: MAX_CODE_BYTES * 2,
+    // Trust the nearest `trustProxy` hops' X-Forwarded-For entries, and no others: anything
+    // further left was written by the client and could be anything.
+    trustProxy: (_address, hop) => hop < (deps.trustProxy ?? 0),
+  });
+
+  // JSON only. Fastify also parses text/plain by default, which is one of the body types an
+  // HTML form on another site can POST without the browser asking us first.
+  app.removeContentTypeParser('text/plain');
+
+  void app.register(cookie);
+  // Limits are opted into per route (sign-in and sign-up, for now).
+  void app.register(rateLimit, { global: false });
+
+  app.decorateRequest('user', null);
+
+  app.addHook('onRequest', async (request, reply) => {
+    // CSRF defence, second half (the first is the SameSite cookie): a state-changing request
+    // must come from our own pages. Browsers always send Origin on cross-site POSTs, and
+    // Sec-Fetch-Site says where a request came from.
+    if (!SAFE_METHODS.has(request.method)) {
+      const origin = request.headers.origin;
+      const crossSite = request.headers['sec-fetch-site'] === 'cross-site';
+      let foreign = crossSite;
+      if (origin !== undefined) {
+        try {
+          foreign ||= new URL(origin).host !== request.headers.host;
+        } catch {
+          foreign = true;
+        }
+      }
+      if (foreign) return reply.code(403).send({ error: 'Cross-site request refused.' });
+    }
+
+    // Who is this? Look the cookie's token up by its hash.
+    const token = request.cookies[SESSION_COOKIE];
+    request.user = token ? await deps.store.findSessionUser(hashToken(token)) : null;
   });
 
   // Server errors are logged in full but never described to the client: messages and stacks
@@ -42,61 +85,11 @@ export function buildApp({
 
   app.get('/api/health', () => ({ ok: true }));
 
-  /** Every problem, in teaching order. */
-  app.get('/api/problems', () => store.listProblems());
-
-  /** One problem: its description, starter code and public examples. Never the solution. */
-  app.get<{ Params: { slug: string } }>('/api/problems/:slug', async (request, reply) => {
-    const problem = await store.getProblem(request.params.slug);
-    if (!problem) return reply.code(404).send({ error: 'Problem not found' });
-    return problem;
-  });
-
-  /** Submit code to run. Returns immediately with an id to poll. */
-  app.post('/api/runs', async (request, reply) => {
-    const parsed = runRequestSchema.safeParse(request.body);
-    if (!parsed.success) {
-      return reply
-        .code(400)
-        .send({ error: 'Invalid request', details: z.treeifyError(parsed.error) });
-    }
-    const run = parsed.data;
-
-    let problemId: number | null = null;
-    let language = 'language' in run ? run.language : null;
-    if ('problemSlug' in run) {
-      const problem = await store.findProblemForRun(run.problemSlug);
-      if (!problem) return reply.code(404).send({ error: 'Problem not found' });
-      // A problem always runs in its own language level, whatever the client asks for.
-      problemId = problem.id;
-      language = problem.language;
-    }
-    if (language === null) throw new Error('unreachable: run has neither problem nor language');
-
-    // Backpressure: checked before anything is written, so a refused run leaves no trace.
-    if ((await runQueue.pending()) >= maxPendingRuns) {
-      return reply
-        .code(503)
-        .header('retry-after', '10')
-        .send({ error: 'The grader is busy right now. Please try again in a few seconds.' });
-    }
-
-    const id = await store.createSubmission({ problemId, language, code: run.code });
-    try {
-      await runQueue.enqueue(id);
-    } catch (err) {
-      // Don't leave a submission that will never run looking "queued" forever.
-      await store.markFailed(id);
-      throw err;
-    }
-    return reply.code(202).send({ id });
-  });
-
-  /** Poll a run: queued -> running -> done (with result) or failed. */
-  app.get<{ Params: { id: string } }>('/api/runs/:id', async (request, reply) => {
-    const run = await store.getRunView(request.params.id);
-    if (!run) return reply.code(404).send({ error: 'Run not found' });
-    return run;
+  void app.register((scope, _opts, done) => {
+    authRoutes(scope, deps);
+    problemRoutes(scope, deps);
+    runRoutes(scope, deps);
+    done();
   });
 
   return app;

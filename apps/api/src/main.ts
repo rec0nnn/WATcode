@@ -10,6 +10,8 @@ const app = buildApp({
   runQueue,
   store: createStore(db),
   maxPendingRuns: config.MAX_PENDING_RUNS,
+  cookieSecure: config.COOKIE_SECURE,
+  trustProxy: config.TRUST_PROXY,
   logger: { level: config.LOG_LEVEL, base: { service: 'api' } },
 });
 
