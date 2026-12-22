@@ -7,6 +7,8 @@ import type { RunQueue } from './run-queue.ts';
 export interface AppDeps {
   runQueue: RunQueue;
   store: ApiStore;
+  /** See MAX_PENDING_RUNS in config.ts. */
+  maxPendingRuns: number;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -14,7 +16,12 @@ export interface AppDeps {
  * Build the HTTP app. Dependencies are passed in (not imported), so tests can build the app
  * with fakes and exercise it with app.inject(): no network, no Redis, no Postgres.
  */
-export function buildApp({ runQueue, store, logger = false }: AppDeps): FastifyInstance {
+export function buildApp({
+  runQueue,
+  store,
+  maxPendingRuns,
+  logger = false,
+}: AppDeps): FastifyInstance {
   const app = Fastify({
     logger,
     // Reject oversized bodies before they're parsed: code is capped at MAX_CODE_BYTES, plus
@@ -65,6 +72,14 @@ export function buildApp({ runQueue, store, logger = false }: AppDeps): FastifyI
       language = problem.language;
     }
     if (language === null) throw new Error('unreachable: run has neither problem nor language');
+
+    // Backpressure: checked before anything is written, so a refused run leaves no trace.
+    if ((await runQueue.pending()) >= maxPendingRuns) {
+      return reply
+        .code(503)
+        .header('retry-after', '10')
+        .send({ error: 'The grader is busy right now. Please try again in a few seconds.' });
+    }
 
     const id = await store.createSubmission({ problemId, language, code: run.code });
     try {

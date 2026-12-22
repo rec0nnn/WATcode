@@ -5,6 +5,11 @@ const schema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_URL: z.url(),
   REDIS_URL: z.url().default('redis://localhost:6379'),
+  /**
+   * New runs are refused (503) while this many are already waiting or running. Past this the
+   * wait would be long anyway, and an unbounded backlog is how a flood turns into an outage.
+   */
+  MAX_PENDING_RUNS: z.coerce.number().int().min(1).default(200),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 

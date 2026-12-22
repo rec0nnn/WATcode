@@ -56,6 +56,8 @@ export function fakeQueue() {
       queued.push(id);
       return Promise.resolve();
     },
+    // Every queued job counts as pending: the fake never runs anything.
+    pending: () => Promise.resolve(queued.length),
     close: () => Promise.resolve(),
   };
   return { queue, queued };

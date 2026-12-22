@@ -13,12 +13,24 @@ describe('runs API', () => {
   beforeEach(() => {
     db = fakeStore();
     queue = fakeQueue();
-    app = buildApp({ runQueue: queue.queue, store: db.store });
+    app = buildApp({ runQueue: queue.queue, store: db.store, maxPendingRuns: 3 });
   });
   afterEach(() => app.close());
 
   const post = (payload: Record<string, unknown>) =>
     app.inject({ method: 'POST', url: '/api/runs', payload });
+
+  it('refuses new runs with 503 while the queue is full, and stores nothing', async () => {
+    for (let i = 0; i < 3; i++) {
+      expect((await post({ language: 'bsl', code: '1' })).statusCode).toBe(202);
+    }
+    const res = await post({ language: 'bsl', code: '1' });
+    expect(res.statusCode).toBe(503);
+    expect(res.headers['retry-after']).toBe('10');
+    expect(res.json<{ error: string }>().error).toMatch(/busy/);
+    expect(db.submissions.size).toBe(3);
+    expect(queue.queued).toHaveLength(3);
+  });
 
   it('stores a playground run and queues only its id', async () => {
     const res = await post({ language: 'bsl', code: '(+ 1 2)' });
@@ -97,7 +109,11 @@ describe('runs API', () => {
 });
 
 describe('problems API', () => {
-  const app = buildApp({ runQueue: fakeQueue().queue, store: fakeStore().store });
+  const app = buildApp({
+    runQueue: fakeQueue().queue,
+    store: fakeStore().store,
+    maxPendingRuns: 10,
+  });
 
   it('lists problems', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/problems' });
@@ -131,9 +147,10 @@ describe('error handling', () => {
     const db = fakeStore();
     const failing: RunQueue = {
       enqueue: () => Promise.reject(new Error('redis://secret-host:6379 connection refused')),
+      pending: () => Promise.resolve(0),
       close: () => Promise.resolve(),
     };
-    const app = buildApp({ runQueue: failing, store: db.store });
+    const app = buildApp({ runQueue: failing, store: db.store, maxPendingRuns: 10 });
     const res = await app.inject({
       method: 'POST',
       url: '/api/runs',
@@ -147,7 +164,11 @@ describe('error handling', () => {
   });
 
   it('keeps the message for client errors such as malformed JSON', async () => {
-    const app = buildApp({ runQueue: fakeQueue().queue, store: fakeStore().store });
+    const app = buildApp({
+      runQueue: fakeQueue().queue,
+      store: fakeStore().store,
+      maxPendingRuns: 10,
+    });
     const res = await app.inject({
       method: 'POST',
       url: '/api/runs',

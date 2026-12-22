@@ -9,6 +9,7 @@ const runQueue = createBullRunQueue(config.REDIS_URL);
 const app = buildApp({
   runQueue,
   store: createStore(db),
+  maxPendingRuns: config.MAX_PENDING_RUNS,
   logger: { level: config.LOG_LEVEL, base: { service: 'api' } },
 });
 
