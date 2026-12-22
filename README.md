@@ -6,9 +6,10 @@ submission runs in a throwaway, locked-down container.
 
 ![A problem page: the statement and examples on the left, a solution and its passing tests on the right](docs/screenshot.jpg)
 
-> **Status:** milestone 2 of 6. Students pick a problem, write a solution and get it graded
-> against public and hidden tests. Every run is stored in Postgres, and every sandbox limit is
-> enforced and tested. Accounts and submission history come next. See [Roadmap](#roadmap).
+> **Status:** milestone 3 of 6. Students pick a problem, write a solution and get it graded
+> against public and hidden tests. Every run is stored in Postgres, every sandbox limit is
+> enforced and tested, and the worker pool recovers from crashes on its own. Accounts and
+> submission history come next. See [Roadmap](#roadmap).
 
 ## Quick start
 
@@ -65,6 +66,25 @@ tests and students' code never sit in Redis, results outlive the queue, and subm
 responsive, absorbs bursts, caps how many runs happen at once, and lets workers scale on their
 own (`docker compose up --scale worker=3`).
 
+### Reliability
+
+Workers crash, Docker calls hang and Redis restarts. None of these should leave a student
+staring at a spinner, or leave containers running:
+
+| Failure                             | What happens                                                                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Too many runs at once               | Each worker runs at most `WORKER_CONCURRENCY` containers. Past `MAX_PENDING_RUNS` queued runs, the API answers `503` with `Retry-After` instead of building an endless backlog |
+| Our side fails (Docker, a DB blip)  | The job is retried up to 3 times with backoff, then the run is marked failed. A student's own failure (timeout, crash) is a result and is never retried                        |
+| A Docker call hangs                 | A per-job deadline (wall clock + 30 s) fails the job, freeing the slot for a retry                                                                                             |
+| A worker is killed mid-run          | Its job lock lapses after 30 s and another worker runs it again. A job that stalls twice is failed, in case it is what kills workers                                           |
+| A worker is stopped (deploy, scale) | It stops taking jobs and finishes the ones it has; compose allows 30 s, twice the longest run                                                                                  |
+| A container is abandoned            | Every minute, each worker removes sandbox containers older than any live run could be. Age, not ownership, so replicas never remove each other's live runs                     |
+| Redis loses a job                   | Every minute, a reaper fails submissions stuck in `queued`/`running` for 5+ minutes whose job is gone or dead. Postgres and the queue are checked against each other           |
+
+Each row is tested: the pool tests run the real BullMQ worker against a real Redis
+(`apps/worker/test/pool.test.ts`), and the kill-mid-run, shutdown and lost-job cases were also
+checked end to end against the full compose stack.
+
 ## Problems
 
 Problems are files in the repo, reviewed like code:
@@ -99,11 +119,14 @@ doesn't expose the host.
 | Writing files        | read-only root filesystem; only a 16 MB `noexec,nosuid` tmpfs at `/tmp` |
 | Privilege escalation | non-root uid 10001, all capabilities dropped, `no-new-privileges`       |
 | Infinite loops       | 5 s limit in the harness, plus a hard wall-clock kill from the worker   |
+| Hogging the CPU      | `--cpus 1` (cgroup CPU quota; extra work is throttled)                  |
 | Memory bombs         | 128 MB in the harness; 384 MB cgroup limit with no swap (OOM-kill)      |
 | Fork bombs           | `--pids-limit 64`                                                       |
+| Exhausting files     | at most 64 open files and a 16 MB maximum file size (`ulimit`)          |
 | Output floods        | 64 KB kept by the harness; the worker kills the container past 256 KB   |
 | Host access          | no mounts at all — never the Docker socket or a host path               |
-| Leftover containers  | every sandbox is labelled; workers remove orphans on startup            |
+| Seeing other things  | own PID namespace; empty environment, so no worker secrets              |
+| Leftover containers  | every sandbox is labelled; workers sweep abandoned ones every minute    |
 
 **Layer 2 — inside Racket**: the harness runs student code in `racket/sandbox`, which denies
 file writes, network access and starting processes at the language level. This matters because
@@ -162,25 +185,34 @@ npm run test:integration --workspace=@rp/problems   # grade every problem in the
 npm run lint && npm run format:check && npm run typecheck
 ```
 
-The data-store tests need a throwaway Postgres. They wipe the database, so they only run
-against one whose name ends in `_test`:
+The data-store tests need a throwaway Postgres and the worker-pool tests a throwaway Redis
+(each suite is skipped if its variable is unset; CI sets both). The store tests wipe the
+database, so they only run against one whose name ends in `_test`:
 
 ```sh
 docker run --rm -d -p 127.0.0.1:54329:5432 -e POSTGRES_PASSWORD=test \
   -e POSTGRES_DB=racket_practice_test postgres:18-alpine
-TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54329/racket_practice_test npm test -w @rp/db
+docker run --rm -d -p 127.0.0.1:63790:6379 redis:8-alpine
+export TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54329/racket_practice_test
+export TEST_REDIS_URL=redis://127.0.0.1:63790
+npm test
 ```
 
 - **Unit tests** cover the API routes (with an in-memory store and queue), problem-bank
   validation, the editor's indentation rules, result parsing, hidden-test redaction and Docker
   stream demultiplexing, and they pin every security flag of the container spec.
 - **Store tests** run every query against a real Postgres: syncing the bank, solutions never
-  leaving the server, claiming and finishing submissions, malformed ids, and the CHECK
-  constraints.
+  leaving the server, claiming and finishing submissions, finding stuck ones, malformed ids,
+  and the CHECK constraints.
+- **Worker pool tests** run the real BullMQ worker against a real Redis: the concurrency cap,
+  retries for our failures but never for a student's, the per-job deadline, graceful shutdown
+  and the stuck-submission reaper.
 - **Integration tests** start real containers. Each hostile case is tested through the harness
   _and_ at the OS level (a shell command run under the exact production container spec):
   infinite loop, memory bomb, fork bomb, network call, writes outside `/tmp`, reading the
-  harness, output flood, forged results, and the wall-clock kill.
+  harness, output flood, forged results, and the wall-clock kill. The OS-level suite also
+  proves the CPU quota (busy loops are throttled), the memory and swap caps, the open-file
+  limit, the empty environment and the PID namespace.
 
 CI (GitHub Actions) runs all of it on every push.
 
@@ -208,7 +240,7 @@ docs/         screenshots and design notes
 
 1. ✅ Monorepo, Docker Compose stack, sandboxed hello world in the browser
 2. ✅ Problems in the database, problem list and problem pages, per-test results
-3. Worker pool hardening and the full limit test suite in CI
+3. ✅ Worker pool hardening and the full limit test suite in CI
 4. Accounts (argon2 + session cookies), submission history, 30–50 original problems
 5. Polish: loading/error states, rate limiting, logging and metrics
 6. Deployment guide (single VPS), full security write-up
