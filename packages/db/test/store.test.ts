@@ -12,9 +12,12 @@ import {
   createDb,
   createStore,
   runMigrations,
+  problems,
   sessions,
+  solves,
   submissions,
   syncProblems,
+  users,
 } from '../src/index.ts';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -59,12 +62,34 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       const list = await store.listProblems();
       expect(list.map((p) => p.slug)).toEqual(bank.map((p) => p.slug));
       expect(Object.keys(list[0] ?? {}).sort()).toEqual([
+        'course',
         'difficulty',
         'language',
+        'points',
         'slug',
         'title',
-        'topic',
+        'topics',
       ]);
+    });
+
+    it('returns each problem with its course, points and topics, primary first', async () => {
+      const list = await store.listProblems();
+      expect(list.map((p) => [p.slug, p.course, p.points, p.topics])).toEqual(
+        bank.map((p) => [p.slug, p.course, p.points, p.topics]),
+      );
+      expect(list.some((p) => p.topics.length > 1)).toBe(true);
+      const multi = bank.find((p) => p.topics.length > 1);
+      expect((await store.getProblem(multi?.slug ?? ''))?.topics).toEqual(multi?.topics);
+    });
+
+    it('rejects points outside the band for the difficulty, at the database level', async () => {
+      const slug = bank.find((p) => p.difficulty === 'easy')?.slug ?? '';
+      for (const points of [25, 12, 0]) {
+        const error = await db
+          .execute(sql`update problems set points = ${points} where slug = ${slug}`)
+          .catch((err: unknown) => err);
+        expect(String((error as Error).cause), String(points)).toMatch(/problems_points_check/);
+      }
     });
 
     it('returns a problem with only its public tests as examples', async () => {
@@ -225,7 +250,11 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       const id = await store.createUser('alice', 'hash-a');
       expect(id).toMatch(/^[0-9a-f-]{36}$/);
       expect(await store.createUser('alice', 'hash-b')).toBeNull();
-      expect(await store.findUserForLogin('alice')).toEqual({ id, passwordHash: 'hash-a' });
+      expect(await store.findUserForLogin('alice')).toEqual({
+        id,
+        passwordHash: 'hash-a',
+        showOnLeaderboard: true,
+      });
       expect(await store.findUserForLogin('nobody')).toBeNull();
     });
 
@@ -238,7 +267,11 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       const id = (await store.createUser('bob', 'h')) ?? '';
       await store.createSession('live', id, new Date(Date.now() + 60_000));
       await store.createSession('expired', id, new Date(Date.now() - 1_000));
-      expect(await store.findSessionUser('live')).toEqual({ id, username: 'bob' });
+      expect(await store.findSessionUser('live')).toEqual({
+        id,
+        username: 'bob',
+        showOnLeaderboard: true,
+      });
       expect(await store.findSessionUser('expired')).toBeNull();
       expect(await store.findSessionUser('made-up')).toBeNull();
 
@@ -321,6 +354,306 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       expect(await store.getRunView(id, intruder)).toBeNull();
       expect(await store.listSubmissions(intruder, slug)).toEqual([]);
       expect(await store.solvedProblemSlugs(intruder)).toEqual([]);
+    });
+  });
+
+  describe('solves and the leaderboard', () => {
+    /** Run `code` for `owner` on `slug` and finish it as passed or failed. */
+    const run = async (owner: string, slug: string, passed: boolean) => {
+      const problem = await store.findProblemForRun(slug);
+      if (!problem) throw new Error(`missing problem ${slug}`);
+      const id = await store.createSubmission({
+        userId: owner,
+        problemId: problem.id,
+        language: problem.language,
+        code: '; attempt',
+      });
+      const claimed = await store.claimSubmission(id);
+      if (!claimed) throw new Error('claim failed');
+      await store.finishSubmission(claimed, okResult(passed));
+      return { id, claimed };
+    };
+    const solveRows = (owner: string) => db.select().from(solves).where(eq(solves.userId, owner));
+    const user = async (name: string) => {
+      const id = await store.createUser(name, 'h');
+      if (!id) throw new Error(`user ${name} exists`);
+      return id;
+    };
+    /** Give `owner` a solve of `slug` at a fixed time, straight into the table. */
+    const grant = async (owner: string, slug: string, at: string) => {
+      const [p] = await db
+        .select({ id: problems.id })
+        .from(problems)
+        .where(eq(problems.slug, slug));
+      if (!p) throw new Error(`missing problem ${slug}`);
+      await db.insert(solves).values({ userId: owner, problemId: p.id, solvedAt: new Date(at) });
+    };
+    const pointsOf = (slug: string) => bank.find((p) => p.slug === slug)?.points ?? NaN;
+    const board = (viewerId: string | null = null, page = 1, course?: 'cs135' | 'cs136') =>
+      store.leaderboard({ page, viewerId, ...(course ? { course } : {}) });
+    const slugs = () => bank.map((p) => p.slug);
+
+    beforeEach(async () => {
+      // Each test starts with no solves and only the shared tester account.
+      await db.delete(solves);
+      await db.execute(sql`delete from users where id <> ${userId}`);
+    });
+
+    it('records one solve for the first passing run, and never a second', async () => {
+      const owner = await user('solver');
+      const [slug = ''] = slugs();
+      await run(owner, slug, false);
+      expect(await solveRows(owner)).toEqual([]);
+
+      const first = await run(owner, slug, true);
+      await run(owner, slug, true);
+      const rows = await solveRows(owner);
+      expect(rows).toHaveLength(1);
+      expect(rows[0]?.submissionId).toBe(first.id);
+
+      const me = (await board(owner)).me;
+      expect(me).toMatchObject({ points: pointsOf(slug), solved: 1, rank: 1 });
+    });
+
+    it('a retried finish of the same submission adds nothing', async () => {
+      const owner = await user('retry');
+      const [slug = ''] = slugs();
+      const { claimed } = await run(owner, slug, true);
+      await store.finishSubmission(claimed, okResult(true));
+      await store.finishSubmission(claimed, okResult(true));
+      expect(await solveRows(owner)).toHaveLength(1);
+      expect((await board(owner)).me?.points).toBe(pointsOf(slug));
+    });
+
+    it('concurrent passing finishes on separate connections leave exactly one solve', async () => {
+      const owner = await user('racer');
+      const [slug = ''] = slugs();
+      const problem = await store.findProblemForRun(slug);
+      if (!problem) throw new Error('missing problem');
+      // A second pool, so the finishes really run on different connections at once.
+      const pool = createDb(url ?? '', { max: 6 });
+      try {
+        const racing = createStore(pool.db);
+        const claimed = await Promise.all(
+          Array.from({ length: 5 }, async () => {
+            const id = await store.createSubmission({
+              userId: owner,
+              problemId: problem.id,
+              language: problem.language,
+              code: '; race',
+            });
+            const c = await store.claimSubmission(id);
+            if (!c) throw new Error('claim failed');
+            return c;
+          }),
+        );
+        // Five different submissions, plus the first one finishing twice more.
+        const [firstClaim] = claimed;
+        if (!firstClaim) throw new Error('no claims');
+        await Promise.all(
+          [...claimed, firstClaim, firstClaim].map((c) =>
+            racing.finishSubmission(c, okResult(true)),
+          ),
+        );
+      } finally {
+        await pool.close();
+      }
+      const rows = await solveRows(owner);
+      expect(rows).toHaveLength(1);
+      expect((await board(owner)).me).toMatchObject({ points: pointsOf(slug), solved: 1 });
+    });
+
+    it('failing runs and playground runs never score', async () => {
+      const owner = await user('nope');
+      await run(owner, slugs()[0] ?? '', false);
+      const id = await store.createSubmission({
+        userId: owner,
+        problemId: null,
+        language: 'isl',
+        code: '1',
+      });
+      const claimed = await store.claimSubmission(id);
+      if (!claimed) throw new Error('claim failed');
+      await store.finishSubmission(claimed, okResult(true));
+      expect(await solveRows(owner)).toEqual([]);
+      expect(await store.solvedProblemSlugs(owner)).toEqual([]);
+      expect((await board(owner)).me).toEqual({
+        rank: null,
+        username: 'nope',
+        points: 0,
+        solved: 0,
+        hidden: false,
+      });
+      expect((await board()).rows).toEqual([]);
+    });
+
+    it('breaks ties by who reached the score first, then by username', async () => {
+      // Two problems with the same points, so everyone below scores the same.
+      const byPoints = new Map<number, string[]>();
+      for (const p of bank) byPoints.set(p.points, [...(byPoints.get(p.points) ?? []), p.slug]);
+      const [a = '', b = ''] = [...byPoints.values()].find((s) => s.length >= 2) ?? [];
+      const top = bank.find((p) => p.points > pointsOf(a) * 2)?.slug ?? '';
+
+      const leader = await user('zed');
+      const early = await user('yan');
+      const tieB = await user('bea');
+      const tieA = await user('abe');
+      await grant(leader, top, '2026-01-05T00:00:00Z'); // most points, despite the latest time
+      await grant(early, a, '2026-01-01T00:00:00Z');
+      for (const u of [tieA, tieB]) await grant(u, b, '2026-01-02T00:00:00Z');
+
+      const { rows, total } = await board();
+      expect(rows.map((r) => [r.rank, r.username])).toEqual([
+        [1, 'zed'],
+        [2, 'yan'],
+        [3, 'abe'],
+        [4, 'bea'],
+      ]);
+      expect(total).toBe(4);
+      expect(rows[1]?.points).toBe(rows[2]?.points);
+    });
+
+    it('pages 50 at a time and still returns the viewer when they are off the page', async () => {
+      const [slug = ''] = slugs();
+      const ids: string[] = [];
+      for (let i = 0; i < 55; i++) {
+        const id = await user(`p${String(i).padStart(2, '0')}`);
+        // p00 solved first, so the board runs p00..p54.
+        await grant(id, slug, new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString());
+        ids.push(id);
+      }
+      const first = await board(ids[52] ?? null);
+      expect(first.rows).toHaveLength(50);
+      expect(first.rows[0]).toMatchObject({ rank: 1, username: 'p00' });
+      expect(first.total).toBe(55);
+      expect(first.me).toMatchObject({ rank: 53, username: 'p52' });
+
+      const second = await board(null, 2);
+      expect(second.rows.map((r) => r.rank)).toEqual([51, 52, 53, 54, 55]);
+      expect(second.me).toBeNull();
+
+      const past = await board(null, 3);
+      expect(past.rows).toEqual([]);
+      expect(past.total).toBe(55);
+    });
+
+    it('leaves hidden users off everyone else�s board, but shows them their own rank', async () => {
+      const [a = '', b = ''] = slugs();
+      const first = await user('first');
+      const hidden = await user('hidden');
+      const third = await user('third');
+      await grant(first, a, '2026-01-01T00:00:00Z');
+      await grant(first, b, '2026-01-01T00:00:01Z');
+      await grant(hidden, a, '2026-01-01T00:00:00Z');
+      await grant(hidden, b, '2026-01-01T00:00:02Z');
+      await grant(third, a, '2026-01-01T00:00:00Z');
+      expect(await store.setShowOnLeaderboard(hidden, false)).toEqual({
+        username: 'hidden',
+        showOnLeaderboard: false,
+      });
+
+      const seenByThird = await board(third);
+      expect(seenByThird.rows.map((r) => r.username)).toEqual(['first', 'third']);
+      expect(seenByThird.total).toBe(2);
+      expect(seenByThird.me).toMatchObject({ rank: 2, hidden: false });
+      expect(JSON.stringify(await board())).not.toContain('hidden');
+
+      const seenByHidden = await board(hidden);
+      expect(seenByHidden.rows.map((r) => r.username)).toEqual(['first', 'third']);
+      expect(seenByHidden.me).toEqual({
+        rank: 2,
+        username: 'hidden',
+        points: pointsOf(a) + pointsOf(b),
+        solved: 2,
+        hidden: true,
+      });
+
+      // Showing again puts them back where they belong.
+      await store.setShowOnLeaderboard(hidden, true);
+      expect((await board()).rows.map((r) => r.username)).toEqual(['first', 'hidden', 'third']);
+    });
+
+    it('scores each course separately, and overall across all of them', async () => {
+      const [slug = ''] = slugs();
+      // A CS 136 problem, written straight to the table (the loader can't make C problems yet).
+      const [c136] = await db
+        .insert(problems)
+        .values({
+          slug: 'c-only-test-problem',
+          title: 'C test',
+          course: 'cs136',
+          difficulty: 'hard',
+          points: 100,
+          language: 'bsl',
+          position: 999,
+          descriptionMd: 'x',
+          starterCode: '',
+          solutionCode: '',
+        })
+        .returning({ id: problems.id });
+      if (!c136) throw new Error('insert failed');
+      const racket = await user('racketeer');
+      const both = await user('both');
+      await grant(racket, slug, '2026-01-01T00:00:00Z');
+      await grant(both, slug, '2026-01-02T00:00:00Z');
+      await db.insert(solves).values({ userId: both, problemId: c136.id });
+
+      const overall = await board(racket);
+      expect(overall.course).toBeNull();
+      expect(overall.rows.map((r) => [r.username, r.points, r.solved])).toEqual([
+        ['both', pointsOf(slug) + 100, 2],
+        ['racketeer', pointsOf(slug), 1],
+      ]);
+
+      const cs136 = await board(racket, 1, 'cs136');
+      expect(cs136.course).toBe('cs136');
+      expect(cs136.rows.map((r) => [r.username, r.points])).toEqual([['both', 100]]);
+      expect(cs136.me).toMatchObject({ rank: null, points: 0, solved: 0 });
+
+      const cs135 = await board(null, 1, 'cs135');
+      expect(cs135.rows.map((r) => [r.username, r.points])).toEqual([
+        ['racketeer', pointsOf(slug)],
+        ['both', pointsOf(slug)],
+      ]);
+    });
+
+    it('rebalancing a problem�s points corrects every score at once', async () => {
+      const [first, ...rest] = bank;
+      if (!first) throw new Error('empty bank');
+      const owner = await user('rebalanced');
+      await grant(owner, first.slug, '2026-01-01T00:00:00Z');
+      const band = { easy: 20, medium: 45, hard: 100 }[first.difficulty];
+      await syncProblems(db, [{ ...first, points: band }, ...rest]);
+      expect((await board(owner)).me?.points).toBe(band);
+    });
+
+    it('removing a problem from the bank removes its solves and its points', async () => {
+      const [first, second, ...rest] = bank;
+      if (!first || !second) throw new Error('bank too small');
+      const owner = await user('orphaned');
+      await grant(owner, first.slug, '2026-01-01T00:00:00Z');
+      await grant(owner, second.slug, '2026-01-01T00:00:01Z');
+      await syncProblems(db, [first, ...rest]);
+      expect(await store.solvedProblemSlugs(owner)).toEqual([first.slug]);
+      expect((await board(owner)).me).toMatchObject({ points: first.points, solved: 1 });
+    });
+
+    it('deleting a user removes their solves', async () => {
+      const owner = await user('leaver');
+      await grant(owner, slugs()[0] ?? '', '2026-01-01T00:00:00Z');
+      await db.delete(users).where(eq(users.id, owner));
+      expect(await solveRows(owner)).toEqual([]);
+    });
+
+    it('updates the visibility setting, and the session sees it', async () => {
+      const owner = await user('shy');
+      await store.createSession('shy-token', owner, new Date(Date.now() + 60_000));
+      expect((await store.findSessionUser('shy-token'))?.showOnLeaderboard).toBe(true);
+      await store.setShowOnLeaderboard(owner, false);
+      expect((await store.findSessionUser('shy-token'))?.showOnLeaderboard).toBe(false);
+      expect(
+        await store.setShowOnLeaderboard('00000000-0000-4000-8000-000000000000', true),
+      ).toBeNull();
     });
   });
 });

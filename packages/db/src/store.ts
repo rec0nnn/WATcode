@@ -6,7 +6,10 @@
 import { and, asc, desc, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
 import {
   isSolved,
+  LEADERBOARD_PAGE_SIZE,
   type AuthUser,
+  type CourseId,
+  type LeaderboardResponse,
   type LanguageLevel,
   type ProblemDetail,
   type ProblemSummary,
@@ -17,7 +20,15 @@ import {
   type SubmissionSummary,
 } from '@rp/shared';
 import type { Db } from './client.ts';
-import { problems, problemTests, sessions, submissions, users } from './schema.ts';
+import {
+  problems,
+  problemTests,
+  problemTopics,
+  sessions,
+  solves,
+  submissions,
+  users,
+} from './schema.ts';
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -48,19 +59,32 @@ export interface ApiStore {
   getSubmission(id: string, userId: string): Promise<SubmissionDetail | null>;
   /** Slugs of the problems the user has solved at least once. */
   solvedProblemSlugs(userId: string): Promise<string[]>;
+  /**
+   * One page of the leaderboard, overall or for one course. Only people who chose to appear are
+   * ranked. `viewerId` adds the viewer's own standing, even when they are hidden or off the page.
+   */
+  leaderboard(query: {
+    course?: CourseId;
+    page: number;
+    viewerId: string | null;
+  }): Promise<LeaderboardResponse>;
 }
 
 /** Accounts and sessions. */
 export interface AuthStore {
   /** The new user's id, or null if the username is taken. */
   createUser(username: string, passwordHash: string): Promise<string | null>;
-  findUserForLogin(username: string): Promise<{ id: string; passwordHash: string } | null>;
+  findUserForLogin(
+    username: string,
+  ): Promise<{ id: string; passwordHash: string; showOnLeaderboard: boolean } | null>;
   createSession(tokenHash: string, userId: string, expiresAt: Date): Promise<void>;
   /** The session's user, if the session exists and hasn't expired. */
   findSessionUser(tokenHash: string): Promise<(AuthUser & { id: string }) | null>;
   deleteSession(tokenHash: string): Promise<void>;
   /** Housekeeping on each sign-in, so a user's dead sessions don't pile up. */
   deleteExpiredSessions(userId: string): Promise<void>;
+  /** The updated user, or null if they no longer exist. */
+  setShowOnLeaderboard(userId: string, show: boolean): Promise<AuthUser | null>;
 }
 
 /** A submission, ready to run. */
@@ -88,10 +112,28 @@ export interface WorkerStore {
 const summaryColumns = {
   slug: problems.slug,
   title: problems.title,
-  topic: problems.topic,
+  course: problems.course,
+  // Primary topic first. A correlated subquery keeps this one query for the whole list.
+  topics: sql<string[]>`array(
+    select ${problemTopics.topic} from ${problemTopics}
+    where ${problemTopics.problemId} = ${problems.id}
+    order by ${problemTopics.position})`,
   difficulty: problems.difficulty,
+  points: problems.points,
   language: problems.language,
 };
+
+/**
+ * Each user's score: points summed over their solves (optionally in one course), how many they
+ * solved, and when they reached that score (their latest solve), which breaks ties.
+ */
+const scoresCte = (course: CourseId | undefined) => sql`scores as (
+  select s.user_id, sum(p.points)::int as points, count(*)::int as solved,
+         max(s.solved_at) as reached_at
+  from ${solves} s join ${problems} p on p.id = s.problem_id
+  ${course === undefined ? sql`` : sql`where p.course = ${course}`}
+  group by s.user_id
+)`;
 
 /** Problem tests (not the student's own) that passed, out of how many. */
 function problemTestCounts(result: RunResult | null) {
@@ -215,11 +257,99 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
 
     async solvedProblemSlugs(userId) {
       const rows = await db
-        .selectDistinct({ slug: problems.slug })
-        .from(submissions)
-        .innerJoin(problems, eq(problems.id, submissions.problemId))
-        .where(and(eq(submissions.userId, userId), eq(submissions.passed, true)));
+        .select({ slug: problems.slug })
+        .from(solves)
+        .innerJoin(problems, eq(problems.id, solves.problemId))
+        .where(eq(solves.userId, userId));
       return rows.map((r) => r.slug);
+    },
+
+    async leaderboard({ course, page, viewerId }) {
+      const offset = (page - 1) * LEADERBOARD_PAGE_SIZE;
+      // Ties: higher points first, then whoever reached that score first, then username. The
+      // username compares bytewise ("C"), so the order doesn't depend on the server's locale.
+      const rows = await db.execute<{
+        rank: number;
+        username: string;
+        points: number;
+        solved: number;
+        total: number;
+      }>(sql`
+        with ${scoresCte(course)},
+        ranked as (
+          select u.username, sc.points, sc.solved,
+                 row_number() over (
+                   order by sc.points desc, sc.reached_at asc, u.username collate "C" asc
+                 )::int as rank,
+                 count(*) over ()::int as total
+          from scores sc join ${users} u on u.id = sc.user_id
+          where u.show_on_leaderboard
+        )
+        select * from ranked
+        where rank > ${offset} and rank <= ${offset + LEADERBOARD_PAGE_SIZE}
+        order by rank`);
+
+      let total = rows[0]?.total;
+      if (total === undefined) {
+        // An empty page (past the end) still reports how many are ranked.
+        const [count] = await db.execute<{ total: number }>(sql`
+          with ${scoresCte(course)}
+          select count(*)::int as total
+          from scores sc join ${users} u on u.id = sc.user_id
+          where u.show_on_leaderboard`);
+        total = count?.total ?? 0;
+      }
+
+      let me: LeaderboardResponse['me'] = null;
+      if (viewerId !== null) {
+        // The viewer's rank is 1 + how many visible people are ahead of them, by the same order
+        // as above. For a visible viewer that is their row's rank; a hidden one sees where they
+        // would be without being added to anyone else's board.
+        const [row] = await db.execute<{
+          username: string;
+          hidden: boolean;
+          points: number | null;
+          solved: number | null;
+          rank: number | null;
+        }>(sql`
+          with ${scoresCte(course)},
+          mine as (select * from scores where user_id = ${viewerId})
+          select u.username, not u.show_on_leaderboard as hidden, m.points, m.solved,
+                 case when m.user_id is null then null else 1 + (
+                   select count(*)::int
+                   from scores sc join ${users} v on v.id = sc.user_id
+                   where v.show_on_leaderboard and v.id <> u.id and (
+                     sc.points > m.points
+                     or (sc.points = m.points and sc.reached_at < m.reached_at)
+                     or (sc.points = m.points and sc.reached_at = m.reached_at
+                         and v.username collate "C" < u.username collate "C"))
+                 ) end as rank
+          from ${users} u left join mine m on true
+          where u.id = ${viewerId}`);
+        if (row) {
+          me = {
+            rank: row.rank,
+            username: row.username,
+            points: row.points ?? 0,
+            solved: row.solved ?? 0,
+            hidden: row.hidden,
+          };
+        }
+      }
+
+      return {
+        course: course ?? null,
+        page,
+        pageSize: LEADERBOARD_PAGE_SIZE,
+        total,
+        rows: rows.map(({ rank, username, points, solved }) => ({
+          rank,
+          username,
+          points,
+          solved,
+        })),
+        me,
+      };
     },
 
     async createUser(username, passwordHash) {
@@ -235,7 +365,11 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
 
     async findUserForLogin(username) {
       const [row] = await db
-        .select({ id: users.id, passwordHash: users.passwordHash })
+        .select({
+          id: users.id,
+          passwordHash: users.passwordHash,
+          showOnLeaderboard: users.showOnLeaderboard,
+        })
         .from(users)
         .where(eq(users.username, username));
       return row ?? null;
@@ -247,7 +381,11 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
 
     async findSessionUser(tokenHash) {
       const [row] = await db
-        .select({ id: users.id, username: users.username })
+        .select({
+          id: users.id,
+          username: users.username,
+          showOnLeaderboard: users.showOnLeaderboard,
+        })
         .from(sessions)
         .innerJoin(users, eq(users.id, sessions.userId))
         .where(and(eq(sessions.tokenHash, tokenHash), gt(sessions.expiresAt, sql`now()`)));
@@ -262,6 +400,15 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
       await db
         .delete(sessions)
         .where(and(eq(sessions.userId, userId), lte(sessions.expiresAt, sql`now()`)));
+    },
+
+    async setShowOnLeaderboard(userId, show) {
+      const [row] = await db
+        .update(users)
+        .set({ showOnLeaderboard: show })
+        .where(eq(users.id, userId))
+        .returning({ username: users.username, showOnLeaderboard: users.showOnLeaderboard });
+      return row ?? null;
     },
 
     async claimSubmission(id) {
@@ -309,16 +456,22 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
     },
 
     async finishSubmission(submission, result) {
-      await db
-        .update(submissions)
-        .set({
-          state: 'done',
-          status: result.status,
-          result,
-          passed: submission.problemId === null ? null : isSolved(result),
-          finishedAt: sql`now()`,
-        })
-        .where(eq(submissions.id, submission.id));
+      const passed = submission.problemId === null ? null : isSolved(result);
+      // One transaction: the result and the solve land together or not at all. The solve is
+      // inserted ON CONFLICT DO NOTHING, so a retried job, a second correct answer, or two
+      // finishes racing on separate connections still leave one solve and add points once.
+      await db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(submissions)
+          .set({ state: 'done', status: result.status, result, passed, finishedAt: sql`now()` })
+          .where(eq(submissions.id, submission.id))
+          .returning({ userId: submissions.userId, problemId: submissions.problemId });
+        if (passed !== true || !row?.userId || row.problemId === null) return;
+        await tx
+          .insert(solves)
+          .values({ userId: row.userId, problemId: row.problemId, submissionId: submission.id })
+          .onConflictDoNothing();
+      });
     },
   };
 }

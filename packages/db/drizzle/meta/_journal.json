@@ -15,6 +15,20 @@
       "when": 1797973524798,
       "tag": "0001_accounts",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798052409645,
+      "tag": "0002_courses_solves",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798052410930,
+      "tag": "0003_drop_problem_topic",
+      "breakpoints": true
     }
   ]
 }

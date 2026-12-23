@@ -1,7 +1,7 @@
 import { eq, notInArray, sql } from 'drizzle-orm';
 import type { Problem } from '@rp/problems';
 import type { Db } from './client.ts';
-import { problems, problemTests } from './schema.ts';
+import { problems, problemTests, problemTopics } from './schema.ts';
 
 export interface SyncSummary {
   upserted: number;
@@ -13,7 +13,8 @@ export interface SyncSummary {
  * ones (by slug), and remove ones that no longer exist. Runs in one transaction, so the site
  * never sees a half-updated bank. Safe to run on every deploy.
  *
- * Removing a problem keeps its submissions (their problem_id becomes null).
+ * Removing a problem keeps its submissions (their problem_id becomes null) but deletes its
+ * solves, so the points it gave leave everyone's score.
  */
 export async function syncProblems(db: Db, bank: readonly Problem[]): Promise<SyncSummary> {
   return db.transaction(async (tx) => {
@@ -23,8 +24,9 @@ export async function syncProblems(db: Db, bank: readonly Problem[]): Promise<Sy
     for (const [position, p] of bank.entries()) {
       const fields = {
         title: p.title,
-        topic: p.topic,
+        course: p.course,
         difficulty: p.difficulty,
+        points: p.points,
         language: p.language,
         position,
         descriptionMd: p.descriptionMd,
@@ -37,6 +39,11 @@ export async function syncProblems(db: Db, bank: readonly Problem[]): Promise<Sy
         .onConflictDoUpdate({ target: problems.slug, set: { ...fields, updatedAt: sql`now()` } })
         .returning({ id: problems.id });
       if (!row) throw new Error(`upsert of ${p.slug} returned no row`);
+
+      await tx.delete(problemTopics).where(eq(problemTopics.problemId, row.id));
+      await tx
+        .insert(problemTopics)
+        .values(p.topics.map((topic, i) => ({ problemId: row.id, position: i, topic })));
 
       await tx.delete(problemTests).where(eq(problemTests.problemId, row.id));
       await tx.insert(problemTests).values(

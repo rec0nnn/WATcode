@@ -14,17 +14,19 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   unique,
   uuid,
 } from 'drizzle-orm/pg-core';
 import {
+  COURSE_IDS,
   DIFFICULTIES,
   LANGUAGE_LEVELS,
+  POINT_BANDS,
   RUN_STATES,
   RUN_STATUSES,
-  TOPICS,
   type RunResult,
 } from '@rp/shared';
 
@@ -35,6 +37,19 @@ import {
  */
 const oneOf = (column: AnyPgColumn, values: readonly string[]): SQL =>
   sql`${column} in (${sql.raw(values.map((v) => `'${v}'`).join(', '))})`;
+
+/**
+ * Points are a multiple of 5 inside the band for the difficulty (POINT_BANDS). Built from the
+ * same constants as the loader's check, so the two can't drift apart silently: changing a band
+ * changes this SQL, and drizzle-kit then writes a migration for it.
+ */
+const pointsInBand = (points: AnyPgColumn, difficulty: AnyPgColumn): SQL => {
+  const bands = Object.entries(POINT_BANDS).map(
+    ([d, { min, max }]) =>
+      sql`(${difficulty} = ${sql.raw(`'${d}'`)} and ${points} between ${sql.raw(String(min))} and ${sql.raw(String(max))})`,
+  );
+  return sql`${points} % 5 = 0 and (${sql.join(bands, sql` or `)})`;
+};
 
 const createdAt = () => timestamp({ withTimezone: true }).notNull().defaultNow();
 
@@ -49,6 +64,8 @@ export const users = pgTable(
     username: text().notNull().unique(),
     /** argon2id, in the PHC string format (algorithm, parameters and salt included). */
     passwordHash: text().notNull(),
+    /** Appear on the public leaderboard. On by default, and the sign-up page says so. */
+    showOnLeaderboard: boolean().notNull().default(true),
     createdAt: createdAt(),
   },
   (t) => [check('users_username_check', sql`${t.username} ~ '^[a-z0-9_-]{3,32}$'`)],
@@ -78,8 +95,9 @@ export const problems = pgTable(
     id: integer().primaryKey().generatedAlwaysAsIdentity(),
     slug: text().notNull().unique(),
     title: text().notNull(),
-    topic: text({ enum: TOPICS }).notNull(),
+    course: text({ enum: COURSE_IDS }).notNull(),
     difficulty: text({ enum: DIFFICULTIES }).notNull(),
+    points: integer().notNull(),
     language: text({ enum: LANGUAGE_LEVELS }).notNull(),
     /** Display order across the whole bank. */
     position: integer().notNull(),
@@ -90,9 +108,31 @@ export const problems = pgTable(
     updatedAt: createdAt(),
   },
   (t) => [
-    check('problems_topic_check', oneOf(t.topic, TOPICS)),
+    check('problems_course_check', oneOf(t.course, COURSE_IDS)),
     check('problems_difficulty_check', oneOf(t.difficulty, DIFFICULTIES)),
+    check('problems_points_check', pointsInBand(t.points, t.difficulty)),
     check('problems_language_check', oneOf(t.language, LANGUAGE_LEVELS)),
+  ],
+);
+
+/**
+ * A problem's topics, primary first (position 0). No CHECK on the topic: topics belong to a
+ * course and get tuned often, and the loader already validates them against the course, so a
+ * topic change needs no migration.
+ */
+export const problemTopics = pgTable(
+  'problem_topics',
+  {
+    problemId: integer()
+      .notNull()
+      .references(() => problems.id, { onDelete: 'cascade' }),
+    position: integer().notNull(),
+    topic: text().notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.problemId, t.position] }),
+    unique().on(t.problemId, t.topic),
+    index().on(t.topic),
   ],
 );
 
@@ -148,4 +188,26 @@ export const submissions = pgTable(
     check('submissions_state_check', oneOf(t.state, RUN_STATES)),
     check('submissions_status_check', oneOf(t.status, RUN_STATUSES)),
   ],
+);
+
+/**
+ * The first time each user solved each problem. Written in the same transaction that finishes
+ * the submission, with ON CONFLICT DO NOTHING, so a retried job or a second correct answer never
+ * adds points. Scores are summed from here by query and never stored, so rebalancing a problem's
+ * points corrects every score at once.
+ */
+export const solves = pgTable(
+  'solves',
+  {
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    problemId: integer()
+      .notNull()
+      .references(() => problems.id, { onDelete: 'cascade' }),
+    /** The submission that solved it, so its result can say "first solve". */
+    submissionId: uuid().references(() => submissions.id, { onDelete: 'set null' }),
+    solvedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.problemId] }), index().on(t.problemId)],
 );
