@@ -97,7 +97,10 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       if (!source) throw new Error('empty bank');
       const detail = await store.getProblem(source.slug);
       const publicTests = source.tests.filter((t) => t.kind === 'public');
-      expect(detail?.examples).toEqual(publicTests.map(({ name, check }) => ({ name, check })));
+      // Each example is its public test without the kind.
+      expect(detail?.examples).toEqual(
+        publicTests.map((t) => Object.fromEntries(Object.entries(t).filter(([k]) => k !== 'kind'))),
+      );
       expect(detail?.hiddenTestCount).toBe(source.tests.length - publicTests.length);
       expect(detail?.starterCode).toBe(source.starterCode);
       expect(JSON.stringify(detail)).not.toContain(source.solutionCode.trim());
@@ -132,6 +135,101 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       expect((await store.getProblem(first.slug))?.title).toBe('Renamed');
       expect(await store.getProblem(second.slug)).toBeNull();
       expect(await store.getRunView(id, userId)).toEqual({ id, state: 'queued' });
+    });
+  });
+
+  describe('C and C++ problems', () => {
+    const cProblem: Problem = {
+      slug: 'zz-store-twice',
+      course: 'cs136',
+      topics: ['c-basics'],
+      title: 'Twice',
+      difficulty: 'easy',
+      points: 10,
+      language: 'c',
+      order: 1,
+      descriptionMd: 'Double it.',
+      starterCode: 'int twice(int n) { return n; }\n',
+      solutionCode: 'int twice(int n) { return 2 * n; } /* REFERENCE */\n',
+      supportCode: '#pragma once\nint twice(int n);\n',
+      tests: [
+        { name: 'one', kind: 'public', call: 'printf("%d", twice(1));', expected: '2' },
+        { name: 'input', kind: 'public', call: 'twice_input();', expected: '8', stdin: '4' },
+        { name: 'secret', kind: 'hidden', call: 'printf("%d", twice(21));', expected: 'SECRET42' },
+      ],
+    };
+
+    it('stores support code and output tests, and shows only the public ones', async () => {
+      await syncProblems(db, [...bank, cProblem]);
+      const detail = await store.getProblem(cProblem.slug);
+      expect(detail).toMatchObject({ language: 'c', supportCode: cProblem.supportCode });
+      expect(detail?.examples).toEqual([
+        { name: 'one', call: 'printf("%d", twice(1));', expected: '2' },
+        { name: 'input', call: 'twice_input();', expected: '8', stdin: '4' },
+      ]);
+      expect(detail?.hiddenTestCount).toBe(1);
+      const json = JSON.stringify(detail);
+      expect(json).not.toContain('SECRET42');
+      expect(json).not.toContain('twice(21)');
+      expect(json).not.toContain('REFERENCE');
+    });
+
+    it('Racket problems have no support code', async () => {
+      const detail = await store.getProblem(bank[0]?.slug ?? '');
+      expect(detail).not.toHaveProperty('supportCode');
+    });
+
+    it('claims a C run with its course, support code and every test', async () => {
+      await syncProblems(db, [...bank, cProblem]);
+      const problem = await store.findProblemForRun(cProblem.slug);
+      if (!problem) throw new Error('missing problem');
+      const id = await store.createSubmission({
+        userId,
+        problemId: problem.id,
+        language: 'c',
+        code: 'int twice(int n) { return 2 * n; }',
+      });
+      expect(await store.claimSubmission(id)).toMatchObject({
+        course: 'cs136',
+        language: 'c',
+        support: cProblem.supportCode,
+        tests: cProblem.tests,
+      });
+    });
+
+    it('a Playground run has no course or support code', async () => {
+      const id = await store.createSubmission({
+        userId,
+        problemId: null,
+        language: 'cpp',
+        code: 'int main() {}',
+      });
+      expect(await store.claimSubmission(id)).toMatchObject({
+        course: null,
+        support: null,
+        tests: [],
+      });
+    });
+
+    it('refuses a test row with both shapes, or neither', async () => {
+      await syncProblems(db, [...bank, cProblem]);
+      const [row] = await db
+        .select({ id: problems.id })
+        .from(problems)
+        .where(eq(problems.slug, cProblem.slug));
+      for (const shape of [
+        sql`'(check-expect 1 1)', 'f();', '1'`,
+        sql`null, null, null`,
+        sql`null, 'f();', null`,
+      ]) {
+        const error = await db
+          .execute(
+            sql`insert into problem_tests (problem_id, position, name, kind, "check", "call", expected)
+                      values (${row?.id}, 99, 'bad', 'public', ${shape})`,
+          )
+          .catch((err: unknown) => err);
+        expect(String((error as Error).cause)).toMatch(/problem_tests_shape_check/);
+      }
     });
   });
 

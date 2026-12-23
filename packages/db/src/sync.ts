@@ -1,5 +1,6 @@
 import { eq, notInArray, sql } from 'drizzle-orm';
 import type { Problem } from '@rp/problems';
+import { isOutputTest } from '@rp/shared';
 import type { Db } from './client.ts';
 import { problems, problemTests, problemTopics } from './schema.ts';
 
@@ -32,6 +33,7 @@ export async function syncProblems(db: Db, bank: readonly Problem[]): Promise<Sy
         descriptionMd: p.descriptionMd,
         starterCode: p.starterCode,
         solutionCode: p.solutionCode,
+        supportCode: p.supportCode,
       };
       const [row] = await tx
         .insert(problems)
@@ -52,7 +54,9 @@ export async function syncProblems(db: Db, bank: readonly Problem[]): Promise<Sy
           position: i,
           name: t.name,
           kind: t.kind,
-          check: t.check,
+          ...(isOutputTest(t)
+            ? { call: t.call, expected: t.expected, stdin: t.stdin ?? null }
+            : { check: t.check }),
         })),
       );
     }

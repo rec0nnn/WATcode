@@ -105,6 +105,8 @@ export const problems = pgTable(
     starterCode: text().notNull(),
     /** Reference solution: checked in CI, never sent to the browser. */
     solutionCode: text().notNull(),
+    /** C and C++: the problem's support.h, shown to the student. Null when it has none. */
+    supportCode: text(),
     updatedAt: createdAt(),
   },
   (t) => [
@@ -146,11 +148,22 @@ export const problemTests = pgTable(
     position: integer().notNull(),
     name: text().notNull(),
     kind: text({ enum: ['public', 'hidden'] }).notNull(),
-    check: text().notNull(),
+    /** Racket: one check form. */
+    check: text(),
+    /** C and C++: the code to run, the stdout it must print, and optional stdin. */
+    call: text(),
+    expected: text(),
+    stdin: text(),
   },
   (t) => [
     unique().on(t.problemId, t.position),
     check('problem_tests_kind_check', oneOf(t.kind, ['public', 'hidden'])),
+    // Exactly one shape: a check form, or a call with its expected output.
+    check(
+      'problem_tests_shape_check',
+      sql`(${t.check} is not null and ${t.call} is null and ${t.expected} is null and ${t.stdin} is null)
+        or (${t.check} is null and ${t.call} is not null and ${t.expected} is not null)`,
+    ),
   ],
 );
 

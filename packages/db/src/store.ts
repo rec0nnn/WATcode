@@ -5,6 +5,7 @@
  */
 import { and, asc, desc, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
 import {
+  isOutputTest,
   isSolved,
   LEADERBOARD_PAGE_SIZE,
   type AuthUser,
@@ -12,6 +13,7 @@ import {
   type LeaderboardResponse,
   type LanguageLevel,
   type ProblemDetail,
+  type ProblemExample,
   type ProblemSummary,
   type ProblemTest,
   type RunResult,
@@ -91,9 +93,56 @@ export interface AuthStore {
 export interface ClaimedSubmission {
   id: string;
   problemId: number | null;
+  /** The problem's course (it decides how C and C++ are built); null for the Playground. */
+  course: CourseId | null;
   language: LanguageLevel;
   code: string;
+  /** C and C++: the problem's support.h, if it has one. */
+  support: string | null;
   tests: ProblemTest[];
+}
+
+const testColumns = {
+  name: problemTests.name,
+  kind: problemTests.kind,
+  check: problemTests.check,
+  call: problemTests.call,
+  expected: problemTests.expected,
+  stdin: problemTests.stdin,
+};
+
+/** A problem_tests row as the test it stores (the shape CHECK guarantees one of the two). */
+function toProblemTest(row: {
+  name: string;
+  kind: 'public' | 'hidden';
+  check: string | null;
+  call: string | null;
+  expected: string | null;
+  stdin: string | null;
+}): ProblemTest {
+  const { name, kind } = row;
+  if (row.call !== null) {
+    return {
+      name,
+      kind,
+      call: row.call,
+      expected: row.expected ?? '',
+      ...(row.stdin === null ? {} : { stdin: row.stdin }),
+    };
+  }
+  return { name, kind, check: row.check ?? '' };
+}
+
+/** A public test as a worked example: what the problem page shows. */
+function toExample(test: ProblemTest): ProblemExample {
+  return isOutputTest(test)
+    ? {
+        name: test.name,
+        call: test.call,
+        expected: test.expected,
+        ...(test.stdin === undefined ? {} : { stdin: test.stdin }),
+      }
+    : { name: test.name, check: test.check };
 }
 
 /** What the worker needs. */
@@ -159,25 +208,26 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
           id: problems.id,
           descriptionMd: problems.descriptionMd,
           starterCode: problems.starterCode,
+          supportCode: problems.supportCode,
         })
         .from(problems)
         .where(eq(problems.slug, slug));
       if (!problem) return null;
-      const { id: problemId, ...detail } = problem;
+      const { id: problemId, supportCode, ...detail } = problem;
 
-      const tests = await db
-        .select({ name: problemTests.name, kind: problemTests.kind, check: problemTests.check })
+      const rows = await db
+        .select(testColumns)
         .from(problemTests)
         .where(eq(problemTests.problemId, problemId))
         .orderBy(asc(problemTests.position));
 
       return {
         ...detail,
-        // Public tests double as worked examples; hidden ones are only counted.
-        examples: tests
-          .filter((t) => t.kind === 'public')
-          .map((t) => ({ name: t.name, check: t.check })),
-        hiddenTestCount: tests.filter((t) => t.kind === 'hidden').length,
+        ...(supportCode === null ? {} : { supportCode }),
+        // Public tests double as worked examples; hidden ones are only counted, and nothing of
+        // theirs (code or expected output) leaves this function.
+        examples: rows.filter((t) => t.kind === 'public').map((t) => toExample(toProblemTest(t))),
+        hiddenTestCount: rows.filter((t) => t.kind === 'hidden').length,
       };
     },
 
@@ -424,20 +474,23 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
           code: submissions.code,
         });
       if (!sub) return null;
+      if (sub.problemId === null) return { ...sub, course: null, support: null, tests: [] };
 
-      const tests =
-        sub.problemId === null
-          ? []
-          : await db
-              .select({
-                name: problemTests.name,
-                kind: problemTests.kind,
-                check: problemTests.check,
-              })
-              .from(problemTests)
-              .where(eq(problemTests.problemId, sub.problemId))
-              .orderBy(asc(problemTests.position));
-      return { ...sub, tests };
+      const [problem] = await db
+        .select({ course: problems.course, support: problems.supportCode })
+        .from(problems)
+        .where(eq(problems.id, sub.problemId));
+      const rows = await db
+        .select(testColumns)
+        .from(problemTests)
+        .where(eq(problemTests.problemId, sub.problemId))
+        .orderBy(asc(problemTests.position));
+      return {
+        ...sub,
+        course: problem?.course ?? null,
+        support: problem?.support ?? null,
+        tests: rows.map(toProblemTest),
+      };
     },
 
     async findStuckSubmissions(olderThanMs, limit = 100) {
