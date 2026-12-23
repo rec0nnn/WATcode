@@ -165,8 +165,10 @@ describe('problems API', () => {
       {
         slug: 'double-it',
         title: 'Double it',
-        topic: 'recursion',
+        course: 'cs135',
+        topics: ['natural-numbers', 'functions'],
         difficulty: 'easy',
+        points: 10,
         language: 'isl',
       },
     ]);

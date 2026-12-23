@@ -1,14 +1,22 @@
 import { randomUUID } from 'node:crypto';
 import type { ApiStore, AuthStore } from '@rp/db';
-import type { LanguageLevel, ProblemDetail, RunView } from '@rp/shared';
+import {
+  LEADERBOARD_PAGE_SIZE,
+  type CourseId,
+  type LanguageLevel,
+  type ProblemDetail,
+  type RunView,
+} from '@rp/shared';
 import { buildApp, type AppDeps } from '../src/app.ts';
 import type { RunQueue } from '../src/run-queue.ts';
 
 export const DOUBLE: ProblemDetail = {
   slug: 'double-it',
   title: 'Double it',
-  topic: 'recursion',
+  course: 'cs135',
+  topics: ['natural-numbers', 'functions'],
   difficulty: 'easy',
+  points: 10,
   language: 'isl',
   descriptionMd: 'Write `double`.',
   starterCode: '(define (double n) 0)',
@@ -28,7 +36,9 @@ interface StoredSubmission {
 /** In-memory stand-in for the Postgres store, with one problem (id 1). */
 export function fakeStore() {
   const submissions = new Map<string, StoredSubmission>();
-  const users = new Map<string, { id: string; passwordHash: string }>();
+  const users = new Map<string, { id: string; passwordHash: string; showOnLeaderboard: boolean }>();
+  /** Every leaderboard query the routes made, so tests can check what reached the store. */
+  const leaderboardCalls: { course?: CourseId; page: number; viewerId: string | null }[] = [];
   const sessions = new Map<string, { userId: string; expiresAt: Date }>();
   const usernameOf = (id: string) => [...users].find(([, u]) => u.id === id)?.[0];
   const own = (id: string, userId: string) => {
@@ -38,8 +48,8 @@ export function fakeStore() {
 
   const store: ApiStore & AuthStore = {
     listProblems: () => {
-      const { slug, title, topic, difficulty, language } = DOUBLE;
-      return Promise.resolve([{ slug, title, topic, difficulty, language }]);
+      const { slug, title, course, topics, difficulty, points, language } = DOUBLE;
+      return Promise.resolve([{ slug, title, course, topics, difficulty, points, language }]);
     },
     getProblem: (slug) => Promise.resolve(slug === DOUBLE.slug ? DOUBLE : null),
     findProblemForRun: (slug) =>
@@ -85,11 +95,33 @@ export function fakeStore() {
       );
     },
     solvedProblemSlugs: () => Promise.resolve([]),
+    // Ranking is tested against real Postgres (packages/db); this fake only plays back who is
+    // visible, so the routes' plumbing can be checked.
+    leaderboard: (query) => {
+      leaderboardCalls.push(query);
+      const viewer = [...users].find(([, u]) => u.id === query.viewerId);
+      return Promise.resolve({
+        course: query.course ?? null,
+        page: query.page,
+        pageSize: LEADERBOARD_PAGE_SIZE,
+        total: 0,
+        rows: [],
+        me: viewer
+          ? {
+              rank: null,
+              username: viewer[0],
+              points: 0,
+              solved: 0,
+              hidden: !viewer[1].showOnLeaderboard,
+            }
+          : null,
+      });
+    },
 
     createUser: (username, passwordHash) => {
       if (users.has(username)) return Promise.resolve(null);
       const id = randomUUID();
-      users.set(username, { id, passwordHash });
+      users.set(username, { id, passwordHash, showOnLeaderboard: true });
       return Promise.resolve(id);
     },
     findUserForLogin: (username) => Promise.resolve(users.get(username) ?? null),
@@ -100,15 +132,26 @@ export function fakeStore() {
     findSessionUser: (tokenHash) => {
       const s = sessions.get(tokenHash);
       const username = s && s.expiresAt > new Date() ? usernameOf(s.userId) : undefined;
-      return Promise.resolve(s && username ? { id: s.userId, username } : null);
+      const user = username ? users.get(username) : undefined;
+      return Promise.resolve(
+        s && username && user
+          ? { id: s.userId, username, showOnLeaderboard: user.showOnLeaderboard }
+          : null,
+      );
     },
     deleteSession: (tokenHash) => {
       sessions.delete(tokenHash);
       return Promise.resolve();
     },
     deleteExpiredSessions: () => Promise.resolve(),
+    setShowOnLeaderboard: (userId, show) => {
+      const entry = [...users].find(([, u]) => u.id === userId);
+      if (!entry) return Promise.resolve(null);
+      entry[1].showOnLeaderboard = show;
+      return Promise.resolve({ username: entry[0], showOnLeaderboard: show });
+    },
   };
-  return { store, submissions, users, sessions };
+  return { store, submissions, users, sessions, leaderboardCalls };
 }
 
 /** In-memory stand-in for the BullMQ queue. */

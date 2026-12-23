@@ -54,7 +54,8 @@ export function authRoutes(app: FastifyInstance, deps: AppDeps): void {
     const userId = await store.createUser(creds.username, await hashPassword(creds.password));
     if (!userId) return reply.code(409).send({ error: 'That username is taken.' });
     await startSession(reply, userId);
-    return reply.code(201).send({ user: { username: creds.username } });
+    // New accounts appear on the leaderboard by default; the sign-up page says so.
+    return reply.code(201).send({ user: { username: creds.username, showOnLeaderboard: true } });
   });
 
   app.post('/api/auth/login', { config: LOGIN_LIMIT }, async (request, reply) => {
@@ -67,7 +68,7 @@ export function authRoutes(app: FastifyInstance, deps: AppDeps): void {
     // One message for both cases, so the response doesn't reveal which usernames exist.
     if (!user || !ok) return reply.code(401).send({ error: 'Wrong username or password.' });
     await startSession(reply, user.id);
-    return { user: { username: creds.username } };
+    return { user: { username: creds.username, showOnLeaderboard: user.showOnLeaderboard } };
   });
 
   app.post('/api/auth/logout', async (request, reply) => {
@@ -78,6 +79,8 @@ export function authRoutes(app: FastifyInstance, deps: AppDeps): void {
   });
 
   app.get('/api/auth/me', (request): MeResponse => ({
-    user: request.user ? { username: request.user.username } : null,
+    user: request.user
+      ? { username: request.user.username, showOnLeaderboard: request.user.showOnLeaderboard }
+      : null,
   }));
 }
