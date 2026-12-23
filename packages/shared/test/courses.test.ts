@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildProfile,
   COURSE_IDS,
   COURSES,
   DIFFICULTIES,
   isCourseTopic,
+  LANGUAGE_LEVELS,
+  languageFamily,
   leaderboardQuerySchema,
   POINT_BANDS,
   pointsAllowed,
@@ -78,4 +81,31 @@ describe('leaderboard query', () => {
       expect(leaderboardQuerySchema.safeParse(query).success).toBe(false);
     },
   );
+});
+
+describe('languages and build profiles', () => {
+  it('maps every language to its family', () => {
+    expect(LANGUAGE_LEVELS.map(languageFamily)).toEqual([
+      'racket',
+      'racket',
+      'racket',
+      'racket',
+      'c',
+      'cpp',
+    ]);
+  });
+
+  it('checks memory in CS 136, CS 246 and the Playground, and runs -O2 in CS 240 and CS 341', () => {
+    expect(buildProfile('cs136')).toBe('checked');
+    expect(buildProfile('cs246')).toBe('checked');
+    expect(buildProfile(null)).toBe('checked');
+    expect(buildProfile('cs240')).toBe('fast');
+    expect(buildProfile('cs341')).toBe('fast');
+  });
+
+  it('gives each course a family that has languages', () => {
+    for (const course of COURSES) {
+      expect(LANGUAGE_LEVELS.some((l) => languageFamily(l) === course.family)).toBe(true);
+    }
+  });
 });

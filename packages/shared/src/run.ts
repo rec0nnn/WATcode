@@ -78,14 +78,33 @@ export function isSolved(result: RunResult): boolean {
   return result.status === 'ok' && problemTests.length > 0 && problemTests.every((t) => t.passed);
 }
 
-/** One problem test as stored with the problem: a single check form such as check-expect. */
+/** A Racket problem test: a single check form such as check-expect. */
 export const problemTestSchema = z.object({
   name: z.string().min(1),
   /** public tests show expected/actual on failure; hidden tests only show pass/fail. */
   kind: z.enum(['public', 'hidden']),
   check: z.string().min(1),
 });
-export type ProblemTest = z.infer<typeof problemTestSchema>;
+export type CheckTest = z.infer<typeof problemTestSchema>;
+
+/**
+ * A C or C++ problem test: statements to run (with the problem's support.h and the student's
+ * file in scope) and the stdout they must print. Trailing whitespace is ignored when comparing.
+ * The supervisor compares in its own memory: `expected` never reaches the student's process.
+ */
+export const outputTestSchema = z.object({
+  name: z.string().min(1),
+  kind: z.enum(['public', 'hidden']),
+  call: z.string().min(1),
+  expected: z.string(),
+  /** What the program reads on stdin, for problems about input. */
+  stdin: z.string().optional(),
+});
+export type OutputTest = z.infer<typeof outputTestSchema>;
+
+export type ProblemTest = CheckTest | OutputTest;
+
+export const isOutputTest = (test: ProblemTest): test is OutputTest => 'call' in test;
 
 /** Where a run is in its lifecycle, as seen by API clients. */
 export const RUN_STATES = ['queued', 'running', 'done', 'failed'] as const;

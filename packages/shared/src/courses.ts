@@ -23,6 +23,11 @@ export interface Course {
   code: string;
   title: string;
   family: LanguageFamily;
+  /**
+   * Build C and C++ with AddressSanitizer, LeakSanitizer and UBSan, so a leak or a
+   * use-after-free fails the test. Off where speed is the point (plain -O2).
+   */
+  memoryChecks: boolean;
   topics: readonly CourseTopic[];
 }
 
@@ -38,6 +43,7 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     code: 'CS 135',
     title: 'Designing Functional Programs',
     family: 'racket',
+    memoryChecks: false,
     topics: [
       t('functions', 'Functions and conditionals', 12),
       t('lists', 'Lists', 16),
@@ -58,6 +64,7 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     code: 'CS 136',
     title: 'Elementary Algorithm Design and Data Abstraction',
     family: 'c',
+    memoryChecks: true,
     topics: [
       t('c-basics', 'C basics', 14),
       t('imperative-c', 'Imperative C', 16),
@@ -78,6 +85,7 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     code: 'CS 246',
     title: 'Object-Oriented Software Development',
     family: 'cpp',
+    memoryChecks: true,
     topics: [
       t('cpp-basics', 'C++ basics', 16),
       t('classes', 'Classes', 16),
@@ -98,6 +106,7 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     code: 'CS 240',
     title: 'Data Structures and Data Management',
     family: 'cpp',
+    memoryChecks: false,
     topics: [
       t('asymptotic-analysis', 'Asymptotic analysis', 8),
       t('priority-queues', 'Priority queues', 14),
@@ -117,6 +126,7 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     code: 'CS 341',
     title: 'Algorithms',
     family: 'cpp',
+    memoryChecks: false,
     topics: [
       t('recurrences', 'Recurrences', 8),
       t('divide-and-conquer', 'Divide and conquer', 20),
@@ -182,5 +192,19 @@ export function languageFamily(language: LanguageLevel): LanguageFamily {
     case 'isl':
     case 'isl+':
       return 'racket';
+    case 'c':
+      return 'c';
+    case 'cpp':
+      return 'cpp';
   }
+}
+
+/**
+ * How C and C++ are built: "checked" (sanitizers) or "fast" (-O2). Playground runs have no
+ * course and are always checked, so beginners see memory errors explained.
+ */
+export type BuildProfile = 'checked' | 'fast';
+
+export function buildProfile(course: CourseId | null): BuildProfile {
+  return course === null || courseById(course).memoryChecks ? 'checked' : 'fast';
 }
