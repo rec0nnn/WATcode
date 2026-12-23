@@ -24,3 +24,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Python bytecode (the sandbox supervisor)
+__pycache__/
+*.pyc
