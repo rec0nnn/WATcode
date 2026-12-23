@@ -59,6 +59,16 @@ export interface Problem {
   /** C and C++ only: the problem's support.h, or null if it has none. */
   supportCode: string | null;
   tests: ProblemTest[];
+  /** The problem is about efficiency: a slow but correct approach must time out. */
+  efficiency: boolean;
+  /** Believable wrong solutions from wrong/, each of which a hidden test must catch. */
+  wrongSolutions: WrongSolution[];
+}
+
+export interface WrongSolution {
+  /** The file name inside wrong/, e.g. off-by-one.rkt. */
+  file: string;
+  code: string;
 }
 
 /** The extension of starter and solution files for each language family. */
@@ -89,6 +99,7 @@ function frontMatterSchema(course: CourseId) {
         .refine((topics) => new Set(topics).size === topics.length, 'topics must be unique'),
       points: z.int(),
       order: z.int().positive(),
+      efficiency: z.boolean().optional(),
     })
     .refine((front) => pointsAllowed(front.difficulty, front.points), {
       error: (issue) => {
@@ -243,11 +254,30 @@ async function loadOne(
     else errors.push(`${where}/tests.yaml: ${z.prettifyError(parsed.error)}`);
   }
 
+  const wrongSolutions: WrongSolution[] = [];
+  let wrongFiles: string[] = [];
+  try {
+    wrongFiles = (await readdir(join(dir, 'wrong'))).sort();
+  } catch {
+    // No wrong/ folder: problems:check reports it; loading still works.
+  }
+  for (const file of wrongFiles) {
+    if (!file.endsWith(`.${ext}`) || !SLUG_PATTERN.test(file.slice(0, -ext.length - 1))) {
+      errors.push(`${where}/wrong/${file}: expected lower-case-words.${ext}`);
+      continue;
+    }
+    const code = await read(`wrong/${file}`);
+    if (code !== null) wrongSolutions.push({ file, code });
+  }
+
   if (errors.length > errorCount || !front || starter === null || solution === null) return null;
+  const { efficiency = false, ...rest } = front;
   return {
     slug,
     course,
-    ...front,
+    ...rest,
+    efficiency,
+    wrongSolutions,
     descriptionMd: body,
     starterCode: starter,
     solutionCode: solution,

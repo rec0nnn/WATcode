@@ -178,6 +178,16 @@ export const POINT_BANDS: Record<Difficulty, { min: number; max: number }> = {
   hard: { min: 50, max: 100 },
 };
 
+/** How many problems of each difficulty a finished course has (out of 150). */
+export const DIFFICULTY_TARGETS: Record<Difficulty, number> = {
+  easy: 50,
+  medium: 65,
+  hard: 35,
+};
+
+/** The size of a finished course. */
+export const COURSE_SIZE = 150;
+
 /** Points must be a multiple of 5 inside the band for the difficulty. */
 export function pointsAllowed(difficulty: Difficulty, points: number): boolean {
   const band = POINT_BANDS[difficulty];

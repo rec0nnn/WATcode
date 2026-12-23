@@ -17,7 +17,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "problems:check": "npm run check -w @rp/problems --",
+    "problems:coverage": "npm run coverage -w @rp/problems --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

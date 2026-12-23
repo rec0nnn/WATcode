@@ -9,7 +9,9 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run test/unit",
-    "test:integration": "vitest run test/integration"
+    "test:integration": "vitest run test/integration",
+    "check": "node scripts/check.ts",
+    "coverage": "node scripts/coverage.ts"
   },
   "dependencies": {
     "@rp/shared": "^0.0.0",
@@ -17,6 +19,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@rp/runner": "^0.0.0"
+    "@rp/runner": "^0.0.0",
+    "@types/dockerode": "^4.0.2",
+    "dockerode": "^4.0.12"
   }
 }

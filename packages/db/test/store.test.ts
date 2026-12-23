@@ -152,6 +152,8 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       starterCode: 'int twice(int n) { return n; }\n',
       solutionCode: 'int twice(int n) { return 2 * n; } /* REFERENCE */\n',
       supportCode: '#pragma once\nint twice(int n);\n',
+      efficiency: false,
+      wrongSolutions: [],
       tests: [
         { name: 'one', kind: 'public', call: 'printf("%d", twice(1));', expected: '2' },
         { name: 'input', kind: 'public', call: 'twice_input();', expected: '8', stdin: '4' },
