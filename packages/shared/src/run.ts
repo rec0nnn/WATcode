@@ -115,4 +115,6 @@ export interface RunView {
   id: string;
   state: RunState;
   result?: RunResult;
+  /** Present only on the run that first solved its problem: the points it earned. */
+  pointsEarned?: number;
 }

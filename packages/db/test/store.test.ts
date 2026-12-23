@@ -278,7 +278,7 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       const claimed = await store.claimSubmission(id);
       if (!claimed) throw new Error('claim failed');
       await store.finishSubmission(claimed, okResult(true));
-      expect(await store.getRunView(id, userId)).toEqual({
+      expect(await store.getRunView(id, userId)).toMatchObject({
         id,
         state: 'done',
         result: okResult(true),
@@ -495,6 +495,17 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       // Each test starts with no solves and only the shared tester account.
       await db.delete(solves);
       await db.execute(sql`delete from users where id <> ${userId}`);
+    });
+
+    it('only the run that first solved a problem reports the points it earned', async () => {
+      const ann = await user('ann');
+      const slug = slugs()[0] ?? '';
+      const failed = await run(ann, slug, false);
+      const first = await run(ann, slug, true);
+      const again = await run(ann, slug, true);
+      expect(await store.getRunView(failed.id, ann)).not.toHaveProperty('pointsEarned');
+      expect(await store.getRunView(first.id, ann)).toMatchObject({ pointsEarned: pointsOf(slug) });
+      expect(await store.getRunView(again.id, ann)).not.toHaveProperty('pointsEarned');
     });
 
     it('records one solve for the first passing run, and never a second', async () => {

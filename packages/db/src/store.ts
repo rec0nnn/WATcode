@@ -247,14 +247,25 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
 
     async getRunView(id, userId) {
       if (!UUID_PATTERN.test(id)) return null;
+      // A solve remembers the submission that earned it, so only that run reports the points.
       const [row] = await db
-        .select({ id: submissions.id, state: submissions.state, result: submissions.result })
+        .select({
+          id: submissions.id,
+          state: submissions.state,
+          result: submissions.result,
+          pointsEarned: problems.points,
+        })
         .from(submissions)
+        .leftJoin(solves, eq(solves.submissionId, submissions.id))
+        .leftJoin(problems, eq(problems.id, solves.problemId))
         .where(and(eq(submissions.id, id), eq(submissions.userId, userId)));
       if (!row) return null;
-      return row.result
-        ? { id: row.id, state: row.state, result: row.result }
-        : { id: row.id, state: row.state };
+      return {
+        id: row.id,
+        state: row.state,
+        ...(row.result ? { result: row.result } : {}),
+        ...(row.pointsEarned === null ? {} : { pointsEarned: row.pointsEarned }),
+      };
     },
 
     markFailed,
