@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { isSolved, STATUS_LABELS, type RunResult, type TestResult } from '@rp/shared';
 
 function TestRow({ test }: { test: TestResult }) {
@@ -68,7 +69,16 @@ function TestList({ title, tests }: { title: string; tests: TestResult[] }) {
  * One run's result. `graded` runs belong to a problem: they get a verdict, and the problem's
  * tests are listed apart from the student's own check-expects (which don't affect the verdict).
  */
-export function ResultPanel({ result, graded }: { result: RunResult; graded: boolean }) {
+export function ResultPanel({
+  result,
+  graded,
+  pointsEarned,
+}: {
+  result: RunResult;
+  graded: boolean;
+  /** Only on the run that first solved the problem. */
+  pointsEarned?: number;
+}) {
   const ok = result.status === 'ok';
   const problemTests = result.tests.filter((t) => t.kind !== 'student');
   const ownTests = result.tests.filter((t) => t.kind === 'student');
@@ -100,6 +110,15 @@ export function ResultPanel({ result, graded }: { result: RunResult; graded: boo
         <strong>{headline}</strong>
         <span className="muted">{(result.durationMs / 1000).toFixed(2)} s</span>
       </div>
+
+      {solved && (
+        <p className="points-note">
+          {pointsEarned === undefined
+            ? 'Already solved: no new points, but well done again.'
+            : `First solve: +${String(pointsEarned)} points.`}{' '}
+          <Link to="/leaderboard">See the leaderboard</Link>
+        </p>
+      )}
 
       {result.error && <pre className="error-box">{result.error}</pre>}
 

@@ -4,8 +4,10 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthPage } from './pages/AuthPage.tsx';
 import { Layout } from './pages/Layout.tsx';
+import { HomePage } from './pages/HomePage.tsx';
+import { LeaderboardPage } from './pages/LeaderboardPage.tsx';
 import { NotFoundPage } from './pages/NotFoundPage.tsx';
-import { ProblemsPage } from './pages/ProblemsPage.tsx';
+import { AllProblemsPage, CoursePage } from './pages/ProblemListPage.tsx';
 import './styles.css';
 
 // Pages with the code editor load on demand: Monaco is most of the app's weight, and the
@@ -29,7 +31,10 @@ const router = createBrowserRouter([
     path: '/',
     element: <Layout />,
     children: [
-      { index: true, element: <ProblemsPage /> },
+      { index: true, element: <HomePage /> },
+      { path: 'courses/:course', element: <CoursePage /> },
+      { path: 'problems', element: <AllProblemsPage /> },
+      { path: 'leaderboard', element: <LeaderboardPage /> },
       { path: 'problems/:slug', element: <ProblemPage /> },
       { path: 'playground', element: <PlaygroundPage /> },
       { path: 'login', element: <AuthPage key="login" mode="login" /> },

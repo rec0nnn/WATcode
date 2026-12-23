@@ -2,7 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Markdown from 'react-markdown';
-import { isSolved, LANGUAGE_LABELS, topicLabel, type ProblemDetail } from '@rp/shared';
+import {
+  courseById,
+  isSolved,
+  LANGUAGE_LABELS,
+  languageFamily,
+  topicLabel,
+  type ProblemDetail,
+} from '@rp/shared';
 import { ApiError, getProblem } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { historyKey, HistoryPanel } from '../components/HistoryPanel.tsx';
@@ -53,6 +60,7 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
   const { phase, run, running } = useRun();
   const { user } = useAuth();
   const queryClient = useQueryClient();
+  const course = courseById(problem.course);
 
   // Save the draft shortly after typing stops, so a refresh never loses work.
   useEffect(() => {
@@ -68,10 +76,12 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
   const submit = useCallback(async () => {
     if (!user) return;
     const view = await run({ problemSlug: problem.slug, code });
-    // The new run joins the history; a pass may add a tick to the problem list.
+    // The new run joins the history; a pass may add a tick to the lists and move you up the
+    // leaderboard.
     void queryClient.invalidateQueries({ queryKey: historyKey(problem.slug) });
     if (view?.result && isSolved(view.result)) {
       void queryClient.invalidateQueries({ queryKey: ['solved'] });
+      void queryClient.invalidateQueries({ queryKey: ['leaderboard'] });
     }
   }, [user, run, problem.slug, code, queryClient]);
 
@@ -79,13 +89,26 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
     <main className="problem-layout">
       <article className="statement" aria-labelledby="problem-title">
         <p className="breadcrumb">
-          <Link to="/">Problems</Link> / {topicLabel(problem.course, problem.topics[0] ?? '')}
+          <Link to={`/courses/${problem.course}`}>{course.code}</Link> /{' '}
+          <Link to={`/courses/${problem.course}?topics=${problem.topics[0] ?? ''}`}>
+            {topicLabel(problem.course, problem.topics[0] ?? '')}
+          </Link>
         </p>
         <h1 id="problem-title">{problem.title}</h1>
         <p className="meta">
           <span className={`pill ${problem.difficulty}`}>{problem.difficulty}</span>
+          <span className="pill points">{problem.points} points</span>
           <span className="pill">{LANGUAGE_LABELS[problem.language]}</span>
         </p>
+        <ul className="topic-list" aria-label="Topics">
+          {problem.topics.map((t) => (
+            <li key={t}>
+              <Link to={`/courses/${problem.course}?topics=${t}`} className="chip small">
+                {topicLabel(problem.course, t)}
+              </Link>
+            </li>
+          ))}
+        </ul>
         <div className="markdown">
           <Markdown>{problem.descriptionMd}</Markdown>
         </div>
@@ -196,6 +219,7 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
             onChange={setCode}
             onRun={() => void submit()}
             label={`Solution to ${problem.title}`}
+            family={languageFamily(problem.language)}
           />
         </section>
         <RunPanel phase={phase} graded />

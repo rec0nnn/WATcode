@@ -29,7 +29,13 @@ export function RunPanel({ phase, graded }: { phase: RunPhase; graded: boolean }
       )}
       {phase.kind === 'error' && <pre className="error-box">{phase.message}</pre>}
       {phase.kind === 'done' && phase.view.result && (
-        <ResultPanel result={phase.view.result} graded={graded} />
+        <ResultPanel
+          result={phase.view.result}
+          graded={graded}
+          {...(phase.view.pointsEarned === undefined
+            ? {}
+            : { pointsEarned: phase.view.pointsEarned })}
+        />
       )}
     </section>
   );

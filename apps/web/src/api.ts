@@ -1,6 +1,8 @@
 import type {
   AuthUser,
+  CourseId,
   Credentials,
+  LeaderboardResponse,
   MeResponse,
   ProblemDetail,
   ProblemSummary,
@@ -59,7 +61,8 @@ export async function runCode(
     ...(opts.signal ? { signal: opts.signal } : {}),
   });
 
-  const deadline = Date.now() + 60_000;
+  // C and C++ runs may take up to a minute once they start, so allow for a queue as well.
+  const deadline = Date.now() + 150_000;
   let delay = 250;
   while (Date.now() < deadline) {
     await sleep(delay, opts.signal);
@@ -96,6 +99,14 @@ export const updateSettings = (settings: Settings) =>
 
 export const getSolved = (signal?: AbortSignal) =>
   request<{ slugs: string[] }>('/api/me/solved', opts(signal));
+
+export function getLeaderboard(course: CourseId | null, page: number, signal?: AbortSignal) {
+  const params = new URLSearchParams();
+  if (course) params.set('course', course);
+  if (page > 1) params.set('page', String(page));
+  const query = params.toString();
+  return request<LeaderboardResponse>(`/api/leaderboard${query ? `?${query}` : ''}`, opts(signal));
+}
 
 export const getHistory = (slug: string, signal?: AbortSignal) =>
   request<SubmissionSummary[]>(

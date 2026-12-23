@@ -7,7 +7,7 @@ export function NotFoundPage() {
     <main className="page">
       <h1>Page not found</h1>
       <p>
-        There’s nothing here. <Link to="/">Back to the problems</Link>
+        There’s nothing here. <Link to="/">Back to the courses</Link>
       </p>
     </main>
   );
