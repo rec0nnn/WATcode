@@ -240,6 +240,7 @@ describe('blueprintFindings', () => {
 describe('the real blueprints', () => {
   it('match the targets and cover every existing problem', async () => {
     const blueprints = await loadBlueprints();
+    expect(blueprints.map((b) => b.course)).toEqual(['cs135', 'cs136', 'cs246', 'cs240', 'cs341']);
     expect(blueprintFindings(blueprints, await loadProblems())).toEqual([]);
   });
 });

@@ -1,0 +1,915 @@
+# The plan for cs341: 150 problems. Rows that exist as folders must match their front
+# matter. Change a row when an idea turns out weak or overlaps another, and keep the topic and
+# difficulty targets (npm run problems:coverage; the unit tests check this file).
+problems:
+  # recurrences 8: 4/3/1
+  - slug: eval-recurrence
+    title: 'Evaluate a recurrence'
+    topics: [recurrences]
+    difficulty: easy
+    points: 10
+    idea: 'Compute T(n) = 2T(n/2) + n with T(1) = 1 exactly for powers of two up to 2^40.'
+  - slug: master-case
+    title: 'Which master case'
+    topics: [recurrences]
+    difficulty: easy
+    points: 15
+    idea: 'Given a, b and the exponent of f(n) = n^c, report which master theorem case applies and the resulting bound.'
+  - slug: recursion-tree-levels
+    title: 'Recursion tree work'
+    topics: [recurrences]
+    difficulty: easy
+    points: 15
+    idea: 'Print the work at each level of the recursion tree for T(n) = aT(n/b) + n^c.'
+  - slug: count-calls
+    title: 'Count the calls'
+    topics: [recurrences]
+    difficulty: easy
+    points: 20
+    idea: 'Return how many calls a given naive recursive function makes for n, without running it.'
+  - slug: uneven-split
+    title: 'Uneven splits'
+    topics: [recurrences]
+    difficulty: medium
+    points: 30
+    idea: 'Compute T(n) = T(n/3) + T(2n/3) + n exactly with memoisation for n up to 10^7.'
+  - slug: recurrence-closed-form
+    title: 'Linear recurrence'
+    topics: [recurrences]
+    difficulty: medium
+    points: 35
+    idea: 'Compute the nth term of a linear recurrence with constant coefficients modulo 10^9+7 for n up to 10^18.'
+  - slug: compare-algorithms
+    title: 'Pick the faster'
+    topics: [recurrences]
+    difficulty: medium
+    points: 30
+    idea: 'Given several divide-and-conquer recurrences, sort them by growth rate.'
+  - slug: akra-bazzi-sim
+    title: 'Mixed recurrence'
+    topics: [recurrences]
+    difficulty: hard
+    points: 55
+    idea: 'Evaluate a recurrence with several unequal subproblems exactly and report the exponent it grows like.'
+  # divide-and-conquer 20: 6/9/5
+  - slug: power-mod
+    title: 'Fast exponentiation'
+    topics: [divide-and-conquer]
+    difficulty: easy
+    points: 10
+    idea: 'Compute a^b mod m for b up to 10^18 by repeated squaring.'
+  - slug: dc-max-min
+    title: 'Maximum and minimum together'
+    topics: [divide-and-conquer]
+    difficulty: easy
+    points: 15
+    idea: 'Find the maximum and minimum with at most 3n/2 comparisons by pairing, and report the comparisons.'
+  - slug: count-in-sorted-dc
+    title: 'Count by halving'
+    topics: [divide-and-conquer]
+    difficulty: easy
+    points: 15
+    idea: 'Count values below x in a sorted array by recursive halving.'
+  - slug: dc-balanced-bst
+    title: 'Balanced tree from sorted data'
+    topics: [divide-and-conquer]
+    difficulty: easy
+    points: 20
+    idea: 'Build a height-balanced BST from a sorted array by recursing on the middle, and print its preorder.'
+  - slug: sum-digits-big
+    title: 'Big numbers by halves'
+    topics: [divide-and-conquer]
+    difficulty: easy
+    points: 20
+    idea: 'Add two numbers given as digit strings recursively on halves, with carries.'
+  - slug: peak-2d-row
+    title: 'Peak in a row'
+    topics: [divide-and-conquer]
+    difficulty: easy
+    points: 20
+    idea: 'Find a local maximum of a unimodal array by recursion.'
+  - slug: karatsuba
+    title: 'Karatsuba multiplication'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 40
+    idea: 'Multiply two numbers of up to 20000 digits with Karatsuba.'
+  - slug: closest-pair
+    title: 'Closest pair of points'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 45
+    idea: 'Find the closest pair among 10^5 points in O(n log n).'
+  - slug: skyline
+    title: 'City skyline'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 40
+    idea: 'Merge building rectangles into a skyline outline by divide and conquer.'
+  - slug: dc-count-significant
+    title: 'Significant inversions'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 40
+    idea: 'Count pairs i < j with a[i] > 2a[j] among 10^5 numbers in O(n log n).'
+  - slug: matrix-power
+    title: 'Matrix powers'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 35
+    idea: 'Compute the nth power of a small matrix modulo m by repeated squaring.'
+  - slug: local-min-grid
+    title: 'Local minimum in a grid'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 40
+    idea: 'Find a local minimum of an n by n grid with O(n) probes.'
+  - slug: median-two-dc
+    title: 'Median by elimination'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 35
+    idea: 'Find the median of two equal-length sorted arrays by discarding halves.'
+  - slug: dc-polynomial
+    title: 'Polynomial multiplication'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 35
+    idea: 'Multiply two polynomials of degree up to 5000 with a three-multiplication split.'
+  - slug: fixed-point-index
+    title: 'Index equals value'
+    topics: [divide-and-conquer]
+    difficulty: medium
+    points: 30
+    idea: 'Find an index i with a[i] = i in a sorted array of distinct integers in O(log n).'
+  - slug: strassen-small
+    title: 'Strassen multiplication'
+    topics: [divide-and-conquer]
+    difficulty: hard
+    points: 60
+    idea: "Multiply n by n integer matrices with Strassen's seven products down to a cutoff."
+  - slug: dc-convex-hull
+    title: 'Convex hull by merging'
+    topics: [divide-and-conquer]
+    difficulty: hard
+    points: 65
+    idea: 'Compute the convex hull of 10^5 points by splitting and merging hulls.'
+  - slug: count-range-sums
+    title: 'Range sums in bounds'
+    topics: [divide-and-conquer]
+    difficulty: hard
+    points: 60
+    idea: 'Count contiguous ranges whose sums lie in [lo, hi] in O(n log n).'
+  - slug: merge-sort-tree
+    title: 'Range rank queries'
+    topics: [divide-and-conquer]
+    difficulty: hard
+    points: 55
+    idea: 'Answer 10^5 queries counting values at most x in a[l..r] with a merge sort tree.'
+  - slug: tournament-schedule
+    title: 'Round-robin schedule'
+    topics: [divide-and-conquer]
+    difficulty: hard
+    points: 50
+    idea: 'Build a round-robin tournament for 2^k players by recursively combining halves.'
+  # graph-traversal 18: 6/8/4
+  - slug: bfs-distances
+    title: 'BFS distances'
+    topics: [graph-traversal]
+    difficulty: easy
+    points: 10
+    idea: 'Print the BFS distance from a source to every vertex of an undirected graph.'
+  - slug: count-components
+    title: 'Count components'
+    topics: [graph-traversal]
+    difficulty: easy
+    points: 15
+    idea: 'Count the connected components of an undirected graph.'
+  - slug: dfs-order
+    title: 'DFS order'
+    topics: [graph-traversal]
+    difficulty: easy
+    points: 10
+    idea: 'Print the order DFS visits vertices, neighbours in increasing order.'
+  - slug: flood-fill
+    title: 'Flood fill'
+    topics: [graph-traversal]
+    difficulty: easy
+    points: 15
+    idea: 'Count the cells reachable from a start square in a grid maze.'
+  - slug: is-tree
+    title: 'Is it a tree?'
+    topics: [graph-traversal]
+    difficulty: easy
+    points: 20
+    idea: 'Decide whether an undirected graph is a tree.'
+  - slug: island-sizes
+    title: 'Island sizes'
+    topics: [graph-traversal]
+    difficulty: easy
+    points: 20
+    idea: 'Print the sizes of all islands of land cells in a grid, largest first.'
+  - slug: bipartite-check
+    title: 'Two teams'
+    topics: [graph-traversal]
+    difficulty: medium
+    points: 30
+    idea: 'Decide whether a graph can be split into two sides with no edge inside a side, printing one split.'
+  - slug: grid-shortest
+    title: 'Shortest maze path'
+    topics: [graph-traversal]
+    difficulty: medium
+    points: 30
+    idea: 'Find the fewest moves through a grid maze with walls, or report none.'
+  - slug: cut-vertices
+    title: 'Cut vertices'
+    topics: [graph-traversal]
+    difficulty: medium
+    points: 40
+    idea: 'Print the vertices whose removal disconnects the graph.'
+  - slug: bridges
+    title: 'Bridges'
+    topics: [graph-traversal]
+    difficulty: medium
+    points: 40
+    idea: 'Print the edges whose removal disconnects the graph.'
+  - slug: odd-cycle
+    title: 'Find an odd cycle'
+    topics: [graph-traversal]
+    difficulty: medium
+    points: 40
+    idea: 'Return an odd cycle in a non-bipartite graph.'
+  - slug: multi-source-bfs
+    title: 'Nearest exit'
+    topics: [graph-traversal]
+    difficulty: medium
+    points: 35
+    idea: "Print each cell's distance to the nearest exit using one multi-source BFS."
+  - slug: word-ladder
+    title: 'Word ladder'
+    topics: [graph-traversal]
+    difficulty: medium
+    points: 35
+    idea: 'Find the fewest one-letter changes between two words using a dictionary.'
+  - slug: bfs-tree-paths
+    title: 'BFS tree paths'
+    topics: [graph-traversal]
+    difficulty: medium
+    points: 30
+    idea: "Print the BFS tree's path from the source to each vertex."
+  - slug: biconnected-components
+    title: 'Biconnected components'
+    topics: [graph-traversal]
+    difficulty: hard
+    points: 60
+    idea: 'Group the edges of a graph into biconnected components.'
+  - slug: knight-moves
+    title: 'Knight on a board'
+    topics: [graph-traversal]
+    difficulty: hard
+    points: 50
+    idea: 'Find the fewest knight moves between squares of a board with blocked squares.'
+  - slug: eulerian-path
+    title: 'Draw without lifting'
+    topics: [graph-traversal]
+    difficulty: hard
+    points: 60
+    idea: 'Find an Eulerian path in an undirected graph or report none.'
+  - slug: graph-diameter-tree
+    title: 'Tree diameter'
+    topics: [graph-traversal]
+    difficulty: hard
+    points: 55
+    idea: 'Find the longest path in a tree with two BFS passes.'
+  # directed-graphs 14: 4/6/4
+  - slug: topo-sort
+    title: 'Topological order'
+    topics: [directed-graphs]
+    difficulty: easy
+    points: 15
+    idea: 'Print a topological order of a DAG, smallest available vertex first.'
+  - slug: in-out-degree
+    title: 'Sources and sinks'
+    topics: [directed-graphs]
+    difficulty: easy
+    points: 10
+    idea: 'Print the sources and sinks of a directed graph.'
+  - slug: reachable-set
+    title: 'Reachable vertices'
+    topics: [directed-graphs]
+    difficulty: easy
+    points: 15
+    idea: 'Print every vertex reachable from a start vertex.'
+  - slug: detect-directed-cycle
+    title: 'Directed cycle'
+    topics: [directed-graphs]
+    difficulty: easy
+    points: 20
+    idea: 'Decide whether a directed graph has a cycle and print one.'
+  - slug: course-order
+    title: 'Prerequisite order'
+    topics: [directed-graphs]
+    difficulty: medium
+    points: 30
+    idea: 'Order courses so prerequisites come first, or report a cycle.'
+  - slug: scc-kosaraju
+    title: 'Strong components'
+    topics: [directed-graphs]
+    difficulty: medium
+    points: 40
+    idea: 'Print the strongly connected components of a directed graph.'
+  - slug: dag-longest-path
+    title: 'Longest path in a DAG'
+    topics: [directed-graphs]
+    difficulty: medium
+    points: 35
+    idea: 'Find the longest weighted path in a DAG.'
+  - slug: dag-count-paths
+    title: 'Count paths in a DAG'
+    topics: [directed-graphs]
+    difficulty: medium
+    points: 30
+    idea: 'Count the paths from s to t in a DAG modulo 10^9+7.'
+  - slug: condensation
+    title: 'Condense the graph'
+    topics: [directed-graphs]
+    difficulty: medium
+    points: 40
+    idea: 'Print the DAG of strong components and its edges.'
+  - slug: unique-topo
+    title: 'Only one order?'
+    topics: [directed-graphs]
+    difficulty: medium
+    points: 35
+    idea: 'Decide whether a DAG has exactly one topological order.'
+  - slug: two-sat
+    title: 'Two-satisfiability'
+    topics: [directed-graphs]
+    difficulty: hard
+    points: 60
+    idea: 'Solve a 2-SAT formula using strong components, printing an assignment.'
+  - slug: make-strongly-connected
+    title: 'Fewest new edges'
+    topics: [directed-graphs]
+    difficulty: hard
+    points: 65
+    idea: 'Return the fewest edges to add so a directed graph becomes strongly connected.'
+  - slug: dag-critical-path
+    title: 'Project schedule'
+    topics: [directed-graphs]
+    difficulty: hard
+    points: 55
+    idea: 'Compute earliest finish times and the critical tasks of a project DAG.'
+  - slug: semiconnected
+    title: 'One-way connected'
+    topics: [directed-graphs]
+    difficulty: hard
+    points: 60
+    idea: 'Decide whether every pair of vertices has a path in at least one direction.'
+  # greedy 16: 6/7/3
+  - slug: interval-scheduling
+    title: 'Most meetings'
+    topics: [greedy]
+    difficulty: easy
+    points: 15
+    idea: 'Choose the most non-overlapping meetings by earliest finish.'
+  - slug: coin-change-greedy
+    title: 'Canadian change'
+    topics: [greedy]
+    difficulty: easy
+    points: 10
+    idea: 'Make change with the fewest Canadian coins greedily.'
+  - slug: min-platforms
+    title: 'Fewest platforms'
+    topics: [greedy]
+    difficulty: easy
+    points: 20
+    idea: 'Return the fewest platforms so no train waits, from arrivals and departures.'
+  - slug: fractional-knapsack
+    title: 'Fractional knapsack'
+    topics: [greedy]
+    difficulty: easy
+    points: 20
+    idea: 'Return the best value when items may be taken in fractions.'
+  - slug: assign-cookies
+    title: 'Satisfy the guests'
+    topics: [greedy]
+    difficulty: easy
+    points: 15
+    idea: 'Match portions to guests so the most guests are satisfied.'
+  - slug: gas-station
+    title: 'Round trip fuel'
+    topics: [greedy]
+    difficulty: easy
+    points: 20
+    idea: 'Find the station from which a circular trip can be completed, or none.'
+  - slug: minimize-lateness
+    title: 'Minimize lateness'
+    topics: [greedy]
+    difficulty: medium
+    points: 35
+    idea: 'Order jobs to minimise the maximum lateness and print it.'
+  - slug: interval-partition
+    title: 'Fewest rooms'
+    topics: [greedy]
+    difficulty: medium
+    points: 30
+    idea: 'Assign lectures to the fewest rooms and print each assignment.'
+  - slug: huffman-greedy-merge
+    title: 'Cheapest merges'
+    topics: [greedy]
+    difficulty: medium
+    points: 30
+    idea: 'Merge ropes into one at the least total cost.'
+  - slug: jump-game
+    title: 'Fewest jumps'
+    topics: [greedy]
+    difficulty: medium
+    points: 35
+    idea: 'Return the fewest jumps to reach the end of an array of jump lengths.'
+  - slug: cover-points
+    title: 'Cover with intervals'
+    topics: [greedy]
+    difficulty: medium
+    points: 30
+    idea: 'Cover points on a line with the fewest unit intervals.'
+  - slug: job-deadlines
+    title: 'Jobs with deadlines'
+    topics: [greedy]
+    difficulty: medium
+    points: 40
+    idea: 'Pick unit-time jobs with deadlines and profits to maximise profit.'
+  - slug: remove-k-digits
+    title: 'Smallest after removal'
+    topics: [greedy]
+    difficulty: medium
+    points: 35
+    idea: 'Remove k digits from a number to make it as small as possible.'
+  - slug: set-cover-intervals
+    title: 'Cover a range'
+    topics: [greedy]
+    difficulty: hard
+    points: 55
+    idea: 'Cover [0, L] with the fewest given intervals, or report impossible.'
+  - slug: weighted-tasks-heap
+    title: 'Most tasks by deadline'
+    topics: [greedy]
+    difficulty: hard
+    points: 60
+    idea: 'Schedule tasks with durations and deadlines to finish as many as possible.'
+  - slug: exchange-argument-order
+    title: 'Best order'
+    topics: [greedy]
+    difficulty: hard
+    points: 55
+    idea: 'Order jobs to minimise the weighted sum of completion times.'
+  # shortest-paths 14: 4/6/4
+  - slug: dijkstra-basic
+    title: 'Dijkstra'
+    topics: [shortest-paths]
+    difficulty: easy
+    points: 15
+    idea: 'Print shortest distances from a source in a weighted graph with non-negative weights.'
+  - slug: relax-steps
+    title: 'Relax an edge'
+    topics: [shortest-paths]
+    difficulty: easy
+    points: 10
+    idea: 'Apply a list of edge relaxations and print the final distances.'
+  - slug: path-reconstruct
+    title: 'Print the path'
+    topics: [shortest-paths]
+    difficulty: easy
+    points: 15
+    idea: 'Print a shortest path from predecessor pointers.'
+  - slug: zero-one-bfs
+    title: 'Zero-one weights'
+    topics: [shortest-paths]
+    difficulty: easy
+    points: 20
+    idea: 'Find shortest paths when every edge weighs 0 or 1 using a deque.'
+  - slug: dijkstra-paths-count
+    title: 'Count shortest paths'
+    topics: [shortest-paths]
+    difficulty: medium
+    points: 35
+    idea: 'Count shortest paths from the source to each vertex.'
+  - slug: dijkstra-grid
+    title: 'Cheapest route on a map'
+    topics: [shortest-paths]
+    difficulty: medium
+    points: 30
+    idea: 'Find the cheapest path across a grid of cell costs.'
+  - slug: second-shortest
+    title: 'Second shortest path'
+    topics: [shortest-paths]
+    difficulty: medium
+    points: 40
+    idea: 'Find the length of the shortest path that is strictly longer than the shortest.'
+  - slug: fuel-stops-dijkstra
+    title: 'State-space Dijkstra'
+    topics: [shortest-paths]
+    difficulty: medium
+    points: 40
+    idea: 'Find the cheapest trip where the state includes remaining fuel.'
+  - slug: multi-source-dijkstra
+    title: 'Nearest hospital'
+    topics: [shortest-paths]
+    difficulty: medium
+    points: 35
+    idea: "Find each town's distance to its nearest hospital in one Dijkstra run."
+  - slug: bottleneck-path
+    title: 'Widest path'
+    topics: [shortest-paths]
+    difficulty: medium
+    points: 35
+    idea: 'Find the path whose smallest edge is as large as possible.'
+  - slug: dijkstra-k-stops
+    title: 'At most k stops'
+    topics: [shortest-paths]
+    difficulty: hard
+    points: 55
+    idea: 'Find the cheapest flight with at most k stops.'
+  - slug: time-dependent
+    title: 'Timed edges'
+    topics: [shortest-paths]
+    difficulty: hard
+    points: 60
+    idea: 'Find the earliest arrival when edges depart only at given times.'
+  - slug: negative-check
+    title: 'Why Dijkstra fails'
+    topics: [shortest-paths]
+    difficulty: hard
+    points: 50
+    idea: "Detect inputs where Dijkstra's answer differs from the true shortest path, and print the true distances."
+  - slug: ab-path-via
+    title: 'Through a checkpoint'
+    topics: [shortest-paths]
+    difficulty: hard
+    points: 55
+    idea: 'Find the shortest path from s to t that passes through at least one of a set of vertices.'
+  # spanning-trees 10: 4/4/2
+  - slug: union-find-basic
+    title: 'Union-find'
+    topics: [spanning-trees]
+    difficulty: easy
+    points: 15
+    idea: 'Process union and same-set queries with union by rank and path compression.'
+  - slug: mst-weight
+    title: 'Weight of an MST'
+    topics: [spanning-trees]
+    difficulty: easy
+    points: 15
+    idea: 'Return the total weight of a minimum spanning tree with Kruskal.'
+  - slug: connect-cities
+    title: 'Connect the towns'
+    topics: [spanning-trees]
+    difficulty: easy
+    points: 20
+    idea: 'Return the cheapest set of roads connecting all towns, or report impossible.'
+  - slug: union-find-components
+    title: 'Components over time'
+    topics: [spanning-trees]
+    difficulty: easy
+    points: 10
+    idea: 'Print the number of components after each added edge.'
+  - slug: prim-mst
+    title: "Prim's algorithm"
+    topics: [spanning-trees]
+    difficulty: medium
+    points: 35
+    idea: 'Build an MST with Prim and a heap and print its edges in the order added.'
+  - slug: mst-unique
+    title: 'Is the MST unique?'
+    topics: [spanning-trees]
+    difficulty: medium
+    points: 40
+    idea: 'Decide whether a graph has exactly one minimum spanning tree.'
+  - slug: max-spacing-clusters
+    title: 'Clustering'
+    topics: [spanning-trees]
+    difficulty: medium
+    points: 35
+    idea: 'Split points into k clusters maximising the smallest gap between clusters.'
+  - slug: mst-with-required
+    title: 'Required edges'
+    topics: [spanning-trees]
+    difficulty: medium
+    points: 30
+    idea: 'Find the cheapest spanning tree that includes some required edges.'
+  - slug: second-best-mst
+    title: 'Second best MST'
+    topics: [spanning-trees]
+    difficulty: hard
+    points: 60
+    idea: 'Find the weight of the cheapest spanning tree different from the MST.'
+  - slug: mst-edge-query
+    title: 'Could this edge be in an MST?'
+    topics: [spanning-trees]
+    difficulty: hard
+    points: 55
+    idea: 'For each edge, decide whether some minimum spanning tree contains it.'
+  # dynamic-programming 22: 8/9/5
+  - slug: decode-ways
+    title: 'Ways to read a code'
+    topics: [dynamic-programming]
+    difficulty: easy
+    points: 10
+    idea: 'Count the ways to decode a digit string where 1 to 26 stand for letters, modulo 10^9+7.'
+  - slug: grid-paths
+    title: 'Paths through a grid'
+    topics: [dynamic-programming]
+    difficulty: easy
+    points: 15
+    idea: 'Count the monotone paths across a grid with blocked cells.'
+  - slug: min-coins
+    title: 'Fewest coins'
+    topics: [dynamic-programming]
+    difficulty: easy
+    points: 15
+    idea: 'Return the fewest coins making an amount from arbitrary denominations.'
+  - slug: house-robber
+    title: 'No two neighbours'
+    topics: [dynamic-programming]
+    difficulty: easy
+    points: 15
+    idea: 'Pick values from a line, never two neighbours, to maximise the total.'
+  - slug: tile-3xn
+    title: 'Tiling a 3 by n strip'
+    topics: [dynamic-programming]
+    difficulty: easy
+    points: 15
+    idea: 'Count the ways to tile a 3 by n strip with dominoes modulo 10^9+7.'
+  - slug: max-path-triangle
+    title: 'Best path down a triangle'
+    topics: [dynamic-programming]
+    difficulty: easy
+    points: 20
+    idea: 'Find the largest total on a path from the top of a number triangle to the bottom.'
+  - slug: count-change
+    title: 'Ways to make change'
+    topics: [dynamic-programming]
+    difficulty: easy
+    points: 20
+    idea: 'Count the ways to make an amount from coin denominations.'
+  - slug: rod-cutting
+    title: 'Cut a rod'
+    topics: [dynamic-programming]
+    difficulty: easy
+    points: 20
+    idea: 'Maximise the value of cutting a rod into priced lengths.'
+  - slug: knapsack-01
+    title: '0/1 knapsack'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 35
+    idea: 'Return the best value of items within a weight capacity, each used at most once.'
+  - slug: lcs
+    title: 'Longest common subsequence'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 35
+    idea: 'Print a longest common subsequence of two strings.'
+  - slug: edit-distance
+    title: 'Edit distance'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 35
+    idea: 'Return the fewest insertions, deletions and substitutions turning one string into another.'
+  - slug: lis-nlogn
+    title: 'Longest increasing subsequence'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 40
+    idea: 'Return the length of the longest increasing subsequence of 10^5 numbers in O(n log n).'
+  - slug: partition-equal
+    title: 'Split into equal halves'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 35
+    idea: 'Decide whether numbers can be split into two groups of equal sum.'
+  - slug: palindrome-partition
+    title: 'Fewest palindrome cuts'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 40
+    idea: 'Return the fewest cuts splitting a string into palindromes.'
+  - slug: weighted-intervals
+    title: 'Weighted interval scheduling'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 40
+    idea: 'Choose non-overlapping weighted intervals to maximise the total weight.'
+  - slug: longest-palindrome-subseq
+    title: 'Longest palindromic subsequence'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 35
+    idea: 'Return the length of the longest subsequence that is a palindrome.'
+  - slug: matrix-chain
+    title: 'Matrix chain order'
+    topics: [dynamic-programming]
+    difficulty: medium
+    points: 45
+    idea: 'Return the fewest multiplications to compute a matrix chain, and the bracketing.'
+  - slug: optimal-bst
+    title: 'Optimal search tree'
+    topics: [dynamic-programming]
+    difficulty: hard
+    points: 60
+    idea: 'Build a BST minimising expected search cost from access frequencies.'
+  - slug: merge-stones
+    title: 'Merge stones'
+    topics: [dynamic-programming]
+    difficulty: hard
+    points: 65
+    idea: 'Merge adjacent piles into one at least total cost, where merging costs the combined size.'
+  - slug: bitmask-tsp
+    title: 'Shortest tour'
+    topics: [dynamic-programming]
+    difficulty: hard
+    points: 70
+    idea: 'Find the shortest tour through up to 16 cities with bitmask DP.'
+  - slug: dp-scheduling-k
+    title: 'Split into k parts'
+    topics: [dynamic-programming]
+    difficulty: hard
+    points: 55
+    idea: 'Split an array into k contiguous parts minimising the largest part sum.'
+  - slug: text-justify
+    title: 'Text justification'
+    topics: [dynamic-programming]
+    difficulty: hard
+    points: 60
+    idea: 'Break words into lines of width W minimising the sum of cubed trailing spaces.'
+  # dp-trees-graphs 10: 3/4/3
+  - slug: tree-subtree-sums
+    title: 'Subtree sums'
+    topics: [dp-trees-graphs]
+    difficulty: easy
+    points: 15
+    idea: "Print the sum of each vertex's subtree in a rooted tree."
+  - slug: tree-max-independent
+    title: 'Party guest list'
+    topics: [dp-trees-graphs]
+    difficulty: easy
+    points: 20
+    idea: 'Choose guests from a company tree, no one with their direct boss, to maximise fun.'
+  - slug: floyd-small
+    title: 'All-pairs distances'
+    topics: [dp-trees-graphs]
+    difficulty: easy
+    points: 20
+    idea: 'Print all-pairs shortest distances with Floyd-Warshall.'
+  - slug: bellman-ford
+    title: 'Bellman-Ford'
+    topics: [dp-trees-graphs]
+    difficulty: medium
+    points: 35
+    idea: 'Find shortest paths with negative edges, or report a negative cycle reachable from the source.'
+  - slug: tree-vertex-cover
+    title: 'Guard the corridors'
+    topics: [dp-trees-graphs]
+    difficulty: medium
+    points: 35
+    idea: 'Return the fewest vertices covering every edge of a tree.'
+  - slug: tree-diameter-weights
+    title: 'Longest weighted path'
+    topics: [dp-trees-graphs]
+    difficulty: medium
+    points: 30
+    idea: 'Find the longest weighted path in a tree with tree DP.'
+  - slug: transitive-closure
+    title: 'Who can reach whom'
+    topics: [dp-trees-graphs]
+    difficulty: medium
+    points: 30
+    idea: 'Print the reachability matrix of a directed graph with Floyd-Warshall.'
+  - slug: negative-cycle-print
+    title: 'Find a negative cycle'
+    topics: [dp-trees-graphs]
+    difficulty: hard
+    points: 55
+    idea: 'Print a negative cycle in a graph, or report none.'
+  - slug: tree-rerooting
+    title: 'Distances from every vertex'
+    topics: [dp-trees-graphs]
+    difficulty: hard
+    points: 65
+    idea: 'Print, for every vertex, the sum of distances to all others with rerooting.'
+  - slug: currency-arbitrage
+    title: 'Arbitrage'
+    topics: [dp-trees-graphs]
+    difficulty: hard
+    points: 60
+    idea: 'Decide whether some cycle of currency exchanges makes money, using logarithms and Bellman-Ford.'
+  # network-flow 12: 3/5/4
+  - slug: flow-check
+    title: 'Is it a flow?'
+    topics: [network-flow]
+    difficulty: easy
+    points: 15
+    idea: 'Decide whether given edge flows respect capacities and conservation, and print its value.'
+  - slug: residual-graph
+    title: 'Residual graph'
+    topics: [network-flow]
+    difficulty: easy
+    points: 15
+    idea: 'Print the residual graph of a network with a given flow.'
+  - slug: augment-once
+    title: 'One augmenting path'
+    topics: [network-flow]
+    difficulty: easy
+    points: 20
+    idea: 'Find one augmenting path with BFS and print the new flow value.'
+  - slug: max-flow-ek
+    title: 'Maximum flow'
+    topics: [network-flow]
+    difficulty: medium
+    points: 40
+    idea: 'Compute a maximum flow with Edmonds-Karp.'
+  - slug: min-cut-edges
+    title: 'Minimum cut'
+    topics: [network-flow]
+    difficulty: medium
+    points: 40
+    idea: 'Print the edges of a minimum s-t cut.'
+  - slug: bipartite-matching
+    title: 'Assign students to projects'
+    topics: [network-flow]
+    difficulty: medium
+    points: 35
+    idea: 'Find the most students matched to projects they accept.'
+  - slug: edge-disjoint-paths
+    title: 'Separate routes'
+    topics: [network-flow]
+    difficulty: medium
+    points: 35
+    idea: 'Return the most edge-disjoint paths from s to t.'
+  - slug: vertex-capacities
+    title: 'Limited stations'
+    topics: [network-flow]
+    difficulty: medium
+    points: 40
+    idea: 'Compute a max flow when vertices also have capacities.'
+  - slug: project-selection
+    title: 'Choose projects'
+    topics: [network-flow]
+    difficulty: hard
+    points: 60
+    idea: 'Pick projects and their prerequisites to maximise profit with a min cut.'
+  - slug: circulation-demands
+    title: 'Supplies and demands'
+    topics: [network-flow]
+    difficulty: hard
+    points: 65
+    idea: 'Decide whether supplies can meet demands through capacitated routes.'
+  - slug: baseball-elimination
+    title: 'Can they still win?'
+    topics: [network-flow]
+    difficulty: hard
+    points: 60
+    idea: 'Decide which teams can still finish first using max flow.'
+  - slug: dinic
+    title: "Dinic's algorithm"
+    topics: [network-flow]
+    difficulty: hard
+    points: 55
+    idea: 'Compute a maximum flow on large unit-capacity graphs fast enough with Dinic.'
+  # np-completeness 6: 2/4/0
+  - slug: verify-vertex-cover
+    title: 'Check a vertex cover'
+    topics: [np-completeness]
+    difficulty: easy
+    points: 10
+    idea: 'Verify that a set of vertices of size at most k covers every edge.'
+  - slug: verify-sat
+    title: 'Check an assignment'
+    topics: [np-completeness]
+    difficulty: easy
+    points: 15
+    idea: 'Verify that an assignment satisfies a CNF formula.'
+  - slug: subset-sum-small
+    title: 'Subset sum'
+    topics: [np-completeness]
+    difficulty: medium
+    points: 30
+    idea: 'Decide whether some subset of up to 25 numbers sums to a target, with meet in the middle.'
+  - slug: reduce-is-to-vc
+    title: 'Independent set to cover'
+    topics: [np-completeness]
+    difficulty: medium
+    points: 35
+    idea: 'Turn an independent-set instance into a vertex-cover instance and map the answer back.'
+  - slug: three-coloring-small
+    title: 'Colour with three'
+    topics: [np-completeness]
+    difficulty: medium
+    points: 40
+    idea: 'Find a 3-colouring of a graph with up to 20 vertices by backtracking, or report none.'
+  - slug: clique-small
+    title: 'Largest group of friends'
+    topics: [np-completeness]
+    difficulty: medium
+    points: 40
+    idea: 'Find a maximum clique in a graph with up to 40 vertices.'
