@@ -6,7 +6,7 @@ submission runs in a throwaway, locked-down container.
 
 ![A problem page: the statement and examples on the left, a solution and its passing tests on the right](docs/screenshot.jpg)
 
-> **Status:** milestone 4 of 6. 35 original problems across 7 topics, graded against public and
+> **Status:** milestone 4 of 6. 35 original problems across 12 CS 135 topics, graded against public and
 > hidden tests. Accounts keep each student's submission history and solved problems. Every
 > sandbox limit is enforced and tested, and the worker pool recovers from crashes on its own.
 > Polish (rate limits on runs, metrics) comes next. See [Roadmap](#roadmap).
@@ -31,7 +31,8 @@ expects it (bodies of `define`/`lambda`/`local` indented 2, `cond` clauses and f
 arguments lined up), and **Format Document** (Shift+Alt+F) re-indents the whole program. The
 rules are a small, unit-tested module: `apps/web/src/editor/indent.ts`.
 
-The problem list can be filtered by topic, difficulty and (when signed in) solved status,
+Every problem is worth points, and a public leaderboard ranks people by them. The problem list
+can be filtered by topic, difficulty and (when signed in) solved status,
 searched by title, and sorted by any column. The filters live in the URL, so a filtered list
 can be bookmarked or shared.
 
@@ -95,27 +96,58 @@ checked end to end against the full compose stack.
 
 ## Problems
 
-35 original problems, five per topic: recursion, lists, structures, trees, higher-order
-functions, `local` and `lambda`. Each topic starts easy, and each one uses the teaching
-language it is about (no `lambda` before ISL+, no list abbreviations in BSL). They teach the
-same ideas as an intro course but are written from scratch for this project, not copied from
-any course's assignments.
+35 original CS 135-style problems in Racket. Each uses the teaching language it is about (no
+`lambda` before ISL+, no list abbreviations in BSL). They teach the same ideas as an intro
+course but are written from scratch for this project, not copied from any course's
+assignments. The bank is growing into five UW courses (CS 135, 136, 246, 240 and 341). Their
+topics live in one typed module, `packages/shared/src/courses.ts`.
 
 Problems are files in the repo, reviewed like code:
 
 ```
-problems/<topic>/<slug>/
-  problem.md     front matter (title, difficulty, language, order) + the description
+problems/<course>/<slug>/
+  problem.md     front matter + the description
   starter.rkt    what the student starts with
   solution.rkt   the reference solution: checked in CI, never sent to the browser
   tests.yaml     named tests, each public (shows expected/actual) or hidden (pass/fail only)
 ```
 
-The topic and URL slug come from the folder names. CI loads the whole bank and rejects
-malformed problems: missing files, unknown topics, duplicate slugs or test names, no hidden
-tests, and checks whose brackets don't balance. CI also **grades every problem in the real
-sandbox**. The reference solution must pass every test, and the starter code must run but fail
-at least one, so no problem can be solved by just pressing Run.
+```yaml
+title: Directions to a key
+difficulty: hard
+language: isl
+topics: [binary-trees, local] # 1 to 3 topics of the course; the first is the primary one
+points: 50
+order: 4 # position within the primary topic
+```
+
+Points are a multiple of 5 inside the band for the difficulty: **easy 10–20, medium 25–45,
+hard 50–100**. More points within a band mean more steps, more edge cases, or a tighter
+efficiency requirement.
+
+The course and URL slug come from the folder names, and slugs are unique across all courses.
+CI loads the whole bank and rejects malformed problems: missing files, unknown courses, topics
+from another course, points outside the band, a language from the wrong course, duplicate
+slugs or test names, no hidden tests, and checks whose brackets don't balance. CI also **grades
+every problem in the real sandbox**. The reference solution must pass every test, and the
+starter code must run but fail at least one, so no problem can be solved by just pressing Run.
+
+### Points and the leaderboard
+
+The first time someone solves a problem, a row goes into `solves`, with one primary key per user
+and problem. It is written in the same transaction that saves the result, with
+`ON CONFLICT DO NOTHING`. A retried job, a second correct answer, or two finishes racing on
+different connections still add the points once. Playground runs never score.
+
+A score is the sum of the solved problems' points, computed by query and never stored, so
+changing a problem's points corrects every score at once. Ties go to whoever reached the score
+first, then to the username. `GET /api/leaderboard?course=&page=` returns the overall board or
+one course's, 50 people per page. A signed-in viewer also gets their own row, even when it is
+off the page.
+
+Usernames appear on the board by default, and the sign-up page says so. "On leaderboard" at the
+top of the page hides yours (`PATCH /api/me/settings`). Hidden people never appear on anyone
+else's board, but they can still see where they would rank.
 
 To add a problem, copy an existing folder, edit the four files, and run the problem tests
 (see [Tests](#tests)). The next `docker compose up --build` syncs it into the database.
@@ -237,7 +269,10 @@ npm test
 - **Store tests** run every query against a real Postgres: syncing the bank, solutions never
   leaving the server, claiming and finishing submissions, finding stuck ones, malformed ids,
   the CHECK constraints, accounts and sessions (expired ones refused), history and solved
-  problems, and that one user can never read another's submissions.
+  problems, and that one user can never read another's submissions. The solve and leaderboard
+  tests cover double solves, retried and concurrent finishes, tie-breaking, paging, hidden
+  users and per-course scores. A migration test builds a database with the old migrations and
+  old-style data, upgrades it, and checks that every solved mark survives the backfill.
 - **Worker pool tests** run the real BullMQ worker against a real Redis: the concurrency cap,
   retries for our failures but never for a student's, the per-job deadline, graceful shutdown
   and the stuck-submission reaper.
