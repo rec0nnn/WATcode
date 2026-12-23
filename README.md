@@ -1,15 +1,20 @@
-# Racket Practice
+# WATcode
 
-Practice Racket in your browser, in the HtDP teaching languages (Beginning Student through
-Intermediate Student with lambda), and get instant feedback from automated tests. Every
-submission runs in a throwaway, locked-down container.
+LeetCode-style practice for the University of Waterloo's core CS courses (CS 135, 136, 246, 240
+and 341), in your browser: Racket in the HtDP teaching languages, C99 and C++20. Every problem is
+original, graded by public and hidden tests, and worth points on a leaderboard. Every submission
+runs in a throwaway, locked-down container.
+
+WATcode is an independent student project. It is not affiliated with or endorsed by the
+University of Waterloo. (It started as "Racket Practice", which is why the compose project,
+database and packages keep that name.)
 
 ![A problem page: the statement and examples on the left, a solution and its passing tests on the right](docs/screenshot.jpg)
 
-> **Status:** milestone 4 of 6. 35 original problems across 12 CS 135 topics, graded against public and
-> hidden tests. Accounts keep each student's submission history and solved problems. Every
-> sandbox limit is enforced and tested, and the worker pool recovers from crashes on its own.
-> Polish (rate limits on runs, metrics) comes next. See [Roadmap](#roadmap).
+> **Status:** 41 original problems (35 for CS 135, three each in C for CS 136 and C++ for CS
+> 246), graded against public and hidden tests. Course pages, points, a leaderboard per course,
+> and a Playground for Racket, C and C++. Every sandbox limit is enforced and tested, and the
+> worker pool recovers from crashes on its own. See [Roadmap](#roadmap).
 
 ## Quick start
 
