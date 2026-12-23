@@ -25,6 +25,5 @@ its right subtree is larger. Equal keys are not allowed. The empty tree is a BST
 (bst? (make-node 10 (make-node 5 empty (make-node 12 empty empty)) empty))   ; => false
 ```
 
-Comparing each node only with its children isn't enough: 12 is fine next to 5 but sits on 10's
-left. Write a helper that also consumes the range a subtree's keys must fall in, using `false`
-for a side with no limit, and narrow the range as you go down.
+Note that 12 is larger than its parent 5, yet the tree is not a BST: 12 sits in 10's left
+subtree.

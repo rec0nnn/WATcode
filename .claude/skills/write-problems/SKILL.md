@@ -16,7 +16,9 @@ Never copy, paraphrase or reskin course assignments, exams, slides, notes, tutor
 exercises or LeetCode statements. Course pages give topic names and scope, nothing else. Invent
 your own scenario and your own function names. If a problem reminds you of a specific known
 exercise, change it until it doesn't. Classic algorithms (quicksort, Dijkstra, KMP) are fine to
-ask for, but the framing, data and examples are yours.
+ask for, but the framing, data and examples are yours. In particular, avoid the stock framings
+of famous interview problems (share prices for "best time to buy and sell", "two sum", "valid
+BST"): if the blueprint idea is one, give it a different setting and say so in your report.
 
 ## Files
 
@@ -72,7 +74,9 @@ Match the existing problems (for example `cs135/count-divisors`, `cs136/remove-a
   `// =>` in C and C++).
 - State every constraint the tests rely on: input ranges, empty input, ties, ordering, what to
   return when there is no answer, required complexity (with n's size) for efficiency problems.
-- If a problem needs a hint (a helper, an accumulator), give it in one sentence at the end.
+- Easy and medium problems may end with a one-sentence hint (a helper, an accumulator). **Hard
+  problems get no hint about the method**: the insight is what the points pay for. State the
+  required complexity instead, and warn about a trap only through the worked example.
 - Plain words, no fluff, no story longer than one sentence. Canadian spelling (neighbour).
 - Never mention hidden tests or reveal their inputs.
 

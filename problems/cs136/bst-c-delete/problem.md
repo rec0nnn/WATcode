@@ -32,6 +32,3 @@ empty.
 
 `support.h` gives you `struct bst_node` and the helpers the tests use (`bst_of`, which builds a
 tree by inserting keys in order, `print_preorder` and `free_tree`).
-
-Recursion makes this short: delete from the correct subtree and store what comes back as that
-child.

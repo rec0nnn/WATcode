@@ -20,7 +20,5 @@ majority_element(a, 5, &m);   // => true, and m is 3 (three of five)
 Exactly half is not enough: `{4, 4, 5, 5}` has no majority. An empty array has none either.
 The array is `const`, so you can't sort it, and it can hold up to a million elements.
 
-Use O(n) time and O(1) extra space: no second array, no counting table. The insight: if you
-pair off two different values and throw both away, a majority value is still a majority of
-what is left. Keep one candidate and a counter as you scan, then make a second pass to check
-whether the candidate really is a majority.
+Use O(n) time and O(1) extra space: no second array, no counting table. The values can be any
+`int`.

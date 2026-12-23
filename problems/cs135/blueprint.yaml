@@ -397,12 +397,12 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Decide whether some contiguous stretch of a list of positive numbers adds up to a target.'
-  - slug: best-trade
-    title: 'Best single trade'
+  - slug: biggest-climb
+    title: 'Biggest climb'
     topics: [recursion-patterns]
     difficulty: hard
-    points: 60
-    idea: 'Find the greatest gain from buying on one day and selling on a later day, in one pass.'
+    points: 50
+    idea: 'Find the largest rise from an altitude to any later altitude on a trail, or 0 if it never climbs.'
   - slug: balance-history
     title: 'Lowest balance'
     topics: [recursion-patterns]

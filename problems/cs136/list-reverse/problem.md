@@ -21,5 +21,3 @@ first becomes the last, with `next` set to `NULL`. An empty list (`NULL`) stays 
 
 `support.h` gives you `struct node` and the helpers the tests use (`list_of`, `print_list`
 and `free_list`).
-
-Walk the list once, keeping a pointer to the part you have already reversed.

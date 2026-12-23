@@ -1,5 +1,4 @@
-;; Subtracts the lowest price from the highest, ignoring that the sale must come after the
-;; purchase.
+;; Subtracts the lowest altitude from the highest, ignoring that the climb must go forwards.
 (define (largest lon)
   (cond [(empty? (rest lon)) (first lon)]
         [else (max (first lon) (largest (rest lon)))]))
@@ -8,8 +7,8 @@
   (cond [(empty? (rest lon)) (first lon)]
         [else (min (first lon) (smallest (rest lon)))]))
 
-(define (best-gain prices)
-  (cond [(empty? prices) 0]
-        [else (- (largest prices) (smallest prices))]))
+(define (best-gain alts)
+  (cond [(empty? alts) 0]
+        [else (- (largest alts) (smallest alts))]))
 
 (check-expect (best-gain empty) 0)
