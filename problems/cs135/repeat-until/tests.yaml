@@ -14,3 +14,6 @@ tests:
   - name: 'square until large'
     kind: hidden
     check: '(check-expect (repeat-until (local [(define (big? n) (> n 1000))] big?) sqr 2) 65536)'
+  - name: 'an empty list is already done'
+    kind: hidden
+    check: '(check-expect (repeat-until empty? rest empty) empty)'

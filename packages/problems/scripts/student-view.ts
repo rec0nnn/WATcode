@@ -18,7 +18,7 @@ const { values } = parseArgs({
   args: process.argv.slice(3),
   options: { slug: { type: 'string' }, file: { type: 'string' } },
 });
-const problem = (await loadProblems()).find((p) => p.slug === values.slug);
+const [problem] = await loadProblems(undefined, { include: (_, slug) => slug === values.slug });
 if (!problem) throw new Error(`no problem with slug ${String(values.slug)}`);
 
 if (mode === 'show') {

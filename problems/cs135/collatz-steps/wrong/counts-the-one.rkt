@@ -1,0 +1,7 @@
+;; collatz-steps: Nat -> Nat
+;; Requires: n >= 1
+(define (collatz-steps n)
+  (cond [(= n 1) 1]
+        [(even? n) (+ 1 (collatz-steps (/ n 2)))]
+        [else (+ 1 (collatz-steps (+ (* 3 n) 1)))]))
+

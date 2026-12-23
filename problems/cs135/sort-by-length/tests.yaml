@@ -14,3 +14,6 @@ tests:
   - name: 'not alphabetical'
     kind: hidden
     check: '(check-expect (sort-by-length (list "zebra" "ox" "cat")) (list "ox" "cat" "zebra"))'
+  - name: 'longest first in the input'
+    kind: hidden
+    check: '(check-expect (sort-by-length (list "abcd" "b" "cc")) (list "b" "cc" "abcd"))'

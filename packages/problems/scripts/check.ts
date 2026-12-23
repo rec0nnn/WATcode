@@ -9,7 +9,7 @@ import { parseArgs } from 'node:util';
 import Docker from 'dockerode';
 import { C_LIMITS, DEFAULT_LIMITS, runInSandbox } from '@rp/runner';
 import { buildProfile, isCourseId } from '@rp/shared';
-import { checkProblem, loadProblems, type Grader, type Problem } from '../src/index.ts';
+import { checkProblem, loadProblems, type Grader } from '../src/index.ts';
 
 const { values } = parseArgs({
   options: {
@@ -67,26 +67,28 @@ function changedProblems(base: string): Set<string> {
   return keys;
 }
 
-function select(problems: Problem[]): Problem[] {
-  let chosen = problems;
-  if (values.course !== undefined) {
-    if (!isCourseId(values.course)) throw new Error(`unknown course: ${values.course}`);
-    chosen = chosen.filter((p) => p.course === values.course);
+/** Which problem folders to load, from --course, --slug and --changed. */
+function chooser(): (course: string, slug: string) => boolean {
+  if (values.course !== undefined && !isCourseId(values.course)) {
+    throw new Error(`unknown course: ${values.course}`);
   }
-  if (values.slug !== undefined) {
-    const slugs = new Set(values.slug.split(',').map((s) => s.trim()));
-    const unknown = [...slugs].filter((s) => !problems.some((p) => p.slug === s));
-    if (unknown.length > 0) throw new Error(`unknown slug(s): ${unknown.join(', ')}`);
-    chosen = chosen.filter((p) => slugs.has(p.slug));
-  }
-  if (values.changed) {
-    const changed = changedProblems(values.base);
-    chosen = chosen.filter((p) => changed.has(`${p.course}/${p.slug}`));
-  }
-  return chosen;
+  const slugs =
+    values.slug === undefined ? null : new Set(values.slug.split(',').map((s) => s.trim()));
+  const changed = values.changed ? changedProblems(values.base) : null;
+  return (course, slug) =>
+    (values.course === undefined || course === values.course) &&
+    (slugs === null || slugs.has(slug)) &&
+    (changed === null || changed.has(`${course}/${slug}`));
 }
 
-const problems = select(await loadProblems());
+const problems = await loadProblems(undefined, { include: chooser() });
+if (values.slug !== undefined) {
+  const unknown = values.slug
+    .split(',')
+    .map((s) => s.trim())
+    .filter((s) => !problems.some((p) => p.slug === s));
+  if (unknown.length > 0) throw new Error(`unknown slug(s): ${unknown.join(', ')}`);
+}
 const jobs = Math.max(1, Number(values.jobs) || 4);
 const started = Date.now();
 let failedProblems = 0;

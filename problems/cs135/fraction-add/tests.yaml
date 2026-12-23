@@ -1,0 +1,25 @@
+tests:
+  - name: 'different denominators'
+    kind: public
+    check: '(check-expect (frac-add (make-frac 1 2) (make-frac 1 3)) (make-frac 5 6))'
+  - name: 'example'
+    kind: public
+    check: '(check-expect (frac-add (make-frac 1 6) (make-frac 1 3)) (make-frac 1 2))'
+  - name: 'same denominator'
+    kind: hidden
+    check: '(check-expect (frac-add (make-frac 1 5) (make-frac 2 5)) (make-frac 3 5))'
+  - name: 'sum is zero'
+    kind: hidden
+    check: '(check-expect (frac-add (make-frac 3 8) (make-frac -3 8)) (make-frac 0 1))'
+  - name: 'negative sum'
+    kind: hidden
+    check: '(check-expect (frac-add (make-frac -2 3) (make-frac 1 6)) (make-frac -1 2))'
+  - name: 'whole number'
+    kind: hidden
+    check: '(check-expect (frac-add (make-frac 3 4) (make-frac 5 4)) (make-frac 2 1))'
+  - name: 'inputs not in lowest terms'
+    kind: hidden
+    check: '(check-expect (frac-add (make-frac 2 4) (make-frac 3 6)) (make-frac 1 1))'
+  - name: 'zero plus a fraction'
+    kind: hidden
+    check: '(check-expect (frac-add (make-frac 0 7) (make-frac 4 10)) (make-frac 2 5))'

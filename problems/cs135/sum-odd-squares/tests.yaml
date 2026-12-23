@@ -14,3 +14,6 @@ tests:
   - name: 'repeats count twice'
     kind: hidden
     check: '(check-expect (sum-odd-squares (list 7 7)) 98)'
+  - name: 'a single negative odd number'
+    kind: hidden
+    check: '(check-expect (sum-odd-squares (list -1)) 1)'

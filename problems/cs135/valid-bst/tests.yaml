@@ -1,0 +1,31 @@
+tests:
+  - name: 'empty tree'
+    kind: public
+    check: '(check-expect (bst? empty) true)'
+  - name: 'example'
+    kind: public
+    check: '(check-expect (bst? (make-node 10 (make-node 5 empty (make-node 12 empty empty)) empty)) false)'
+  - name: 'one node'
+    kind: hidden
+    check: '(check-expect (bst? (make-node 4 empty empty)) true)'
+  - name: 'a valid tree'
+    kind: hidden
+    check: '(check-expect (bst? (make-node 8 (make-node 3 (make-node 1 empty empty) (make-node 6 (make-node 4 empty empty) empty)) (make-node 12 (make-node 9 empty empty) (make-node 15 empty empty)))) true)'
+  - name: 'children swapped'
+    kind: hidden
+    check: '(check-expect (bst? (make-node 8 (make-node 12 empty empty) (make-node 3 empty empty))) false)'
+  - name: 'deep violation on the right'
+    kind: hidden
+    check: '(check-expect (bst? (make-node 10 empty (make-node 15 (make-node 7 empty empty) empty))) false)'
+  - name: 'deep violation further down'
+    kind: hidden
+    check: '(check-expect (bst? (make-node 20 (make-node 10 (make-node 5 empty empty) (make-node 15 empty (make-node 25 empty empty))) (make-node 30 empty empty))) false)'
+  - name: 'equal child'
+    kind: hidden
+    check: '(check-expect (bst? (make-node 5 (make-node 5 empty empty) empty)) false)'
+  - name: 'equal to an ancestor'
+    kind: hidden
+    check: '(check-expect (bst? (make-node 10 (make-node 5 empty (make-node 10 empty empty)) empty)) false)'
+  - name: 'a chain to the left'
+    kind: hidden
+    check: '(check-expect (bst? (make-node 3 (make-node 2 (make-node 1 empty empty) empty) empty)) true)'

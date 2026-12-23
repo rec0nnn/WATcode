@@ -295,10 +295,13 @@ function safeYaml(text: string): unknown {
 }
 
 /**
- * Load every problem under `root`, sorted by course, then primary topic (in teaching order),
+ * Load every problem under `root` (or those `include` picks), sorted by course, then primary topic (in teaching order),
  * then order, then slug.
  */
-export async function loadProblems(root: string = PROBLEMS_DIR): Promise<Problem[]> {
+export async function loadProblems(
+  root: string = PROBLEMS_DIR,
+  options: { include?: (course: CourseId, slug: string) => boolean } = {},
+): Promise<Problem[]> {
   const errors: string[] = [];
   const loaded: Problem[] = [];
 
@@ -314,6 +317,9 @@ export async function loadProblems(root: string = PROBLEMS_DIR): Promise<Problem
       const other = seen.get(slug);
       if (other) errors.push(`${courseDir}/${slug}: slug already used in ${other}`);
       seen.set(slug, courseDir);
+      // Only the chosen problems are loaded and validated, so a half-written problem elsewhere
+      // (another author's work in progress) doesn't stop the checks on these.
+      if (options.include && !options.include(courseDir, slug)) continue;
       const problem = await loadOne(join(root, courseDir, slug), courseDir, slug, errors);
       if (problem) loaded.push(problem);
     }

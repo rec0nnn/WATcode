@@ -1,0 +1,28 @@
+tests:
+  - name: 'scalene'
+    kind: public
+    check: "(check-expect (triangle-kind 3 4 5) 'scalene)"
+  - name: 'equilateral'
+    kind: public
+    check: "(check-expect (triangle-kind 2 2 2) 'equilateral)"
+  - name: 'isosceles, equal sides first'
+    kind: hidden
+    check: "(check-expect (triangle-kind 5 5 8) 'isosceles)"
+  - name: 'isosceles, equal sides apart'
+    kind: hidden
+    check: "(check-expect (triangle-kind 5 8 5) 'isosceles)"
+  - name: 'isosceles, equal sides last'
+    kind: hidden
+    check: "(check-expect (triangle-kind 8 5 5) 'isosceles)"
+  - name: 'one side far too long'
+    kind: hidden
+    check: "(check-expect (triangle-kind 1 10 2) 'impossible)"
+  - name: 'sides that lie flat'
+    kind: hidden
+    check: "(check-expect (triangle-kind 2 3 5) 'impossible)"
+  - name: 'two equal sides, no triangle'
+    kind: hidden
+    check: "(check-expect (triangle-kind 3 7 3) 'impossible)"
+  - name: 'fractional sides'
+    kind: hidden
+    check: "(check-expect (triangle-kind 0.5 0.5 0.5) 'equilateral)"

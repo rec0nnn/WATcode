@@ -14,3 +14,6 @@ tests:
   - name: 'all equal'
     kind: hidden
     check: '(check-expect (spread (list 2 2 2)) 0)'
+  - name: 'one negative number'
+    kind: hidden
+    check: '(check-expect (spread (list -7)) 0)'

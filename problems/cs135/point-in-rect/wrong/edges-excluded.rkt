@@ -1,0 +1,5 @@
+(define-struct pt (x y))
+(define-struct rect (left top width height))
+(define (inside? p r)
+  (and (< (rect-left r) (pt-x p) (+ (rect-left r) (rect-width r)))
+       (< (rect-top r) (pt-y p) (+ (rect-top r) (rect-height r)))))

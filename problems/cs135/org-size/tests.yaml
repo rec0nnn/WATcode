@@ -14,3 +14,6 @@ tests:
   - name: 'reports with no reports'
     kind: hidden
     check: '(check-expect (team-size (make-emp "A" (list (make-emp "B" empty) (make-emp "C" empty) (make-emp "D" empty) (make-emp "E" empty)))) 5)'
+  - name: 'two managers with their own reports'
+    kind: hidden
+    check: '(check-expect (team-size (make-emp "A" (list (make-emp "B" (list (make-emp "C" empty))) (make-emp "D" (list (make-emp "E" empty) (make-emp "F" empty)))))) 6)'
