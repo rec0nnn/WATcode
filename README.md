@@ -96,21 +96,37 @@ checked end to end against the full compose stack.
 
 ## Problems
 
-35 original CS 135-style problems in Racket. Each uses the teaching language it is about (no
-`lambda` before ISL+, no list abbreviations in BSL). They teach the same ideas as an intro
-course but are written from scratch for this project, not copied from any course's
-assignments. The bank is growing into five UW courses (CS 135, 136, 246, 240 and 341). Their
-topics live in one typed module, `packages/shared/src/courses.ts`.
+35 original CS 135-style problems in Racket, plus three in C (CS 136) and three in C++20
+(CS 246). Each Racket problem uses the teaching language it is about (no `lambda` before ISL+,
+no list abbreviations in BSL). They teach the same ideas as the courses but are written from
+scratch for this project, not copied from any course's assignments. The bank is growing into
+five UW courses (CS 135, 136, 246, 240 and 341). Their topics live in one typed module,
+`packages/shared/src/courses.ts`.
 
 Problems are files in the repo, reviewed like code:
 
 ```
 problems/<course>/<slug>/
   problem.md     front matter + the description
-  starter.rkt    what the student starts with
-  solution.rkt   the reference solution: checked in CI, never sent to the browser
+  starter.<ext>  what the student starts with (.rkt, .c or .cpp, by the course's language)
+  solution.<ext> the reference solution: checked in CI, never sent to the browser
+  support.h      C and C++ only, optional: given types, helpers and prototypes (shown to students)
   tests.yaml     named tests, each public (shows expected/actual) or hidden (pass/fail only)
 ```
+
+A Racket test is one check form. A C or C++ test is code to run and the output it must print
+(trailing whitespace is ignored), with optional stdin:
+
+```yaml
+- name: removes from the front and the middle
+  kind: public
+  call: 'struct node *l = remove_all(list_of((int[]){5, 1, 5, 2}, 4), 5); print_list(l); free_list(l);'
+  expected: '1 2'
+```
+
+CS 136 and CS 246 build with AddressSanitizer, LeakSanitizer and UBSan, so a leak, a double
+free or a use after free fails the test with a plain sentence ("Memory leak: 24 bytes were
+never freed."). CS 240 and CS 341 build with plain `-O2`.
 
 ```yaml
 title: Directions to a key
@@ -178,6 +194,33 @@ doesn't expose the host.
 file writes, network access and starting processes at the language level. This matters because
 the teaching languages are _not_ a security boundary: BSL accepts `(require racket/base)`.
 
+**C and C++** (`sandbox-c/`) run native code, so there is no language-level layer; the
+container is the boundary, and the grader is designed for a program that reads anything it can
+reach. The container spec is the Racket one plus a single extra tmpfs, `/build` (64 MB, owned by
+the sandbox user), where compiled programs may run; `/tmp` stays `noexec`. Limits come from
+measurements: a typical C++20 compile with sanitizers peaks near 150 MB and 1 s (0.65 s with
+the precompiled headers), so the container gets 1 GB and 60 s while each test process gets
+256 MB and 2 s of CPU of its own.
+
+A trusted supervisor (`sandbox-c/supervisor/supervisor.py`) runs as PID 1:
+
+- It makes itself non-dumpable, so a student process can't read its memory, and keeps the
+  expected outputs and the nonce only there. Tests never see what they're compared with.
+- It compiles the student's file alone first (that output is safe to show), refusing `#include`s
+  from outside the build folder and system headers, and refusing a `main` (that's what the
+  Playground is for).
+- Each test runs in its own process, with its own CPU, memory, file-size and output limits. A
+  per-run secret marker, printed only after the test and the leak check finish, shows the test
+  ran to the end: an early `exit(0)` or `_exit` fails instead of skipping the leak check.
+- After each test, every other process in the container is killed. After the public tests, the
+  build folder and `/tmp` are wiped, and only then is the hidden tests' driver written. Nothing
+  from the hidden step (compiler output, stdout, stderr) is ever returned: just pass or fail.
+
+`packages/runner/test/integration/c-*.test.ts` attacks it for real: loops in the program and
+in the compiler, memory and fork bombs, network, writes outside the allowed mounts, output
+floods, forged result lines, early exits, reading `/proc/1`, background processes waiting for
+the hidden tests, leftover files, and `#include` of files outside the build folder.
+
 **Other details:**
 
 - **Hidden tests never leave the server.** In the sandbox they're sent on stdin and held only
@@ -227,6 +270,7 @@ development, run your own on localhost:
 ```sh
 npm install
 docker build -t racket-practice-sandbox:dev sandbox   # the sandbox image
+docker build -t racket-practice-sandbox-c:dev sandbox-c   # the C and C++ sandbox image
 docker run -d --name rp-redis -p 127.0.0.1:6379:6379 redis:8-alpine
 docker run -d --name rp-postgres -p 127.0.0.1:5432:5432 \
   -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=racket_practice postgres:18-alpine
@@ -302,6 +346,9 @@ problems/     the problems themselves, one folder each
 sandbox/
   Dockerfile  Racket + htdp-lib image, non-root
   harness/    the trusted grading harness (runner.rkt)
+sandbox-c/
+  Dockerfile  gcc/g++ 14 with sanitizers, precompiled C++ headers, non-root
+  supervisor/ the trusted C and C++ grader (supervisor.py) and its unit tests
 docs/         screenshots and design notes
 ```
 

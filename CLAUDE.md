@@ -16,7 +16,9 @@ npm run generate -w @rp/db                          # SQL migration from schema.
 docker compose up --build                           # the whole stack on http://localhost:8080
 ```
 
-Integration tests need the sandbox image: `docker build -t racket-practice-sandbox:dev sandbox`.
+Integration tests need both sandbox images: `docker build -t racket-practice-sandbox:dev sandbox`
+and `docker build -t racket-practice-sandbox-c:dev sandbox-c` (its build runs the supervisor's
+unit tests). After changing `sandbox-c/`, rebuild before running the C tests.
 
 Never pipe a check through `tail` or `head` before deciding it passed: the exit code is lost.
 Prettier rewrites YAML to single quotes, so run `npm run format` after generating files.
@@ -65,5 +67,6 @@ phase or milestone. No co-author or "generated with" lines.
 - `packages/shared`: types and constants shared by everything (courses, topics, points, languages).
 - `packages/problems`: loads and validates `problems/<course>/<slug>/`.
 - `packages/db`: Drizzle schema, migrations (`drizzle/`), sync of the bank, and the store.
-- `packages/runner`: the Docker sandbox. `sandbox/` holds the image.
+- `packages/runner`: the Docker sandbox. `sandbox/` holds the Racket image, `sandbox-c/` the C
+  and C++ image and its trusted supervisor (`supervisor.py`, PID 1 in the container).
 - `apps/api` (Fastify), `apps/worker` (BullMQ), `apps/migrate`, `apps/web` (React + Monaco).
