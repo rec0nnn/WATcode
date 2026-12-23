@@ -5,6 +5,8 @@ const schema = z.object({
   REDIS_URL: z.url().default('redis://localhost:6379'),
   /** Image built from sandbox/Dockerfile. */
   SANDBOX_IMAGE: z.string().min(1).default('racket-practice-sandbox:dev'),
+  /** Image built from sandbox-c/Dockerfile, for C and C++. */
+  SANDBOX_C_IMAGE: z.string().min(1).default('racket-practice-sandbox-c:dev'),
   /** Runs handled at once by this worker process. Scale out with more worker replicas. */
   WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(32).default(2),
   /** How often to sweep orphaned containers and stuck submissions. */

@@ -7,7 +7,7 @@ export const silentLog = pino({ level: 'silent' });
 type State = 'queued' | 'running' | 'done' | 'failed';
 
 /** In-memory stand-in for the Postgres store, recording what the worker does to each row. */
-export function fakeWorkerStore() {
+export function fakeWorkerStore(claim: Partial<ClaimedSubmission> = {}) {
   const rows = new Map<string, { state: State; claims: number; result?: RunResult }>();
   const store: WorkerStore = {
     claimSubmission(id) {
@@ -18,9 +18,12 @@ export function fakeWorkerStore() {
       const claimed: ClaimedSubmission = {
         id,
         problemId: null,
+        course: null,
         language: 'bsl',
         code: '1',
+        support: null,
         tests: [],
+        ...claim,
       };
       return Promise.resolve(claimed);
     },
