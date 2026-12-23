@@ -10,6 +10,11 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 
 COPY supervisor/ /opt/supervisor/
+# Every name libc and libm export: a submission may not define one (it would replace the real
+# function, e.g. free, out of the sanitizers' sight). See forbidden_definition().
+RUN nm -D --defined-only /lib/x86_64-linux-gnu/libc.so.6 /lib/x86_64-linux-gnu/libm.so.6 \
+  | awk 'NF == 3 { sub(/@.*/, "", $3); print $3 }' | sort -u > /opt/supervisor/libc-symbols.txt \
+ && test "$(wc -l < /opt/supervisor/libc-symbols.txt)" -gt 1000
 COPY pch/watcode.h /opt/pch/checked/watcode.h
 COPY pch/watcode.h /opt/pch/fast/watcode.h
 

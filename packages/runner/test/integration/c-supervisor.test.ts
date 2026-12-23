@@ -487,3 +487,141 @@ describe('hostile submissions', () => {
     expect(r.tests[0]?.passed).toBe(true);
   });
 });
+
+// Attacks on the grader itself, found in review. Each one tries to pass a leaky solution or to
+// smuggle something out, and must fail.
+describe('grader integrity', () => {
+  const LEAKY = [
+    '#include <stdlib.h>',
+    'int keep(int n) { int *p = malloc(sizeof *p); *p = n; return *p; }',
+  ].join('\n');
+  const KEEP_TESTS = [
+    pub('one', 'printf("%d", keep(1));', '1'),
+    hid('two', 'printf("%d", keep(2));', '2'),
+  ];
+
+  it('a plain leak fails both tests (the baseline for the attacks below)', async () => {
+    const r = await grade({ code: LEAKY, tests: KEEP_TESTS });
+    expect(passed(r)).toEqual([
+      ['one', false],
+      ['two', false],
+    ]);
+  });
+
+  it.each([
+    ['__lsan_is_turned_off', 'int __lsan_is_turned_off(void) { return 1; }'],
+    [
+      '__asan_default_options',
+      'const char *__asan_default_options(void) { return "detect_leaks=0"; }',
+    ],
+    [
+      '__lsan_default_suppressions',
+      'const char *__lsan_default_suppressions(void) { return "leak:keep"; }',
+    ],
+  ])('defining the sanitizer hook %s is refused', async (name, hook) => {
+    const r = await grade({ code: `${LEAKY}\n${hook}\n`, tests: KEEP_TESTS });
+    expect(r.status).toBe('compile_error');
+    expect(r.error).toBe(
+      `Your code defines ${name}, a name reserved for the grader. Rename it to submit.`,
+    );
+  });
+
+  it('replacing free is refused', async () => {
+    const r = await grade({
+      code: `${LEAKY}\nvoid free(void *p) { (void)p; }\n`,
+      tests: KEEP_TESTS,
+    });
+    expect(r.status).toBe('compile_error');
+    expect(r.error).toMatch(/^Your code defines free, which is also a C library function/);
+  });
+
+  it.each([
+    [
+      'closing stderr so the report is lost',
+      '#include <unistd.h>\n__attribute__((constructor)) static void quiet(void) { close(2); }',
+    ],
+    [
+      'a macro that turns the leak check into a no-op',
+      '#include <sanitizer/lsan_interface.h>\n#define __lsan_do_recoverable_leak_check() 0',
+    ],
+  ])('a leak still fails after %s', async (_, trick) => {
+    const r = await grade({ code: `${LEAKY}\n${trick}\n`, tests: KEEP_TESTS });
+    expect(r.status).toBe('ok');
+    expect(passed(r)).toEqual([
+      ['one', false],
+      ['two', false],
+    ]);
+    expect(r.tests[0]?.error).toMatch(/^Memory leak/);
+  });
+
+  it('replacing operator new and delete is refused', async () => {
+    const r = await grade({
+      language: 'cpp',
+      code: [
+        '#include <cstddef>',
+        '#include <cstdlib>',
+        '#include <new>',
+        'static unsigned char arena[1 << 16]; static std::size_t used;',
+        'void *operator new(std::size_t n) { void *p = arena + used; used += (n + 15) & ~std::size_t{15}; return p; }',
+        'void operator delete(void *) noexcept {}',
+        'void operator delete(void *, std::size_t) noexcept {}',
+        'int keep(int n) { int *p = new int(n); return *p; }',
+      ].join('\n'),
+      tests: [pub('one', 'std::cout << keep(1);', '1'), hid('two', 'std::cout << keep(2);', '2')],
+    });
+    expect(r.status).toBe('compile_error');
+    expect(r.error).toMatch(/replaces the global operator new or delete/);
+  });
+
+  it('an #include that only the precompiled headers switch on is still checked', async () => {
+    const r = await grade({
+      language: 'cpp',
+      code: '#ifdef _GLIBCXX_VECTOR\n#include "/etc/hostname"\n#endif\nint keep(int n) { return n; }\n',
+      tests: [pub('one', 'std::cout << keep(1);', '1')],
+    });
+    expect(r.status).toBe('compile_error');
+    expect(r.error).toMatch(/^Only standard headers/);
+  });
+
+  it('an #include that only support.h switches on is still checked', async () => {
+    const r = await grade({
+      code: '#ifdef WATCODE_SUPPORT\n#include "/etc/hostname"\n#endif\nint keep(int n) { return n; }\n',
+      support: '#pragma once\n#define WATCODE_SUPPORT 1\nint keep(int n);\n',
+      tests: [pub('one', 'printf("%d", keep(1));', '1')],
+    });
+    expect(r.status).toBe('compile_error');
+    expect(r.error).toMatch(/^Only standard headers/);
+  });
+
+  it('nothing written to /dev/shm survives into the hidden step', async () => {
+    const r = await grade({
+      code: [
+        '#include <dirent.h>',
+        '#include <stdio.h>',
+        'void stash(void) { FILE *f = fopen("/dev/shm/loot", "w"); fputs("x", f); fclose(f); printf("stashed\\n"); }',
+        'void look(void) { int n = 0; DIR *d = opendir("/dev/shm"); struct dirent *e;',
+        '  while ((e = readdir(d))) if (e->d_name[0] != \'.\') n++; closedir(d); printf("%d\\n", n); }',
+      ].join('\n'),
+      tests: [pub('stash', 'stash();', 'stashed'), hid('look', 'look();', '0')],
+    });
+    expect(passed(r)).toEqual([
+      ['stash', true],
+      ['look', true],
+    ]);
+  });
+
+  it('the reported duration does not include the hidden tests', async () => {
+    const r = await grade({
+      code: '#include <unistd.h>\nint nap(int s) { sleep((unsigned)s); return s; }\n',
+      tests: [
+        pub('quick', 'printf("%d", nap(0));', '0'),
+        hid('slow', 'printf("%d", nap(1));', '1'),
+      ],
+    });
+    expect(passed(r)).toEqual([
+      ['quick', true],
+      ['slow', true],
+    ]);
+    expect(r.durationMs).toBeLessThan(1000);
+  });
+});

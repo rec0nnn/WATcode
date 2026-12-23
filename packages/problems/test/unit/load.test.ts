@@ -338,7 +338,9 @@ describe('loadProblems validation', () => {
       'starter.c': null,
       'solution.c': null,
     });
-    expect((await errorsFor()).join()).toMatch(/missing starter\.cpp.*missing solution\.cpp/s);
+    const errors = await errorsFor();
+    expect(errors).toContain('cs246/twice: missing starter.cpp');
+    expect(errors).toContain('cs246/twice: missing solution.cpp');
   });
 
   it('rejects Racket check forms in a C problem and C tests in a Racket problem', async () => {

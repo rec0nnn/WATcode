@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { loadProblems } from '@rp/problems';
+import { languageFamily } from '@rp/shared';
 import { createDb, createStore, MIGRATIONS_DIR, syncProblems } from '../src/index.ts';
 
 const url = process.env.TEST_DATABASE_URL;
@@ -51,8 +52,9 @@ describe.skipIf(!url)('migrating a database with existing data (real Postgres)',
     await db.execute(sql`create schema public`);
     for (const file of OLD) await apply(file);
 
-    // The old bank's shape: one topic column, no course or points.
-    const bank = await loadProblems();
+    // The old bank's shape: one topic column, no course or points, and Racket only (C and C++
+    // arrived later, and the old language CHECK refuses them).
+    const bank = (await loadProblems()).filter((p) => languageFamily(p.language) === 'racket');
     for (const [i, p] of bank.entries()) {
       await db.execute(sql`
         insert into problems (slug, title, topic, difficulty, language, position,
@@ -99,7 +101,8 @@ describe.skipIf(!url)('migrating a database with existing data (real Postgres)',
     // Upgrade: every migration after the old ones, then the sync the migrate service runs next.
     const all = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
     for (const file of all.filter((f) => !OLD.includes(f))) await apply(file);
-    await syncProblems(db, bank);
+    // Then the new bank, C and C++ problems included, as the next deploy would sync it.
+    await syncProblems(db, await loadProblems());
   });
 
   afterAll(async () => {

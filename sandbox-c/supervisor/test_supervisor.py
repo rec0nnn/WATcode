@@ -5,7 +5,8 @@
 import signal
 import unittest
 
-from supervisor import (build_driver, compiler_command, defines_main, explain_failure,
+from supervisor import (DRIVER_MAIN, build_driver, compiler_command, defines_main,
+                        describe_forbidden, explain_failure, forbidden_definition,
                         includes_outside, normalize_output, outputs_match, scrub_paths)
 
 
@@ -117,11 +118,57 @@ class Driver(unittest.TestCase):
         self.assertNotIn("'2'", src)
         self.assertNotIn('expected', src)
 
-    def test_marker_comes_after_the_call_and_the_leak_check(self):
-        src = build_driver('c', self.TESTS, False)
-        self.assertLess(src.index('watcode_tests[watcode_i]()'), src.index('WATCODE_LEAK_CHECK();'))
-        self.assertLess(src.index('WATCODE_LEAK_CHECK();'), src.index('write(1, watcode_marker'))
-        self.assertIn('read(watcode_fd, watcode_marker', src)
+    def test_the_tests_unit_has_no_main_and_exports_two_names(self):
+        for language in ('c', 'cpp'):
+            src = build_driver(language, self.TESTS, False)
+            self.assertNotIn('main(', src)
+            self.assertNotIn('lsan', src)
+            self.assertIn('int watcode_count(void) { return 2; }', src)
+            self.assertIn('void watcode_run(int i) {', src)
+            self.assertIn('extern "C"', src)
+
+    def test_main_reads_the_secret_only_after_the_test_and_the_leak_check(self):
+        run = DRIVER_MAIN.index('watcode_run(i);')
+        leaked = DRIVER_MAIN.index('int leaked = WATCODE_LEAKED();')
+        read = DRIVER_MAIN.index('read(fd, secret')
+        write = DRIVER_MAIN.index('write(1, leaked ? secret + 32 : secret, 32)')
+        self.assertLess(run, leaked)
+        self.assertLess(leaked, read)
+        self.assertLess(read, write)
+        self.assertNotIn('solution', DRIVER_MAIN)
+
+
+class ForbiddenDefinitions(unittest.TestCase):
+    LIBC = frozenset({'free', 'malloc', 'write', 'index'})
+
+    def test_allows_ordinary_code(self):
+        nm = 'twice T 0 10\nhelper t 20 5\n_Z5totalRKSt6vectorIiSaIiEE T 0 9\ncounter B 0 4\n'
+        self.assertIsNone(forbidden_definition(nm, self.LIBC))
+
+    def test_refuses_sanitizer_hooks_and_grader_names(self):
+        for name in ('__lsan_is_turned_off', '__asan_default_options',
+                     '__lsan_default_suppressions', '__ubsan_default_options',
+                     '__sanitizer_print_stack_trace', 'watcode_run'):
+            self.assertEqual(forbidden_definition(f'{name} T 0 4\n', self.LIBC), name)
+
+    def test_refuses_operator_new_and_delete(self):
+        for name in ('_Znwm', '_Znam', '_ZdlPv', '_ZdlPvm', '_ZdaPv'):
+            self.assertEqual(forbidden_definition(f'{name} T 0 4\n', self.LIBC), name)
+            self.assertIn('operator new or delete', describe_forbidden(name))
+
+    def test_allows_placement_new_from_the_standard_headers(self):
+        self.assertIsNone(forbidden_definition('_ZnwmPv W 0 4\n_ZdlPvS_ W 0 4\n', self.LIBC))
+
+    def test_refuses_c_library_functions_but_not_static_ones(self):
+        self.assertEqual(forbidden_definition('free T 0 4\n', self.LIBC), 'free')
+        self.assertEqual(forbidden_definition('write W 0 4\n', self.LIBC), 'write')
+        self.assertIsNone(forbidden_definition('free t 0 4\n', self.LIBC))
+        self.assertIn('C library function', describe_forbidden('index'))
+
+    def test_allowed_names_pass(self):
+        nm = 'watcode_run T 0 4\nwatcode_count T 0 4\n'
+        self.assertIsNone(forbidden_definition(nm, self.LIBC,
+                                               frozenset({'watcode_run', 'watcode_count'})))
 
 
 class Commands(unittest.TestCase):

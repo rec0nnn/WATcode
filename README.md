@@ -212,6 +212,15 @@ A trusted supervisor (`sandbox-c/supervisor/supervisor.py`) runs as PID 1:
 - Each test runs in its own process, with its own CPU, memory, file-size and output limits. A
   per-run secret marker, printed only after the test and the leak check finish, shows the test
   ran to the end: an early `exit(0)` or `_exit` fails instead of skipping the leak check.
+- The test driver is two translation units: the student's file with the tests, and a `main`
+  the student's macros can't reach. `main` runs the leak check and then prints one half of the
+  secret for "finished, no leaks" or the other for "finished, leaked", so a lost or silenced
+  leak report still fails the test.
+- A submission may not define sanitizer hooks (`__lsan_is_turned_off`,
+  `__asan_default_options`, ...), C library functions such as `free`, or the global
+  `operator new` and `delete`: each would take memory out of the checker's sight.
+- The `#include` check runs with exactly the flags of the compile it guards (precompiled
+  headers and `support.h` first), so a conditional include can't slip past it.
 - After each test, every other process in the container is killed. After the public tests, the
   build folder and `/tmp` are wiped, and only then is the hidden tests' driver written. Nothing
   from the hidden step (compiler output, stdout, stderr) is ever returned: just pass or fail.
@@ -219,7 +228,16 @@ A trusted supervisor (`sandbox-c/supervisor/supervisor.py`) runs as PID 1:
 `packages/runner/test/integration/c-*.test.ts` attacks it for real: loops in the program and
 in the compiler, memory and fork bombs, network, writes outside the allowed mounts, output
 floods, forged result lines, early exits, reading `/proc/1`, background processes waiting for
-the hidden tests, leftover files, and `#include` of files outside the build folder.
+the hidden tests, leftover files, and `#include` of files outside the build folder. A review
+that attacked the grader itself added more: sanitizer hooks, a closed stderr, macros aimed at
+the leak check, replaced `free` and `operator new`, includes switched on by the precompiled
+headers or `support.h`, `/dev/shm`, and timing. The reported duration stops when the public
+tests do, so it says nothing about the hidden ones.
+
+One limit is inherent to running sanitizers inside the program: a submission written to attack
+the grader can read its own completion secret and exit early, skipping the leak check. It still
+needs the right output for every hidden test, so at most a leaky but otherwise correct solution
+gets through; it can't learn or pass anything else.
 
 **Other details:**
 
