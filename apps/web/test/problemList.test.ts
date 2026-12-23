@@ -49,7 +49,7 @@ describe('filterAndSort', () => {
     expect(run({ topic: 'natural-numbers', difficulty: 'easy' })).toEqual(['a']);
   });
 
-  it('matches a topic anywhere in a problem�s list, not only the primary one', () => {
+  it('matches a topic anywhere in a problem’s list, not only the primary one', () => {
     expect(run({ topic: 'local' })).toEqual(['e']);
   });
 

@@ -537,7 +537,7 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       expect(past.total).toBe(55);
     });
 
-    it('leaves hidden users off everyone else�s board, but shows them their own rank', async () => {
+    it('leaves hidden users off everyone else’s board, but shows them their own rank', async () => {
       const [a = '', b = ''] = slugs();
       const first = await user('first');
       const hidden = await user('hidden');
@@ -617,7 +617,7 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       ]);
     });
 
-    it('rebalancing a problem�s points corrects every score at once', async () => {
+    it('rebalancing a problem’s points corrects every score at once', async () => {
       const [first, ...rest] = bank;
       if (!first) throw new Error('empty bank');
       const owner = await user('rebalanced');

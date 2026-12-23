@@ -79,7 +79,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         {registering && (
           <p className="hint">
             Your username appears on the public leaderboard with your points. You can hide it any
-            time with �On leaderboard� at the top of the page.
+            time with “On leaderboard” at the top of the page.
           </p>
         )}
         {signIn.error && (
