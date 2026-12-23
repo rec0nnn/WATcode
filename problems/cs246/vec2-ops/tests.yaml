@@ -1,0 +1,29 @@
+tests:
+  - name: adding two vectors
+    kind: public
+    call: 'const Vec2 a{3, 1}, b{1, 2}; print(a + b);'
+    expected: '(4, 3)'
+  - name: scaling on either side
+    kind: public
+    call: 'const Vec2 a{3, 1}, b{1, 2}; print(2 * a + -b); print(a * 0.5);'
+    expected: "(5, 0)\n(1.5, 0.5)"
+  - name: subtraction order matters
+    kind: hidden
+    call: 'const Vec2 a{3, 1}, b{1, 2}; print(a - b); print(b - a);'
+    expected: "(2, -1)\n(-2, 1)"
+  - name: negation
+    kind: hidden
+    call: 'print(-Vec2{4, -2.5}); print(-Vec2{0, 0} + Vec2{1, 1});'
+    expected: "(-4, 2.5)\n(1, 1)"
+  - name: a vector minus itself
+    kind: hidden
+    call: 'const Vec2 a{-7, 9}; print(a - a);'
+    expected: '(0, 0)'
+  - name: scaling by a negative number
+    kind: hidden
+    call: 'const Vec2 a{2, -3}; print(a * -2); print(-2 * a);'
+    expected: "(-4, 6)\n(-4, 6)"
+  - name: operands are not changed
+    kind: hidden
+    call: 'Vec2 a{1, 1}; Vec2 b{2, 5}; Vec2 c = (a - b) * 3 + b; print(a); print(b); print(c);'
+    expected: "(1, 1)\n(2, 5)\n(-1, -7)"

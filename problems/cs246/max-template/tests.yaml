@@ -1,0 +1,29 @@
+tests:
+  - name: two ints
+    kind: public
+    call: 'std::cout << larger(3, 8) << " " << larger(8, 3) << "\n";'
+    expected: '8 8'
+  - name: strings compare alphabetically
+    kind: public
+    call: 'std::cout << larger(std::string{"pear"}, std::string{"fig"}) << "\n";'
+    expected: 'pear'
+  - name: a tie returns the first
+    kind: hidden
+    call: 'const Score a{4, "ann"}, b{4, "bo"}; std::cout << larger(a, b).who << " " << larger(b, a).who << "\n";'
+    expected: 'ann bo'
+  - name: scores by points
+    kind: hidden
+    call: 'const Score a{2, "cy"}, b{9, "di"}; std::cout << larger(a, b).who << " " << larger(b, a).who << "\n";'
+    expected: 'di di'
+  - name: negative doubles
+    kind: hidden
+    call: 'std::cout << larger(-2.5, -7.25) << " " << larger(-0.5, 0.25) << "\n";'
+    expected: '-2.5 0.25'
+  - name: returns a reference to an argument
+    kind: hidden
+    call: 'const int x = 5, y = 5, z = 6; std::cout << (&larger(x, y) == &x) << (&larger(x, z) == &z) << "\n";'
+    expected: '11'
+  - name: chars and prefixes
+    kind: hidden
+    call: 'std::cout << larger(std::string{"app"}, std::string{"apple"}) << " " << larger(''a'', ''Z'') << "\n";'
+    expected: 'apple a'

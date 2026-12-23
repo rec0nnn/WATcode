@@ -1,0 +1,33 @@
+tests:
+  - name: milk on an espresso
+    kind: public
+    call: 'Milk d{std::make_unique<Espresso>()}; show(d);'
+    expected: 'espresso with milk: 310'
+  - name: syrup on tea
+    kind: public
+    call: 'Syrup d{std::make_unique<Tea>(), "maple"}; show(d);'
+    expected: 'tea with maple syrup: 240'
+  - name: a large milky espresso
+    kind: hidden
+    call: 'auto d = std::make_unique<Large>(std::make_unique<Milk>(std::make_unique<Espresso>())); show(*d);'
+    expected: 'large espresso with milk: 465'
+  - name: order matters
+    kind: hidden
+    call: 'auto d = std::make_unique<Milk>(std::make_unique<Large>(std::make_unique<Espresso>())); show(*d);'
+    expected: 'large espresso with milk: 435'
+  - name: large rounds down
+    kind: hidden
+    call: 'Large d{std::make_unique<Tea>()}; show(d);'
+    expected: 'large tea: 292'
+  - name: decorators of the same kind stack
+    kind: hidden
+    call: 'auto d = std::make_unique<Syrup>(std::make_unique<Syrup>(std::make_unique<Milk>(std::make_unique<Milk>(std::make_unique<Tea>())), "vanilla"), "hazelnut"); show(*d);'
+    expected: 'tea with milk with milk with vanilla syrup with hazelnut syrup: 405'
+  - name: large of large
+    kind: hidden
+    call: 'Large d{std::make_unique<Large>(std::make_unique<Tea>())}; show(d);'
+    expected: 'large large tea: 438'
+  - name: through a base pointer
+    kind: hidden
+    call: 'std::unique_ptr<Drink> d = std::make_unique<Espresso>(); d = std::make_unique<Syrup>(std::move(d), "caramel"); d = std::make_unique<Large>(std::move(d)); show(*d);'
+    expected: 'large espresso with caramel syrup: 442'

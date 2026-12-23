@@ -1,0 +1,37 @@
+tests:
+  - name: a returned widget is reused
+    kind: public
+    call: 'WidgetPool pool{2}; WidgetHandle a = pool.acquire(); std::cout << a->id; a->label = "red"; a.reset(); std::cout << " " << pool.live() << pool.idle(); WidgetHandle b = pool.acquire(); std::cout << " " << b->id << " [" << b->label << "] " << pool.created() << "\n";'
+    expected: '1 01 1 [] 1'
+  - name: capacity is a limit
+    kind: public
+    call: 'WidgetPool pool{1}; WidgetHandle a = pool.acquire(); WidgetHandle b = pool.acquire(); std::cout << (b == nullptr) << " " << pool.live() << pool.created() << "\n";'
+    expected: '1 11'
+  - name: the most recently returned comes first
+    kind: hidden
+    call: 'WidgetPool pool{3}; WidgetHandle a = pool.acquire(), b = pool.acquire(), c = pool.acquire(); a.reset(); c.reset(); WidgetHandle d = pool.acquire(); WidgetHandle e = pool.acquire(); WidgetHandle f = pool.acquire(); std::cout << b->id << d->id << e->id << " " << (f == nullptr) << " " << pool.live() << pool.idle() << pool.created() << "\n";'
+    expected: '231 1 303'
+  - name: handles return widgets at the end of a scope
+    kind: hidden
+    call: 'WidgetPool pool{4}; { WidgetHandle a = pool.acquire(); WidgetHandle b = pool.acquire(); std::cout << pool.live() << pool.idle() << " "; } std::cout << pool.live() << pool.idle() << pool.created() << "\n";'
+    expected: '20 022'
+  - name: assigning over a handle returns its widget
+    kind: hidden
+    call: 'WidgetPool pool{5}; WidgetHandle a = pool.acquire(); a->label = "old"; a = pool.acquire(); WidgetHandle b = pool.acquire(); std::cout << a->id << " " << b->id << " [" << b->label << "] " << pool.live() << pool.idle() << pool.created() << "\n";'
+    expected: '2 1 [] 202'
+  - name: a full pool frees up when one comes back
+    kind: hidden
+    call: 'WidgetPool pool{2}; WidgetHandle a = pool.acquire(), b = pool.acquire(); std::cout << (pool.acquire() == nullptr); b->label = "x"; b = nullptr; WidgetHandle c = pool.acquire(); std::cout << " " << c->id << c->label.size() << " " << pool.created() << "\n";'
+    expected: '1 20 2'
+  - name: handles in a vector
+    kind: hidden
+    call: 'WidgetPool pool{8}; std::vector<WidgetHandle> v; for (int i = 0; i < 5; i++) v.push_back(pool.acquire()); for (auto &h : v) h->label = "busy"; v.clear(); std::cout << pool.live() << pool.idle() << " "; for (int i = 0; i < 8; i++) v.push_back(pool.acquire()); int blank = 0; for (auto &h : v) blank += h->label.empty(); std::cout << pool.live() << pool.idle() << pool.created() << " " << blank << "\n";'
+    expected: '05 808 8'
+  - name: a pool of size zero
+    kind: hidden
+    call: 'WidgetPool pool{0}; WidgetHandle a = pool.acquire(); std::cout << (a == nullptr) << pool.live() << pool.idle() << pool.created() << "\n";'
+    expected: '1000'
+  - name: the pool deletes its idle widgets
+    kind: hidden
+    call: 'WidgetPool pool{3}; for (int i = 0; i < 3; i++) { WidgetHandle h = pool.acquire(); h->label = "temp"; } std::cout << pool.idle() << pool.created() << "\n";'
+    expected: '11'

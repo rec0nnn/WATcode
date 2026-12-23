@@ -1,0 +1,33 @@
+tests:
+  - name: an overdraft in the middle
+    kind: public
+    call: 'Account a{100}; run_withdrawals(a, {30, 90, 70});'
+    expected: "took 30, left 70\nrefused: overdraft: short by 20\ntook 70, left 0"
+  - name: withdraw throws an Overdraft
+    kind: public
+    call: 'Account a{10}; try { a.withdraw(25); } catch (const Overdraft &e) { std::cout << e.short_by() << " " << a.balance() << "\n"; }'
+    expected: '15 10'
+  - name: a frozen account
+    kind: hidden
+    call: 'Account a{50}; a.freeze(); run_withdrawals(a, {20, 80}); std::cout << a.balance() << "\n";'
+    expected: "refused: account frozen\nrefused: account frozen\n50"
+  - name: Frozen is caught by its base
+    kind: hidden
+    call: 'Account a{5}; a.freeze(); try { a.withdraw(1); } catch (const AccountError &e) { std::cout << e.what() << "\n"; }'
+    expected: 'account frozen'
+  - name: a bad amount escapes
+    kind: hidden
+    call: 'Account a{40}; try { run_withdrawals(a, {10, 0, 10}); } catch (const std::invalid_argument &) { std::cout << "invalid\n"; } std::cout << a.balance() << "\n";'
+    expected: "took 10, left 30\ninvalid\n30"
+  - name: a negative amount, even when frozen
+    kind: hidden
+    call: 'Account a{40}; a.freeze(); try { a.withdraw(-5); } catch (const std::invalid_argument &) { std::cout << "invalid "; } catch (const AccountError &) { std::cout << "account "; } std::cout << a.balance() << "\n";'
+    expected: 'invalid 40'
+  - name: exactly the balance
+    kind: hidden
+    call: 'Account a{25}; run_withdrawals(a, {25, 1});'
+    expected: "took 25, left 0\nrefused: overdraft: short by 1"
+  - name: no amounts
+    kind: hidden
+    call: 'Account a{7}; run_withdrawals(a, {}); std::cout << a.balance() << "\n";'
+    expected: '7'

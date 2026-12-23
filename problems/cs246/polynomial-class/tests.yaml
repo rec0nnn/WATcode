@@ -1,0 +1,49 @@
+tests:
+  - name: write, evaluate and differentiate
+    kind: public
+    call: 'const Polynomial p{{5, -1, 0, 3}}; std::cout << p.str() << " | " << p.evaluate(2) << " | " << p.derivative().str() << " | " << p.degree() << "\n";'
+    expected: '3x^3 - x + 5 | 27 | 9x^2 - 1 | 3'
+  - name: the zero polynomial
+    kind: public
+    call: 'const Polynomial z; std::cout << z.str() << " " << z.degree() << " " << z.evaluate(4) << " " << z.coefficient(0) << "\n";'
+    expected: '0 -1 0 0'
+  - name: trailing zeros are dropped
+    kind: hidden
+    call: 'const Polynomial a{{5, 0, 0}}, b{{0, 0}}; std::cout << a.str() << " " << a.degree() << " " << b.str() << " " << b.degree() << "\n";'
+    expected: '5 0 0 -1'
+  - name: a sum whose top terms cancel
+    kind: hidden
+    call: 'const Polynomial a{{1, 0, 1}}, b{{0, 0, -1}}; const Polynomial s = a.plus(b); std::cout << s.str() << " " << s.degree() << " " << s.coefficient(2) << "\n";'
+    expected: '1 0 0'
+  - name: a sum that cancels completely
+    kind: hidden
+    call: 'const Polynomial a{{3, -2, 7}}, b{{-3, 2, -7}}; const Polynomial s = a.plus(b); std::cout << s.str() << " " << s.degree() << " " << s.times(a).degree() << "\n";'
+    expected: '0 -1 -1'
+  - name: a sum of different degrees
+    kind: hidden
+    call: 'const Polynomial a{{1, 2}}, b{{0, -2, 0, 0, 6}}; std::cout << a.plus(b).str() << " " << b.plus(a).str() << "\n";'
+    expected: '6x^4 + 1 6x^4 + 1'
+  - name: ones and minus ones
+    kind: hidden
+    call: 'std::cout << Polynomial{{-1, 1, -1}}.str() << " | " << Polynomial{{1, -1}}.str() << " | " << Polynomial{{0, 1}}.str() << " | " << Polynomial{{-1}}.str() << " | " << Polynomial{{0, 0, 1}}.str() << "\n";'
+    expected: '-x^2 + x - 1 | -x + 1 | x | -1 | x^2'
+  - name: gaps in the powers
+    kind: hidden
+    call: 'const Polynomial p{{0, 0, -4, 0, 1}}; std::cout << p.str() << " | " << p.derivative().str() << " | " << p.coefficient(3) << p.coefficient(9) << "\n";'
+    expected: 'x^4 - 4x^2 | 4x^3 - 8x | 00'
+  - name: multiplying
+    kind: hidden
+    call: 'const Polynomial a{{3, 2}}, b{{4, -1, 1}}, c{{1, 1}}, d{{-1, 1}}; std::cout << a.times(b).str() << " | " << c.times(d).str() << " | " << a.times(Polynomial{}).str() << "\n";'
+    expected: '2x^3 + x^2 + 5x + 12 | x^2 - 1 | 0'
+  - name: derivative of a constant
+    kind: hidden
+    call: 'const Polynomial k{{7}}; std::cout << k.derivative().str() << " " << k.derivative().degree() << " " << Polynomial{}.derivative().str() << "\n";'
+    expected: '0 -1 0'
+  - name: evaluating at negatives and large values
+    kind: hidden
+    call: 'const Polynomial p{{5, -1, 0, 3}}; const Polynomial q{{1000, 1000, 1000, 1000, 1000, 1000, 1000}}; std::cout << p.evaluate(-2) << " " << p.evaluate(0) << " " << q.evaluate(10) << " " << q.evaluate(-10) << "\n";'
+    expected: '-17 5 1111111000 909091000'
+  - name: big negative coefficients
+    kind: hidden
+    call: 'const Polynomial p{{-1000, 0, -1000}}; std::cout << p.str() << " " << p.evaluate(-10) << "\n";'
+    expected: '-1000x^2 - 1000 -101000'

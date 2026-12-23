@@ -1,0 +1,29 @@
+tests:
+  - name: range-for reads every value
+    kind: public
+    call: 'NumberList l; l.push_back(4); l.push_back(1); l.push_back(6); for (int x : l) std::cout << x << " "; std::cout << "\n";'
+    expected: '4 1 6'
+  - name: an empty list
+    kind: public
+    call: 'NumberList l; std::cout << (l.begin() == l.end()); for (int x : l) std::cout << x; std::cout << "\n";'
+    expected: '1'
+  - name: writing through the iterator
+    kind: hidden
+    call: 'NumberList l; l.push_back(4); l.push_back(1); l.push_back(6); for (int &x : l) x *= 10; for (int x : l) std::cout << x << " "; std::cout << "\n";'
+    expected: '40 10 60'
+  - name: a single value
+    kind: hidden
+    call: 'NumberList l; l.push_back(9); int n = 0; for (int x : l) { std::cout << x; n++; } std::cout << " " << n << (l.begin() != l.end()) << "\n";'
+    expected: '9 11'
+  - name: increment returns the iterator
+    kind: hidden
+    call: 'NumberList l; for (int i = 1; i <= 4; i++) l.push_back(i); auto it = l.begin(); std::cout << *++it << " "; ++ ++it; std::cout << *it << " " << (++it == l.end()) << "\n";'
+    expected: '2 4 1'
+  - name: equal values at different places
+    kind: hidden
+    call: 'NumberList l; l.push_back(5); l.push_back(5); l.push_back(5); auto a = l.begin(); auto b = l.begin(); ++b; std::cout << (a == b) << (a == l.begin()) << "\n"; int n = 0; for (auto it = l.begin(); it != l.end(); ++it) n++; std::cout << n << "\n";'
+    expected: "01\n3"
+  - name: a long list
+    kind: hidden
+    call: 'NumberList l; for (int i = 0; i < 1000; i++) l.push_back(i); long total = 0; for (int x : l) total += x; std::cout << total << " " << l.size() << "\n";'
+    expected: '499500 1000'
