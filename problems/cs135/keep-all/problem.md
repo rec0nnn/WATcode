@@ -2,7 +2,9 @@
 title: Pass every test
 difficulty: medium
 language: isl+
-order: 4
+topics: [functional-abstraction, lists]
+points: 35
+order: 9
 ---
 
 Write `keep-all`, which consumes a list of predicates and a list of values, and produces the

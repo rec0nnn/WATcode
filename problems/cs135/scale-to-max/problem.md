@@ -2,6 +2,8 @@
 title: Scale to the maximum
 difficulty: medium
 language: isl
+topics: [local, lists]
+points: 25
 order: 1
 ---
 

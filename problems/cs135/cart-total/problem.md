@@ -2,6 +2,8 @@
 title: Shopping cart total
 difficulty: medium
 language: bsl
+topics: [structures, lists]
+points: 25
 order: 5
 ---
 

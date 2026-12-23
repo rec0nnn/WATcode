@@ -2,6 +2,8 @@
 title: Squash repeats
 difficulty: medium
 language: bsl+
+topics: [lists]
+points: 25
 order: 3
 ---
 

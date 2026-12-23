@@ -2,7 +2,9 @@
 title: Curry a function
 difficulty: medium
 language: isl+
-order: 3
+topics: [functional-abstraction]
+points: 25
+order: 8
 ---
 
 _Currying_ turns a function of two arguments into a function of one argument that produces

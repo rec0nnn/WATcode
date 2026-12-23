@@ -2,7 +2,9 @@
 title: Sort by length
 difficulty: easy
 language: isl+
-order: 2
+topics: [functional-abstraction]
+points: 10
+order: 7
 ---
 
 Write `sort-by-length`, which consumes a list of strings and produces them sorted from

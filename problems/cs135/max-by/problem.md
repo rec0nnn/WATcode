@@ -2,6 +2,8 @@
 title: Biggest by a measure
 difficulty: medium
 language: isl
+topics: [functional-abstraction, lists]
+points: 30
 order: 4
 ---
 

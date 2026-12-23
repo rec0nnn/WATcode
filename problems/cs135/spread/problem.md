@@ -2,6 +2,8 @@
 title: Spread of a list
 difficulty: easy
 language: isl
+topics: [local, lists]
+points: 15
 order: 2
 ---
 

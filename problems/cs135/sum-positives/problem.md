@@ -2,6 +2,8 @@
 title: Sum the positives
 difficulty: easy
 language: bsl+
+topics: [lists]
+points: 10
 order: 2
 ---
 

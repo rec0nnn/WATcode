@@ -2,6 +2,8 @@
 title: Library fines
 difficulty: easy
 language: bsl
+topics: [structures, functions]
+points: 15
 order: 1
 ---
 

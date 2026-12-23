@@ -2,6 +2,8 @@
 title: Add minutes to a clock
 difficulty: medium
 language: bsl
+topics: [structures, functions]
+points: 30
 order: 4
 ---
 

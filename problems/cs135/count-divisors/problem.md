@@ -2,7 +2,9 @@
 title: Count the divisors
 difficulty: easy
 language: bsl
-order: 3
+topics: [natural-numbers]
+points: 15
+order: 2
 ---
 
 Write `count-divisors`, which consumes a positive integer `n` and produces how many numbers

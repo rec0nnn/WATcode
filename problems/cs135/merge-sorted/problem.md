@@ -2,7 +2,9 @@
 title: Merge two sorted lists
 difficulty: medium
 language: bsl+
-order: 5
+topics: [recursion-patterns, lists]
+points: 30
+order: 1
 ---
 
 Write `merge`, which consumes two lists of numbers, each in non-decreasing order, and produces

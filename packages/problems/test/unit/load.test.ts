@@ -51,7 +51,10 @@ describe('loadProblems validation', () => {
   };
 
   const GOOD_MD =
-    '---\ntitle: Double\ndifficulty: easy\nlanguage: bsl\norder: 1\n---\n\nDouble it.\n';
+    '---\ntitle: Double\ndifficulty: easy\nlanguage: bsl\ntopics: [natural-numbers]\npoints: 10\norder: 1\n---\n\nDouble it.\n';
+  /** GOOD_MD with one front-matter line replaced. */
+  const mdWith = (key: string, line: string | null) =>
+    GOOD_MD.replace(new RegExp(`^${key}: .*\\n`, 'm'), line === null ? '' : `${line}\n`);
   const GOOD_TESTS = [
     'tests:',
     '  - { name: a, kind: public, check: (check-expect (double 1) 2) }',
@@ -89,13 +92,15 @@ describe('loadProblems validation', () => {
     root = await mkdtemp(join(tmpdir(), 'rp-problems-'));
   };
 
-  it('loads a valid problem, taking topic and slug from the folders', async () => {
+  it('loads a valid problem, taking course and slug from the folders', async () => {
     await setup();
-    await writeProblem('recursion/double-it');
+    await writeProblem('cs135/double-it');
     const [p] = await loadProblems(root);
     expect(p).toMatchObject({
       slug: 'double-it',
-      topic: 'recursion',
+      course: 'cs135',
+      topics: ['natural-numbers'],
+      points: 10,
       title: 'Double',
       language: 'bsl',
       descriptionMd: 'Double it.',
@@ -105,33 +110,122 @@ describe('loadProblems validation', () => {
 
   it('accepts Windows line endings', async () => {
     await setup();
-    await writeProblem('recursion/double-it', { 'problem.md': GOOD_MD.replace(/\n/g, '\r\n') });
+    await writeProblem('cs135/double-it', { 'problem.md': GOOD_MD.replace(/\n/g, '\r\n') });
     await expect(loadProblems(root)).resolves.toHaveLength(1);
   });
 
-  it('rejects an unknown topic folder', async () => {
+  it('rejects an unknown course folder', async () => {
     await setup();
     await writeProblem('cooking/double-it');
-    expect((await errorsFor()).join()).toMatch(/cooking: not a known topic/);
+    expect((await errorsFor()).join()).toMatch(/cooking: not a known course/);
+  });
+
+  it('rejects the old topic-folder layout', async () => {
+    await setup();
+    await writeProblem('recursion/double-it');
+    expect((await errorsFor()).join()).toMatch(/recursion: not a known course/);
+  });
+
+  it('keeps up to three topics, primary first', async () => {
+    await setup();
+    await writeProblem('cs135/double-it', {
+      'problem.md': mdWith('topics', 'topics: [local, lists, natural-numbers]'),
+    });
+    const [p] = await loadProblems(root);
+    expect(p?.topics).toEqual(['local', 'lists', 'natural-numbers']);
+  });
+
+  it.each([
+    ['no topics', 'topics: []', /topics/],
+    ['four topics', 'topics: [lists, local, structures, graphs]', /topics/],
+    ['a repeated topic', 'topics: [lists, lists]', /topics must be unique/],
+    ['a topic from another course', 'topics: [pointers]', /pointers is not a CS 135 topic/],
+    ['an unknown topic', 'topics: [recursion]', /recursion is not a CS 135 topic/],
+  ])('rejects %s', async (_, line, message) => {
+    await setup();
+    await writeProblem('cs135/double-it', { 'problem.md': mdWith('topics', line) });
+    expect((await errorsFor()).join()).toMatch(message);
+  });
+
+  it('rejects a missing topics or points field', async () => {
+    await setup();
+    await writeProblem('cs135/a', { 'problem.md': mdWith('topics', null) });
+    await writeProblem('cs135/b', { 'problem.md': mdWith('points', null) });
+    const errors = await errorsFor();
+    expect(errors).toHaveLength(2);
+    expect(errors[0]).toMatch(/cs135\/a.*topics/s);
+    expect(errors[1]).toMatch(/cs135\/b.*points/s);
+  });
+
+  it.each([
+    ['below the band', 'easy', 5],
+    ['above the band', 'easy', 25],
+    ['not a multiple of 5', 'easy', 12],
+    ['an easy score on a hard problem', 'hard', 20],
+    ['a fraction', 'medium', 27.5],
+  ])('rejects points %s', async (_, difficulty, points) => {
+    await setup();
+    await writeProblem('cs135/double-it', {
+      'problem.md': mdWith('difficulty', `difficulty: ${difficulty}`).replace(
+        /^points: .*$/m,
+        `points: ${points}`,
+      ),
+    });
+    expect((await errorsFor()).join()).toMatch(/points/);
+  });
+
+  it.each([
+    ['hard', 50],
+    ['hard', 100],
+    ['medium', 45],
+  ])('accepts %s at %i points', async (difficulty, points) => {
+    await setup();
+    await writeProblem('cs135/double-it', {
+      'problem.md': mdWith('difficulty', `difficulty: ${difficulty}`).replace(
+        /^points: .*$/m,
+        `points: ${points}`,
+      ),
+    });
+    await expect(loadProblems(root)).resolves.toHaveLength(1);
+  });
+
+  it('rejects a language from the wrong family for the course', async () => {
+    await setup();
+    await writeProblem('cs136/double-it', { 'problem.md': mdWith('topics', 'topics: [c-basics]') });
+    expect((await errorsFor()).join()).toMatch(/CS 136 problems are written in c/);
+  });
+
+  it('sorts by course, then primary topic in teaching order, then order', async () => {
+    await setup();
+    await writeProblem('cs135/z-functions', {
+      'problem.md': mdWith('topics', 'topics: [functions]'),
+    });
+    await writeProblem('cs135/a-graphs', { 'problem.md': mdWith('topics', 'topics: [graphs]') });
+    await writeProblem('cs135/b-lists-2', {
+      'problem.md': mdWith('topics', 'topics: [lists, graphs]').replace('order: 1', 'order: 2'),
+    });
+    await writeProblem('cs135/c-lists-1', { 'problem.md': mdWith('topics', 'topics: [lists]') });
+    const slugs = (await loadProblems(root)).map((p) => p.slug);
+    expect(slugs).toEqual(['z-functions', 'c-lists-1', 'b-lists-2', 'a-graphs']);
   });
 
   it('reports a missing file', async () => {
     await setup();
-    await writeProblem('recursion/double-it', { 'solution.rkt': null });
-    expect(await errorsFor()).toEqual(['recursion/double-it: missing solution.rkt']);
+    await writeProblem('cs135/double-it', { 'solution.rkt': null });
+    expect(await errorsFor()).toEqual(['cs135/double-it: missing solution.rkt']);
   });
 
   it('rejects bad front matter', async () => {
     await setup();
-    await writeProblem('recursion/double-it', {
-      'problem.md': '---\ntitle: Double\ndifficulty: impossible\nlanguage: bsl\norder: 1\n---\nx\n',
+    await writeProblem('cs135/double-it', {
+      'problem.md': mdWith('difficulty', 'difficulty: impossible'),
     });
     expect((await errorsFor()).join()).toMatch(/problem\.md: .*difficulty/s);
   });
 
   it('rejects a problem without hidden tests', async () => {
     await setup();
-    await writeProblem('recursion/double-it', {
+    await writeProblem('cs135/double-it', {
       'tests.yaml': GOOD_TESTS.replace('kind: hidden', 'kind: public'),
     });
     expect((await errorsFor()).join()).toMatch(/needs at least one hidden test/);
@@ -139,7 +233,7 @@ describe('loadProblems validation', () => {
 
   it('rejects duplicate test names', async () => {
     await setup();
-    await writeProblem('recursion/double-it', {
+    await writeProblem('cs135/double-it', {
       'tests.yaml': GOOD_TESTS.replace('name: b', 'name: a'),
     });
     expect((await errorsFor()).join()).toMatch(/test names must be unique/);
@@ -147,7 +241,7 @@ describe('loadProblems validation', () => {
 
   it('rejects a check that YAML cut short at an unquoted " #"', async () => {
     await setup();
-    await writeProblem('recursion/double-it', {
+    await writeProblem('cs135/double-it', {
       'tests.yaml': [
         'tests:',
         '  - name: a',
@@ -163,27 +257,27 @@ describe('loadProblems validation', () => {
 
   it('rejects invalid YAML', async () => {
     await setup();
-    await writeProblem('recursion/double-it', { 'tests.yaml': 'tests: [unclosed' });
+    await writeProblem('cs135/double-it', { 'tests.yaml': 'tests: [unclosed' });
     expect((await errorsFor()).join()).toMatch(/tests\.yaml/);
   });
 
-  it('rejects a slug used in two topics', async () => {
+  it('rejects a slug used in two courses', async () => {
     await setup();
-    await writeProblem('recursion/double-it');
-    await writeProblem('lists/double-it');
+    await writeProblem('cs135/double-it');
+    await writeProblem('cs136/double-it');
     expect((await errorsFor()).join()).toMatch(/slug already used/);
   });
 
   it('rejects folder names that are not URL-safe', async () => {
     await setup();
-    await writeProblem('recursion/Double_It');
+    await writeProblem('cs135/Double_It');
     expect((await errorsFor()).join()).toMatch(/lower-case words/);
   });
 
   it('reports every error at once', async () => {
     await setup();
-    await writeProblem('recursion/one', { 'starter.rkt': null });
-    await writeProblem('recursion/two', { 'tests.yaml': 'tests: []' });
+    await writeProblem('cs135/one', { 'starter.rkt': null });
+    await writeProblem('cs135/two', { 'tests.yaml': 'tests: []' });
     expect(await errorsFor()).toHaveLength(2);
   });
 });

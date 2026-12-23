@@ -2,6 +2,8 @@
 title: Phone plan bill
 difficulty: easy
 language: bsl
+topics: [structures, functions]
+points: 15
 order: 3
 ---
 

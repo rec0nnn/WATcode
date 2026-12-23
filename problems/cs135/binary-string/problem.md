@@ -2,7 +2,9 @@
 title: Binary digits
 difficulty: medium
 language: bsl
-order: 4
+topics: [natural-numbers, functions]
+points: 30
+order: 3
 ---
 
 Write `binary-string`, which consumes a natural number and produces a string of its digits in

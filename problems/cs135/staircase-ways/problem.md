@@ -2,7 +2,9 @@
 title: Climbing stairs
 difficulty: medium
 language: bsl
-order: 5
+topics: [natural-numbers]
+points: 30
+order: 4
 ---
 
 You climb a staircase taking either one step or two steps at a time. Write `ways`, which

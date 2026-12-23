@@ -2,7 +2,9 @@
 title: Digit sum
 difficulty: easy
 language: bsl
-order: 2
+topics: [natural-numbers]
+points: 10
+order: 1
 ---
 
 Write `digit-sum`, which consumes a natural number and produces the sum of its decimal digits.

@@ -2,7 +2,9 @@
 title: Count keys in a range
 difficulty: medium
 language: isl
-order: 1
+topics: [binary-trees]
+points: 35
+order: 3
 ---
 
 A binary search tree of numbers is built from nodes:

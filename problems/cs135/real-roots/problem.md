@@ -2,6 +2,8 @@
 title: How many roots?
 difficulty: easy
 language: isl
+topics: [local, functions]
+points: 10
 order: 3
 ---
 

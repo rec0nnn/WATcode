@@ -1,10 +1,10 @@
 /**
  * Reads the problem bank from disk and validates it.
  *
- * Layout: problems/<topic>/<slug>/{problem.md, starter.rkt, solution.rkt, tests.yaml}
+ * Layout: problems/<course>/<slug>/{problem.md, starter.rkt, solution.rkt, tests.yaml}
  *
- * The topic and slug come from the folder names, so a problem can't claim to be somewhere it
- * isn't. Every error found is reported at once, with the file it came from, so a broken problem
+ * The course and slug come from the folder names, so a problem can't claim to be somewhere it
+ * isn't. Topics and points come from the front matter and are checked against the course. Every error found is reported at once, with the file it came from, so a broken problem
  * bank is fixed in one pass rather than one error at a time.
  */
 import { readdir, readFile } from 'node:fs/promises';
@@ -13,14 +13,22 @@ import { fileURLToPath } from 'node:url';
 import { parse as parseYaml } from 'yaml';
 import { z } from 'zod';
 import {
+  COURSE_IDS,
+  COURSES,
   DIFFICULTIES,
   LANGUAGE_LEVELS,
-  TOPICS,
+  POINT_BANDS,
+  courseById,
+  isCourseId,
+  isCourseTopic,
+  languageFamily,
+  pointsAllowed,
   problemTestSchema,
+  topicIndex,
+  type CourseId,
   type Difficulty,
   type LanguageLevel,
   type ProblemTest,
-  type Topic,
 } from '@rp/shared';
 
 /** The repo's problems/ folder (also where the Docker image puts it: /app/problems). */
@@ -30,11 +38,14 @@ export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export interface Problem {
   slug: string;
-  topic: Topic;
+  course: CourseId;
+  /** One to three topic ids from the course; the first is the primary topic. */
+  topics: string[];
   title: string;
   difficulty: Difficulty;
+  points: number;
   language: LanguageLevel;
-  /** Position within the topic. */
+  /** Position within the primary topic. */
   order: number;
   descriptionMd: string;
   starterCode: string;
@@ -42,12 +53,37 @@ export interface Problem {
   tests: ProblemTest[];
 }
 
-const frontMatterSchema = z.strictObject({
-  title: z.string().min(1).max(100),
-  difficulty: z.enum(DIFFICULTIES),
-  language: z.enum(LANGUAGE_LEVELS),
-  order: z.int().positive(),
-});
+/** Front matter, checked against the course the problem's folder is in. */
+function frontMatterSchema(course: CourseId) {
+  const { code, family } = courseById(course);
+  return z
+    .strictObject({
+      title: z.string().min(1).max(100),
+      difficulty: z.enum(DIFFICULTIES),
+      language: z.enum(LANGUAGE_LEVELS).refine((l) => languageFamily(l) === family, {
+        error: `${code} problems are written in ${family}`,
+      }),
+      topics: z
+        .array(
+          z.string().refine((topic) => isCourseTopic(course, topic), {
+            error: (issue) => `${String(issue.input)} is not a ${code} topic`,
+          }),
+        )
+        .min(1)
+        .max(3)
+        .refine((topics) => new Set(topics).size === topics.length, 'topics must be unique'),
+      points: z.int(),
+      order: z.int().positive(),
+    })
+    .refine((front) => pointsAllowed(front.difficulty, front.points), {
+      error: (issue) => {
+        const { difficulty } = issue.input as { difficulty: Difficulty };
+        const band = POINT_BANDS[difficulty];
+        return `points for a ${difficulty} problem must be a multiple of 5 from ${band.min} to ${band.max}`;
+      },
+      path: ['points'],
+    });
+}
 
 /**
  * Whether the brackets in a piece of Racket source balance, ignoring strings, comments and
@@ -122,11 +158,11 @@ async function subdirectories(dir: string): Promise<string[]> {
 
 async function loadOne(
   dir: string,
-  topic: Topic,
+  course: CourseId,
   slug: string,
   errors: string[],
 ): Promise<Problem | null> {
-  const where = `${topic}/${slug}`;
+  const where = `${course}/${slug}`;
   const errorCount = errors.length;
   const read = async (file: string): Promise<string | null> => {
     try {
@@ -147,7 +183,7 @@ async function loadOne(
     errors.push(`${where}: folder name must be lower-case words joined by hyphens`);
   }
 
-  let front: z.infer<typeof frontMatterSchema> | null = null;
+  let front: z.infer<ReturnType<typeof frontMatterSchema>> | null = null;
   let body = '';
   if (md !== null) {
     const parts = splitFrontMatter(md);
@@ -156,7 +192,7 @@ async function loadOne(
     } else {
       body = parts.body;
       if (body === '') errors.push(`${where}/problem.md: the description is empty`);
-      const parsed = frontMatterSchema.safeParse(safeYaml(parts.yaml));
+      const parsed = frontMatterSchema(course).safeParse(safeYaml(parts.yaml));
       if (parsed.success) front = parsed.data;
       else errors.push(`${where}/problem.md: ${z.prettifyError(parsed.error)}`);
     }
@@ -172,7 +208,7 @@ async function loadOne(
   if (errors.length > errorCount || !front || starter === null || solution === null) return null;
   return {
     slug,
-    topic,
+    course,
     ...front,
     descriptionMd: body,
     starterCode: starter,
@@ -189,35 +225,38 @@ function safeYaml(text: string): unknown {
   }
 }
 
-/** Load every problem under `root`, sorted by topic (in teaching order), then order, then slug. */
+/**
+ * Load every problem under `root`, sorted by course, then primary topic (in teaching order),
+ * then order, then slug.
+ */
 export async function loadProblems(root: string = PROBLEMS_DIR): Promise<Problem[]> {
   const errors: string[] = [];
   const loaded: Problem[] = [];
 
-  for (const topicDir of await subdirectories(root)) {
-    if (!(TOPICS as readonly string[]).includes(topicDir)) {
-      errors.push(`${topicDir}: not a known topic (expected one of ${TOPICS.join(', ')})`);
+  // Slugs are URLs (/problems/<slug>), so they must be unique across courses too. Checked on
+  // folder names, so a clash is reported even when one of the two problems has other errors.
+  const seen = new Map<string, string>();
+  for (const courseDir of await subdirectories(root)) {
+    if (!isCourseId(courseDir)) {
+      errors.push(`${courseDir}: not a known course (expected one of ${COURSE_IDS.join(', ')})`);
       continue;
     }
-    const topic = topicDir as Topic;
-    for (const slug of await subdirectories(join(root, topicDir))) {
-      const problem = await loadOne(join(root, topicDir, slug), topic, slug, errors);
+    for (const slug of await subdirectories(join(root, courseDir))) {
+      const other = seen.get(slug);
+      if (other) errors.push(`${courseDir}/${slug}: slug already used in ${other}`);
+      seen.set(slug, courseDir);
+      const problem = await loadOne(join(root, courseDir, slug), courseDir, slug, errors);
       if (problem) loaded.push(problem);
     }
   }
 
-  // Slugs are URLs (/problems/<slug>), so they must be unique across topics too.
-  const seen = new Map<string, string>();
-  for (const p of loaded) {
-    const other = seen.get(p.slug);
-    if (other) errors.push(`${p.topic}/${p.slug}: slug already used in ${other}`);
-    seen.set(p.slug, p.topic);
-  }
-
   if (errors.length > 0) throw new ProblemBankError(errors);
+  const courseIndex = (c: CourseId) => COURSES.findIndex((course) => course.id === c);
+  const primary = (p: Problem) => topicIndex(p.course, p.topics[0] ?? '');
   return loaded.sort(
     (a, b) =>
-      TOPICS.indexOf(a.topic) - TOPICS.indexOf(b.topic) ||
+      courseIndex(a.course) - courseIndex(b.course) ||
+      primary(a) - primary(b) ||
       a.order - b.order ||
       a.slug.localeCompare(b.slug),
   );

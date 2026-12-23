@@ -2,7 +2,9 @@
 title: Insert into a BST
 difficulty: medium
 language: isl
-order: 3
+topics: [binary-trees, structures]
+points: 30
+order: 2
 ---
 
 A binary search tree of numbers:

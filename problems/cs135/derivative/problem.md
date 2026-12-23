@@ -2,7 +2,9 @@
 title: Numerical derivative
 difficulty: medium
 language: isl+
-order: 5
+topics: [functional-abstraction]
+points: 25
+order: 10
 ---
 
 The derivative of `f` at `x` can be approximated by measuring how much `f` changes over a

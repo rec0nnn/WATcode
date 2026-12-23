@@ -2,6 +2,8 @@
 title: Collatz steps
 difficulty: easy
 language: bsl
+topics: [generative-recursion]
+points: 15
 order: 1
 ---
 

@@ -2,6 +2,8 @@
 title: Repeat until done
 difficulty: medium
 language: isl
+topics: [functional-abstraction, generative-recursion]
+points: 30
 order: 5
 ---
 

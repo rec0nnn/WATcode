@@ -2,7 +2,9 @@
 title: Directions to a key
 difficulty: hard
 language: isl
-order: 5
+topics: [binary-trees, local]
+points: 50
+order: 4
 ---
 
 A binary search tree of numbers:

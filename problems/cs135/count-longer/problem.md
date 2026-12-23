@@ -2,6 +2,8 @@
 title: Count the long words
 difficulty: easy
 language: bsl+
+topics: [lists]
+points: 10
 order: 1
 ---
 

@@ -2,6 +2,8 @@
 title: Count the matches
 difficulty: easy
 language: isl
+topics: [functional-abstraction, lists]
+points: 10
 order: 2
 ---
 

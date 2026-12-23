@@ -2,7 +2,9 @@
 title: Tree height
 difficulty: easy
 language: isl
-order: 2
+topics: [binary-trees]
+points: 15
+order: 1
 ---
 
 A binary tree of numbers is built from nodes:

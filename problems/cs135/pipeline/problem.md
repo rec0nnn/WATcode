@@ -2,7 +2,9 @@
 title: Build a pipeline
 difficulty: medium
 language: isl+
-order: 1
+topics: [functional-abstraction]
+points: 30
+order: 6
 ---
 
 Write `pipeline`, which consumes a list of one-argument functions and produces a single

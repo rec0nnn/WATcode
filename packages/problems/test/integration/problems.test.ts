@@ -17,7 +17,7 @@ beforeAll(async () => {
   await docker.getImage(IMAGE).inspect();
 });
 
-describe.each(problems.map((p) => [`${p.topic}/${p.slug}`, p] as const))('%s', (_, problem) => {
+describe.each(problems.map((p) => [`${p.course}/${p.slug}`, p] as const))('%s', (_, problem) => {
   it('reference solution passes every test', async () => {
     const result = await runInSandbox(
       { language: problem.language, code: problem.solutionCode, tests: problem.tests },

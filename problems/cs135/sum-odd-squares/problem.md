@@ -2,6 +2,8 @@
 title: Sum of odd squares
 difficulty: easy
 language: isl
+topics: [functional-abstraction]
+points: 10
 order: 3
 ---
 

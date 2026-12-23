@@ -2,6 +2,8 @@
 title: Best so far
 difficulty: medium
 language: bsl+
+topics: [lists, recursion-patterns]
+points: 30
 order: 4
 ---
 

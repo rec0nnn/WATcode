@@ -2,7 +2,9 @@
 title: Size of a team
 difficulty: medium
 language: isl
-order: 4
+topics: [general-trees, structures]
+points: 30
+order: 1
 ---
 
 A company's org chart is a tree in which each employee has a list of direct reports, who

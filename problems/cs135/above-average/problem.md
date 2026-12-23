@@ -2,6 +2,8 @@
 title: Above average
 difficulty: medium
 language: isl
+topics: [local, lists]
+points: 30
 order: 4
 ---
 

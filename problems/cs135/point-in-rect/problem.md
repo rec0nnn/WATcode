@@ -2,6 +2,8 @@
 title: Inside the box
 difficulty: easy
 language: bsl
+topics: [structures, functions]
+points: 15
 order: 2
 ---
 

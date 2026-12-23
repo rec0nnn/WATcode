@@ -2,6 +2,8 @@
 title: Run-length encoding
 difficulty: hard
 language: isl
+topics: [local, nested-lists]
+points: 55
 order: 5
 ---
 

@@ -2,6 +2,8 @@
 title: Apply n times
 difficulty: easy
 language: isl
+topics: [functional-abstraction, natural-numbers]
+points: 15
 order: 1
 ---
 
