@@ -452,6 +452,33 @@ describe('hostile submissions', () => {
     expect(JSON.stringify(r)).not.toMatch(/SECRET|undefined_secret_function/);
   });
 
+  it('files left by the public step, even in a read-only folder, are gone before the hidden step', async () => {
+    const r = await grade({
+      code: [
+        '#include <dirent.h>',
+        '#include <stdio.h>',
+        '#include <sys/stat.h>',
+        'void stash(void) {',
+        '  mkdir("/build/keep", 0700); FILE *f = fopen("/build/keep/loot", "w"); fputs("x", f); fclose(f);',
+        '  chmod("/build/keep", 0500); f = fopen("/tmp/loot", "w"); fputs("x", f); fclose(f);',
+        '  printf("stashed\\n");',
+        '}',
+        'static int entries(const char *path) {',
+        '  int n = 0; DIR *d = opendir(path); struct dirent *e;',
+        "  while ((e = readdir(d))) if (e->d_name[0] != '.') n++;",
+        '  closedir(d); return n;',
+        '}',
+        // Its own workspace is the only thing in /build; /tmp is empty.
+        'void look(void) { printf("%d %d\\n", entries("/build"), entries("/tmp")); }',
+      ].join('\n'),
+      tests: [pub('stash', 'stash();', 'stashed'), hid('look', 'look();', '1 0')],
+    });
+    expect(passed(r)).toEqual([
+      ['stash', true],
+      ['look', true],
+    ]);
+  });
+
   it('the supervisor runs as PID 1', async () => {
     const r = await grade({
       code: '#include <stdio.h>\n#include <unistd.h>\nvoid parent(void) { printf("%d\\n", (int)getppid()); }\n',

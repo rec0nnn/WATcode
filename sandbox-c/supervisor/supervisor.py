@@ -187,8 +187,8 @@ def build_driver(language: str, tests: list[dict], has_support: bool) -> str:
     """Source for a test driver: one function per test, chosen by argv[1].
 
     The driver includes the student's file (so templates and static helpers work), reads a
-    completion marker from the pipe named in argv[2] before any test runs, and prints it only after the test call and
-    (when LeakSanitizer is on) the leak check have finished. A test that exits early never
+    completion marker from the pipe named in argv[2] before any test runs, and prints it only
+    after the test call and (when LeakSanitizer is on) the leak check have finished. A test that exits early never
     prints it, so skipping the leak check with exit() or _exit() fails the test.
     """
     ext = 'c' if language == 'c' else 'cpp'
@@ -430,6 +430,7 @@ class Workspace:
         self.dir = ''
 
     def fresh(self, req: Request) -> str:
+        os.makedirs(self.root, mode=0o700, exist_ok=True)
         wipe(self.root)
         self.dir = os.path.join(self.root, 'w' + secrets.token_hex(8))
         os.mkdir(self.dir, 0o700)
@@ -444,12 +445,27 @@ def write(path: str, text: str) -> None:
         f.write(text)
 
 
+def _writable_again(func, path, _exc) -> None:
+    # The student's processes run as our user, so they may have made a folder read-only to keep
+    # its files. We own it, so give ourselves the permission back and try once more.
+    try:
+        os.chmod(os.path.dirname(path) or '.', 0o700)
+        if os.path.isdir(path) and not os.path.islink(path):
+            os.chmod(path, 0o700)
+        func(path)
+    except OSError:
+        pass
+
+
 def wipe(folder: str) -> None:
     """Empty a folder the student's processes could write to."""
+    if not os.path.isdir(folder):
+        return
     for name in os.listdir(folder):
         path = os.path.join(folder, name)
         if os.path.isdir(path) and not os.path.islink(path):
-            shutil.rmtree(path, ignore_errors=True)
+            os.chmod(path, 0o700)
+            shutil.rmtree(path, onexc=_writable_again)
         else:
             try:
                 os.unlink(path)
