@@ -1,0 +1,36 @@
+tests:
+  - name: four numbers
+    kind: public
+    call: 'input_stats();'
+    stdin: '10 -3 2 4'
+    expected: "count 4\nmin -3\nmax 10\nmean 3.25"
+  - name: no input
+    kind: public
+    call: 'input_stats();'
+    stdin: ''
+    expected: 'no numbers'
+  - name: one number
+    kind: hidden
+    call: 'input_stats();'
+    stdin: '7'
+    expected: "count 1\nmin 7\nmax 7\nmean 7.00"
+  - name: all negative
+    kind: hidden
+    call: 'input_stats();'
+    stdin: "-5\n-9\n-1\n"
+    expected: "count 3\nmin -9\nmax -1\nmean -5.00"
+  - name: sum too big for an int
+    kind: hidden
+    call: 'input_stats();'
+    stdin: '2000000000 2000000000 2000000000'
+    expected: "count 3\nmin 2000000000\nmax 2000000000\nmean 2000000000.00"
+  - name: mixed whitespace and a repeating mean
+    kind: hidden
+    call: 'input_stats();'
+    stdin: "1\t2\n\n   2  "
+    expected: "count 3\nmin 1\nmax 2\nmean 1.67"
+  - name: no input but whitespace
+    kind: hidden
+    call: 'input_stats();'
+    stdin: "  \n\n"
+    expected: 'no numbers'
