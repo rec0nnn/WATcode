@@ -2,10 +2,23 @@ import { randomUUID } from 'node:crypto';
 import { Writable } from 'node:stream';
 import type Docker from 'dockerode';
 import type { ContainerCreateOptions } from 'dockerode';
-import type { LanguageLevel, ProblemTest, RunResult } from '@rp/shared';
-import { buildContainerSpec, SANDBOX_LABEL } from './container-spec.ts';
+import {
+  isOutputTest,
+  languageFamily,
+  type BuildProfile,
+  type LanguageLevel,
+  type ProblemTest,
+  type RunResult,
+} from '@rp/shared';
+import { buildCContainerSpec, buildContainerSpec, SANDBOX_LABEL } from './container-spec.ts';
 import { createDemuxer } from './demux.ts';
-import { DEFAULT_LIMITS, type SandboxLimits } from './limits.ts';
+import {
+  C_LIMITS,
+  DEFAULT_LIMITS,
+  MAX_WALL_CLOCK_MS,
+  type CSandboxLimits,
+  type SandboxLimits,
+} from './limits.ts';
 import { failureResult, parseHarnessOutput, redactHidden } from './result.ts';
 import { writeStdin } from './stdin.ts';
 
@@ -13,12 +26,20 @@ export interface SandboxJob {
   language: LanguageLevel;
   code: string;
   tests: ProblemTest[];
+  /** C and C++: the problem's support.h, if it has one. */
+  support?: string | null;
+  /** C and C++: sanitizers ("checked") or plain -O2 ("fast"). Ignored for Racket. */
+  profile?: BuildProfile;
 }
 
 export interface SandboxOptions {
   docker: Docker;
+  /** The Racket image (sandbox/). */
   image: string;
+  /** The C and C++ image (sandbox-c/). Required to run C or C++. */
+  cImage?: string;
   limits?: SandboxLimits;
+  cLimits?: CSandboxLimits;
 }
 
 /** What happened to a container, before any interpretation of its output. */
@@ -151,28 +172,64 @@ export async function runContainer(
   }
 }
 
-/** Run one submission through the grading harness in a fresh, locked-down container. */
+/**
+ * Run one submission in a fresh, locked-down container: the Racket harness for the teaching
+ * languages, the C/C++ supervisor for C and C++. The image, container spec and limits all follow
+ * from the language.
+ */
 export async function runInSandbox(job: SandboxJob, opts: SandboxOptions): Promise<RunResult> {
-  const limits = opts.limits ?? DEFAULT_LIMITS;
   const nonce = randomUUID();
-  const request = {
-    nonce,
-    language: job.language,
-    code: job.code,
-    tests: job.tests,
-    limits: {
-      timeMs: limits.timeMs,
-      memoryMb: limits.programMemoryMb,
-      outputBytes: limits.outputBytes,
-    },
-  };
+  const family = languageFamily(job.language);
+  const checks = job.tests.filter((t) => !isOutputTest(t));
+  const outputs = job.tests.filter(isOutputTest);
+  if ((family === 'racket' ? outputs : checks).length > 0) {
+    // The loader keeps tests and languages matched, so this means something upstream broke.
+    return failureResult('internal_error', 'The problem’s tests do not match its language.', 0);
+  }
 
-  const outcome = await runContainer(
-    opts.docker,
-    buildContainerSpec(opts.image, limits),
-    request,
-    limits,
-  );
+  let limits: SandboxLimits;
+  let spec: ContainerCreateOptions;
+  let request: Record<string, unknown>;
+  if (family === 'racket') {
+    limits = opts.limits ?? DEFAULT_LIMITS;
+    spec = buildContainerSpec(opts.image, limits);
+    request = {
+      nonce,
+      language: job.language,
+      code: job.code,
+      tests: checks,
+      limits: {
+        timeMs: limits.timeMs,
+        memoryMb: limits.programMemoryMb,
+        outputBytes: limits.outputBytes,
+      },
+    };
+  } else {
+    if (!opts.cImage) {
+      return failureResult('internal_error', 'C and C++ are not set up on this server.', 0);
+    }
+    const cLimits = opts.cLimits ?? C_LIMITS;
+    limits = cLimits;
+    spec = buildCContainerSpec(opts.cImage, cLimits);
+    request = {
+      nonce,
+      language: job.language,
+      profile: job.profile ?? 'checked',
+      code: job.code,
+      support: job.support ?? null,
+      tests: outputs,
+      limits: {
+        timeMs: cLimits.timeMs,
+        memoryMb: cLimits.programMemoryMb,
+        outputBytes: cLimits.outputBytes,
+        compileMs: cLimits.compileMs,
+        // The supervisor reports before the worker's own wall-clock limit kills it.
+        totalMs: cLimits.wallClockMs - 10_000,
+      },
+    };
+  }
+
+  const outcome = await runContainer(opts.docker, spec, request, limits);
 
   // Limits enforced outside the harness take priority: if we killed the container, whatever
   // it printed is incomplete.
@@ -199,10 +256,11 @@ export async function runInSandbox(job: SandboxJob, opts: SandboxOptions): Promi
 
 /**
  * How old a sandbox container must be before the sweep treats it as abandoned. A live run is
- * killed at wallClockMs, so anything much older than that has no worker looking after it.
+ * killed at its wall-clock limit, so anything much older than the longest one (C and C++) has no
+ * worker looking after it.
  */
-export function orphanAgeMs(limits: SandboxLimits = DEFAULT_LIMITS): number {
-  return limits.wallClockMs + 30_000;
+export function orphanAgeMs(wallClockMs: number = MAX_WALL_CLOCK_MS): number {
+  return wallClockMs + 30_000;
 }
 
 /**

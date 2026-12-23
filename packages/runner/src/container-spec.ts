@@ -1,5 +1,5 @@
 import type { ContainerCreateOptions } from 'dockerode';
-import type { SandboxLimits } from './limits.ts';
+import type { CSandboxLimits, SandboxLimits } from './limits.ts';
 
 /** Label put on every sandbox container, so leftovers can be found and removed. */
 export const SANDBOX_LABEL = 'racket-practice.sandbox';
@@ -51,6 +51,34 @@ export function buildContainerSpec(image: string, limits: SandboxLimits): Contai
       // Output goes only to our attached stream, never to Docker's log files on disk.
       LogConfig: { Type: 'none', Config: {} },
       AutoRemove: false, // we remove it ourselves after reading its exit state
+    },
+  };
+}
+
+/** The folder in the C/C++ sandbox where the supervisor compiles and runs programs. */
+export const BUILD_DIR = '/build';
+
+/**
+ * The C/C++ sandbox: exactly the Racket spec (every control above), plus one more tmpfs,
+ * /build, which allows execution so compiled programs can run. /tmp stays noexec. /build
+ * belongs to the sandbox user (a tmpfs is root's by default) and only they can enter it.
+ */
+export function buildCContainerSpec(image: string, limits: CSandboxLimits): ContainerCreateOptions {
+  const base = buildContainerSpec(image, limits);
+  const [uid, gid] = SANDBOX_USER.split(':');
+  return {
+    ...base,
+    HostConfig: {
+      ...base.HostConfig,
+      Tmpfs: {
+        ...base.HostConfig?.Tmpfs,
+        [BUILD_DIR]: `rw,exec,nosuid,nodev,size=${limits.buildTmpfsMb}m,uid=${uid},gid=${gid},mode=0700`,
+      },
+      Ulimits: [
+        { Name: 'nofile', Soft: 64, Hard: 64 },
+        // Compiled programs and objects live in /build, so files may be as large as it is.
+        { Name: 'fsize', Soft: limits.buildTmpfsMb * MB, Hard: limits.buildTmpfsMb * MB },
+      ],
     },
   };
 }
