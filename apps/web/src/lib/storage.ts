@@ -29,3 +29,9 @@ export const saveDraft = (id: string, code: string) => {
 export const clearDraft = (id: string) => {
   write(`draft:${id}`, null);
 };
+
+/** Small preferences, such as the Playground's last language. */
+export const loadSetting = (name: string) => read(`setting:${name}`);
+export const saveSetting = (name: string, value: string) => {
+  write(`setting:${name}`, value);
+};
