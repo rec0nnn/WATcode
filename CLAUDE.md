@@ -50,8 +50,8 @@ The store tests wipe their database and refuse one whose name doesn't end in `_t
    tests, comments that explain why.
 6. **Done means shown**: report the commands you ran and their real output. If something could not
    run (Docker off, say), say so.
-7. One branch per phase, small commits. Don't push, merge, deploy or change repo settings unless
-   asked.
+7. One branch per phase, small commits, pushed to GitHub as you go. Branch names describe the work
+   and never name a phase. Don't merge, deploy or change repo settings unless asked.
 8. Decide small things yourself and list them at the end. Stop at a **STOP** line in the brief, or
    before anything that would lose data or change the design.
 
