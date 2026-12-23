@@ -104,7 +104,7 @@ a:focus-visible {
 
 @media (max-width: 900px) {
   .workspace {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -478,7 +478,18 @@ code {
 
 @media (max-width: 1000px) {
   .problem-layout {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): wide code examples scroll inside their box instead of widening the page. */
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .problem-layout {
+    padding: 0.75rem;
+  }
+
+  .statement {
+    padding: 1rem;
   }
 }
 
@@ -1170,15 +1181,37 @@ a.button.primary.small {
   }
 }
 
-@media (max-width: 420px) {
+@media (max-width: 480px) {
+  /* The fixed column widths would leave the title almost no room on a phone. */
   .problem-table td,
   .problem-table th {
-    padding-left: 0.45rem;
-    padding-right: 0.45rem;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
   }
 
-  .col-difficulty {
+  .problem-table .col-status {
+    width: 1.6rem;
+  }
+
+  .problem-table .col-number {
+    width: 2.4rem;
+  }
+
+  .problem-table .col-course {
+    width: 4.2rem;
+  }
+
+  .problem-table .col-difficulty {
+    width: 4.6rem;
     font-size: 0.8rem;
+  }
+
+  .problem-table .col-points {
+    width: 2.8rem;
+  }
+
+  .problem-table .sort-arrow {
+    display: none;
   }
 }
 
@@ -1300,4 +1333,10 @@ a.button.primary.small {
   justify-content: space-between;
   align-items: center;
   margin-top: 0.75rem;
+}
+
+/* Titles wrap; the cell rule above keeps every other column on one line. */
+.problem-table td.col-title {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
