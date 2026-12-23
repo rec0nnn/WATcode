@@ -1,0 +1,37 @@
+tests:
+  - name: create normalises and add works
+    kind: public
+    call: 'struct fraction *a = frac_create(6, -8); struct fraction *b = frac_create(1, 4); struct fraction *s = frac_add(a, b); print_frac(a); print_frac(s); frac_destroy(a); frac_destroy(b); frac_destroy(s);'
+    expected: "-3/4\n-1/2"
+  - name: already in lowest terms
+    kind: public
+    call: 'struct fraction *a = frac_create(2, 3); print_frac(a); frac_destroy(a);'
+    expected: '2/3'
+  - name: zero is 0/1
+    kind: hidden
+    call: 'struct fraction *a = frac_create(0, -17); print_frac(a); frac_destroy(a);'
+    expected: '0/1'
+  - name: both negative is positive
+    kind: hidden
+    call: 'struct fraction *a = frac_create(-10, -4); print_frac(a); frac_destroy(a);'
+    expected: '5/2'
+  - name: a negative denominator alone
+    kind: hidden
+    call: 'struct fraction *a = frac_create(9, -3); printf("%d %d\n", frac_num(a), frac_den(a)); frac_destroy(a);'
+    expected: '-3 1'
+  - name: multiply reduces
+    kind: hidden
+    call: 'struct fraction *a = frac_create(4, 9); struct fraction *b = frac_create(-3, 8); struct fraction *p = frac_mul(a, b); print_frac(p); frac_destroy(a); frac_destroy(b); frac_destroy(p);'
+    expected: '-1/6'
+  - name: a sum that cancels to zero
+    kind: hidden
+    call: 'struct fraction *a = frac_create(5, 6); struct fraction *b = frac_create(-10, 12); struct fraction *s = frac_add(a, b); print_frac(s); frac_destroy(a); frac_destroy(b); frac_destroy(s);'
+    expected: '0/1'
+  - name: arguments stay the same
+    kind: hidden
+    call: 'struct fraction *a = frac_create(1, 3); struct fraction *b = frac_create(1, 6); struct fraction *s = frac_add(a, b); struct fraction *p = frac_mul(a, b); print_frac(s); print_frac(p); print_frac(a); print_frac(b); frac_destroy(a); frac_destroy(b); frac_destroy(s); frac_destroy(p);'
+    expected: "1/2\n1/18\n1/3\n1/6"
+  - name: adding to itself
+    kind: hidden
+    call: 'struct fraction *a = frac_create(7, 10); struct fraction *s = frac_add(a, a); print_frac(s); print_frac(a); frac_destroy(a); frac_destroy(s);'
+    expected: "7/5\n7/10"

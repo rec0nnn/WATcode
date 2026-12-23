@@ -1,0 +1,41 @@
+tests:
+  - name: three of five
+    kind: public
+    call: 'int a[] = {3, 1, 3, 3, 2}; int m = 0; bool ok = majority_element(a, 5, &m); printf("%d %d\n", ok, m);'
+    expected: '1 3'
+  - name: all different
+    kind: public
+    call: 'int a[] = {1, 2, 3}; int m = -1; bool ok = majority_element(a, 3, &m); printf("%d %d\n", ok, m);'
+    expected: '0 -1'
+  - name: empty array
+    kind: hidden
+    call: 'int m = 77; bool ok = majority_element(NULL, 0, &m); printf("%d %d\n", ok, m);'
+    expected: '0 77'
+  - name: a single element
+    kind: hidden
+    call: 'int a[] = {42}; int m = 0; bool ok = majority_element(a, 1, &m); printf("%d %d\n", ok, m);'
+    expected: '1 42'
+  - name: exactly half is not a majority
+    kind: hidden
+    call: 'int a[] = {4, 4, 5, 5}; int m = -1; bool ok = majority_element(a, 4, &m); printf("%d %d\n", ok, m);'
+    expected: '0 -1'
+  - name: a survivor that is no majority
+    kind: hidden
+    call: 'int a[] = {2, 2, 1, 1, 3}; int m = -1; bool ok = majority_element(a, 5, &m); printf("%d %d\n", ok, m);'
+    expected: '0 -1'
+  - name: majority bunched at the end
+    kind: hidden
+    call: 'int a[] = {1, 2, 7, 7, 7, 7}; int m = 0; bool ok = majority_element(a, 6, &m); printf("%d %d\n", ok, m);'
+    expected: '1 7'
+  - name: negative values
+    kind: hidden
+    call: 'int a[] = {-5, 0, -5, 3, -5, -5, 0}; int m = 0; bool ok = majority_element(a, 7, &m); printf("%d %d\n", ok, m);'
+    expected: '1 -5'
+  - name: a large array with a majority
+    kind: hidden
+    call: 'int n = 999999; int *a = malloc((size_t)n * sizeof *a); for (int i = 0; i < n; i++) a[i] = i % 3 == 0 ? i : 6; int m = 0; bool ok = majority_element(a, n, &m); printf("%d %d\n", ok, m); free(a);'
+    expected: '1 6'
+  - name: a large array just under half
+    kind: hidden
+    call: 'int n = 1000001; int *a = malloc((size_t)n * sizeof *a); for (int i = 0; i < n; i++) a[i] = i % 2 == 1 ? -9 : i; int m = 5; bool ok = majority_element(a, n, &m); printf("%d %d\n", ok, m); free(a);'
+    expected: '0 5'

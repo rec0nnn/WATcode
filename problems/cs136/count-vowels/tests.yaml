@@ -1,0 +1,33 @@
+tests:
+  - name: a short phrase
+    kind: public
+    call: 'printf("%d\n", count_vowels("Open Sesame"));'
+    expected: '5'
+  - name: empty string
+    kind: public
+    call: 'printf("%d\n", count_vowels(""));'
+    expected: '0'
+  - name: no vowels
+    kind: hidden
+    call: 'printf("%d\n", count_vowels("rhythm 42!"));'
+    expected: '0'
+  - name: all capitals
+    kind: hidden
+    call: 'printf("%d\n", count_vowels("AEIOU"));'
+    expected: '5'
+  - name: mixed case and punctuation
+    kind: hidden
+    call: 'printf("%d\n", count_vowels("Quick, OUT! eXit."));'
+    expected: '6'
+  - name: y does not count
+    kind: hidden
+    call: 'printf("%d\n", count_vowels("yYy"));'
+    expected: '0'
+  - name: a single vowel
+    kind: hidden
+    call: 'printf("%d\n", count_vowels("I"));'
+    expected: '1'
+  - name: a string in an array
+    kind: hidden
+    call: 'char s[] = "banana bread"; printf("%d\n", count_vowels(s));'
+    expected: '5'

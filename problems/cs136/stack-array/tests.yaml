@@ -1,0 +1,29 @@
+tests:
+  - name: last in, first out
+    kind: public
+    call: 'struct stack s; stack_init(&s); stack_push(&s, 4); stack_push(&s, 9); int a = stack_pop(&s); int b = stack_peek(&s); printf("%d %d\n", a, b);'
+    expected: '9 4'
+  - name: a new stack is empty
+    kind: public
+    call: 'struct stack s; stack_init(&s); printf("%d\n", stack_is_empty(&s));'
+    expected: '1'
+  - name: push makes it non-empty
+    kind: hidden
+    call: 'struct stack s; stack_init(&s); int ok = stack_push(&s, -3); printf("%d %d %d\n", ok, stack_is_empty(&s), stack_peek(&s));'
+    expected: '1 0 -3'
+  - name: popping everything empties it
+    kind: hidden
+    call: 'struct stack s; stack_init(&s); for (int i = 1; i <= 3; i++) stack_push(&s, i * 10); for (int i = 0; i < 3; i++) printf("%d ", stack_pop(&s)); printf("%d\n", stack_is_empty(&s));'
+    expected: '30 20 10 1'
+  - name: holds exactly the capacity
+    kind: hidden
+    call: 'struct stack s; stack_init(&s); int ok = 0; for (int i = 0; i < STACK_CAPACITY; i++) ok += stack_push(&s, i); int extra = stack_push(&s, 99); printf("%d %d %d %d\n", ok, extra, s.size, stack_peek(&s));'
+    expected: '8 0 8 7'
+  - name: room again after a pop
+    kind: hidden
+    call: 'struct stack s; stack_init(&s); for (int i = 0; i < STACK_CAPACITY; i++) stack_push(&s, i); stack_pop(&s); int ok = stack_push(&s, 50); int a = stack_pop(&s); int b = stack_pop(&s); printf("%d %d %d\n", ok, a, b);'
+    expected: '1 50 6'
+  - name: peek does not remove
+    kind: hidden
+    call: 'struct stack s; stack_init(&s); stack_push(&s, 1); stack_push(&s, 2); stack_peek(&s); stack_peek(&s); int a = stack_pop(&s); int b = stack_pop(&s); printf("%d %d\n", a, b);'
+    expected: '2 1'

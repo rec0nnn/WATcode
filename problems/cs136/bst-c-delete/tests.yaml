@@ -1,0 +1,49 @@
+tests:
+  - name: root with two children
+    kind: public
+    call: 'struct bst_node *t = bst_of((int[]){50, 30, 70, 20, 40, 60, 80}, 7); t = bst_delete(t, 50); print_preorder(t); free_tree(t);'
+    expected: '60 30 20 40 70 80'
+  - name: a leaf
+    kind: public
+    call: 'struct bst_node *t = bst_of((int[]){50, 30, 70, 20, 40, 60, 80}, 7); t = bst_delete(t, 20); print_preorder(t); free_tree(t);'
+    expected: '50 30 40 70 60 80'
+  - name: empty tree
+    kind: hidden
+    call: 'print_preorder(bst_delete(NULL, 3));'
+    expected: 'empty'
+  - name: key not in the tree
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){8, 4, 12}, 3); t = bst_delete(t, 5); print_preorder(t); free_tree(t);'
+    expected: '8 4 12'
+  - name: the only node
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){9}, 1); t = bst_delete(t, 9); print_preorder(t);'
+    expected: 'empty'
+  - name: a node with only a right child
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){10, 20, 30}, 3); t = bst_delete(t, 20); print_preorder(t); free_tree(t);'
+    expected: '10 30'
+  - name: a node with only a left child
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){10, 5, 3, 1}, 4); t = bst_delete(t, 5); print_preorder(t); free_tree(t);'
+    expected: '10 3 1'
+  - name: a root with one child
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){10, 20, 15, 25}, 4); t = bst_delete(t, 10); print_preorder(t); free_tree(t);'
+    expected: '20 15 25'
+  - name: the successor has a right child
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){50, 30, 70, 60, 80, 65}, 6); t = bst_delete(t, 50); print_preorder(t); free_tree(t);'
+    expected: '60 30 70 65 80'
+  - name: the successor is the right child
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){50, 30, 70, 80}, 4); t = bst_delete(t, 50); print_preorder(t); free_tree(t);'
+    expected: '70 30 80'
+  - name: an inner node with two children
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){50, 30, 70, 20, 40, 35, 45}, 7); t = bst_delete(t, 30); print_preorder(t); free_tree(t);'
+    expected: '50 35 20 40 45 70'
+  - name: delete every key
+    kind: hidden
+    call: 'int keys[] = {5, 2, 8, 1, 3, 7, 9, 4}; struct bst_node *t = bst_of(keys, 8); int order[] = {5, 1, 8, 3, 9, 2, 4, 7}; for (int i = 0; i < 8; i++) t = bst_delete(t, order[i]); print_preorder(t);'
+    expected: 'empty'
