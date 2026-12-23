@@ -2,7 +2,10 @@
 
 NumberList::Iterator::Iterator(Node *node) : node_{node} {}
 
-int &NumberList::Iterator::operator*() const { return node_->value; }
+int &NumberList::Iterator::operator*() const {
+  static int placeholder = 0;  // Write this.
+  return placeholder;
+}
 
 NumberList::Iterator &NumberList::Iterator::operator++() {
   // Write this.
@@ -10,7 +13,7 @@ NumberList::Iterator &NumberList::Iterator::operator++() {
 }
 
 bool NumberList::Iterator::operator==(const Iterator &other) const {
-  return node_ == other.node_;
+  return true;  // Write this.
 }
 
 // Both at the end for now, so loops do nothing.

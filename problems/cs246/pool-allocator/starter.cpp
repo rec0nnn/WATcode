@@ -3,26 +3,19 @@
 #include <vector>
 #include "support.h"
 
-void ReturnToPool::operator()(Widget *w) const { pool->give_back(w); }
+// For now a handle just deletes its widget, so nothing is ever reused.
+void ReturnToPool::operator()(Widget *w) const { delete w; }
 
 WidgetPool::WidgetPool(std::size_t capacity) : capacity_{capacity} {}
 
-WidgetPool::~WidgetPool() {
-  for (Widget *w : idle_) delete w;
-}
+WidgetPool::~WidgetPool() {}
 
-// Always makes a new widget: no reuse and no capacity limit yet.
 WidgetHandle WidgetPool::acquire() {
-  created_++;
-  live_++;
-  return WidgetHandle{new Widget{static_cast<int>(created_), ""}, ReturnToPool{this}};
+  return WidgetHandle{new Widget{1, ""}, ReturnToPool{this}};  // Write this.
 }
 
-void WidgetPool::give_back(Widget *w) {
-  idle_.push_back(w);
-  live_--;
-}
+void WidgetPool::give_back(Widget *w) {}
 
-std::size_t WidgetPool::live() const { return live_; }
+std::size_t WidgetPool::live() const { return 0; }
 std::size_t WidgetPool::idle() const { return 0; }
-std::size_t WidgetPool::created() const { return created_; }
+std::size_t WidgetPool::created() const { return 0; }

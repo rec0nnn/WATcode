@@ -22,6 +22,3 @@ max_flow(4, {{0, 1, 3}, {0, 2, 2}, {1, 2, 5}, {1, 3, 2}, {2, 3, 3}}, 0, 3);
 and `source` and `sink` are different. Two pipes may join the same pair of vertices, in the
 same direction or in opposite directions, and each counts separately. The answer can be
 larger than an `int`.
-
-Give each pipe a reverse edge in the residual network so that later paths can undo earlier
-flow; storing them at indices `2i` and `2i + 1` lets you find one from the other with `i ^ 1`.
