@@ -122,7 +122,8 @@ a:focus-visible {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 1rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   padding: 0.6rem 0.75rem;
   border-bottom: 1px solid var(--line);
   font-size: 0.9rem;
@@ -1339,4 +1340,8 @@ a.button.primary.small {
 .problem-table td.col-title {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+
+.toolbar select {
+  max-width: 100%;
 }
