@@ -5,7 +5,7 @@ import { useAuth } from '../hooks/useAuth.ts';
 export function Layout() {
   // "Problems" stays highlighted on a problem's own page, not just on the list.
   const onProblem = useMatch('/problems/*') !== null;
-  const { user, signOut } = useAuth();
+  const { user, signOut, updateSettings } = useAuth();
   const navigate = useNavigate();
   return (
     <div className="app">
@@ -28,6 +28,20 @@ export function Layout() {
               <span className="muted">
                 Signed in as <strong>{user.username}</strong>
               </span>
+              <label
+                className="leaderboard-toggle muted"
+                title="Whether your username and points appear on the public leaderboard"
+              >
+                <input
+                  type="checkbox"
+                  checked={updateSettings.variables?.showOnLeaderboard ?? user.showOnLeaderboard}
+                  disabled={updateSettings.isPending}
+                  onChange={(e) => {
+                    updateSettings.mutate({ showOnLeaderboard: e.target.checked });
+                  }}
+                />{' '}
+                On leaderboard
+              </label>
               <button
                 type="button"
                 className="link"

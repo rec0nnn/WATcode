@@ -581,6 +581,13 @@ a.button.primary.small {
   font-size: 0.9rem;
 }
 
+.topbar .account .leaderboard-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  cursor: pointer;
+}
+
 .topbar .account .muted {
   color: #c9d1e3;
 }

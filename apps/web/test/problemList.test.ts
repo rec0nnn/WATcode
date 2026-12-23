@@ -13,23 +13,25 @@ import {
 const p = (
   slug: string,
   title: string,
-  topic: ProblemSummary['topic'],
+  topics: string[],
   difficulty: ProblemSummary['difficulty'],
 ): ProblemSummary => ({
   slug,
   title,
-  topic,
+  course: 'cs135',
+  topics,
   difficulty,
+  points: { easy: 10, medium: 25, hard: 50 }[difficulty],
   language: 'bsl',
 });
 
 // Bank (teaching) order: numbers 1..5.
 const BANK = numberProblems([
-  p('a', 'Digit sum', 'recursion', 'easy'),
-  p('b', 'Climbing stairs', 'recursion', 'medium'),
-  p('c', 'Merge two lists', 'lists', 'medium'),
-  p('d', 'Tree height', 'trees', 'easy'),
-  p('e', 'Directions to a key', 'trees', 'hard'),
+  p('a', 'Digit sum', ['natural-numbers'], 'easy'),
+  p('b', 'Climbing stairs', ['natural-numbers'], 'medium'),
+  p('c', 'Merge two lists', ['lists'], 'medium'),
+  p('d', 'Tree height', ['binary-trees'], 'easy'),
+  p('e', 'Directions to a key', ['binary-trees', 'local'], 'hard'),
 ]);
 
 const run = (options: Partial<ListOptions>, solved: string[] = []) =>
@@ -42,9 +44,13 @@ describe('filterAndSort', () => {
   });
 
   it('filters by topic, difficulty and both', () => {
-    expect(run({ topic: 'trees' })).toEqual(['d', 'e']);
+    expect(run({ topic: 'binary-trees' })).toEqual(['d', 'e']);
     expect(run({ difficulty: 'medium' })).toEqual(['b', 'c']);
-    expect(run({ topic: 'recursion', difficulty: 'easy' })).toEqual(['a']);
+    expect(run({ topic: 'natural-numbers', difficulty: 'easy' })).toEqual(['a']);
+  });
+
+  it('matches a topic anywhere in a problem�s list, not only the primary one', () => {
+    expect(run({ topic: 'local' })).toEqual(['e']);
   });
 
   it('searches titles, ignoring case and surrounding spaces', () => {
@@ -60,7 +66,8 @@ describe('filterAndSort', () => {
   it('sorts difficulty and topic in teaching order, ties by number', () => {
     expect(run({ sort: 'difficulty' })).toEqual(['a', 'd', 'b', 'c', 'e']);
     expect(run({ sort: 'difficulty', dir: 'desc' })).toEqual(['e', 'c', 'b', 'd', 'a']);
-    expect(run({ sort: 'topic' })).toEqual(['a', 'b', 'c', 'd', 'e']);
+    // By primary topic, in the course's order: lists, then natural numbers, then binary trees.
+    expect(run({ sort: 'topic' })).toEqual(['c', 'a', 'b', 'd', 'e']);
   });
 
   it('sorts titles alphabetically and numbers in reverse', () => {
@@ -73,7 +80,7 @@ describe('query string', () => {
   it('round-trips options and leaves defaults out', () => {
     const options: ListOptions = {
       search: 'tree',
-      topic: 'trees',
+      topic: 'binary-trees',
       difficulty: 'hard',
       status: 'todo',
       sort: 'title',
@@ -87,6 +94,17 @@ describe('query string', () => {
     const parsed = parseOptions(
       new URLSearchParams('topic=hacking&difficulty=impossible&sort=price&dir=up&status=x'),
     );
+    expect(parsed).toEqual(DEFAULT_OPTIONS);
+  });
+
+  it('ignores topic ids from the old layout and from other courses', () => {
+    for (const topic of ['recursion', 'trees', 'pointers']) {
+      expect(parseOptions(new URLSearchParams({ topic })).topic).toBe('all');
+    }
+  });
+
+  it('parses its own defaults', () => {
+    const parsed = parseOptions(new URLSearchParams(''));
     expect(parsed).toEqual(DEFAULT_OPTIONS);
   });
 

@@ -6,6 +6,7 @@ import type {
   ProblemSummary,
   RunRequest,
   RunView,
+  Settings,
   SubmissionDetail,
   SubmissionSummary,
 } from '@rp/shared';
@@ -89,6 +90,9 @@ export const signIn = (mode: 'login' | 'register', credentials: Credentials) =>
   });
 
 export const signOut = () => request<undefined>('/api/auth/logout', { method: 'POST' });
+
+export const updateSettings = (settings: Settings) =>
+  request<MeResponse>('/api/me/settings', { method: 'PATCH', body: JSON.stringify(settings) });
 
 export const getSolved = (signal?: AbortSignal) =>
   request<{ slugs: string[] }>('/api/me/solved', opts(signal));

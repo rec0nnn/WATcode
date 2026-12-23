@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Markdown from 'react-markdown';
-import { isSolved, LANGUAGE_LABELS, TOPIC_LABELS, type ProblemDetail } from '@rp/shared';
+import { isSolved, LANGUAGE_LABELS, topicLabel, type ProblemDetail } from '@rp/shared';
 import { ApiError, getProblem } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { historyKey, HistoryPanel } from '../components/HistoryPanel.tsx';
@@ -79,7 +79,7 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
     <main className="problem-layout">
       <article className="statement" aria-labelledby="problem-title">
         <p className="breadcrumb">
-          <Link to="/">Problems</Link> / {TOPIC_LABELS[problem.topic]}
+          <Link to="/">Problems</Link> / {topicLabel(problem.course, problem.topics[0] ?? '')}
         </p>
         <h1 id="problem-title">{problem.title}</h1>
         <p className="meta">

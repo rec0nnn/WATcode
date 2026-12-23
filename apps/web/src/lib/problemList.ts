@@ -3,7 +3,18 @@
  * from React. The options live in the URL's query string, which makes a filtered list
  * shareable and keeps it on the back button.
  */
-import { DIFFICULTIES, TOPICS, type Difficulty, type ProblemSummary, type Topic } from '@rp/shared';
+import {
+  courseById,
+  DIFFICULTIES,
+  topicIndex,
+  type CourseId,
+  type Difficulty,
+  type ProblemSummary,
+} from '@rp/shared';
+
+/** Every problem so far is CS 135. Course pages replace this single list later. */
+export const LIST_COURSE: CourseId = 'cs135';
+const TOPIC_IDS = courseById(LIST_COURSE).topics.map((t) => t.id);
 
 export const SORT_KEYS = ['number', 'title', 'topic', 'difficulty'] as const;
 export type SortKey = (typeof SORT_KEYS)[number];
@@ -13,7 +24,8 @@ export type StatusFilter = (typeof STATUS_FILTERS)[number];
 
 export interface ListOptions {
   search: string;
-  topic: Topic | 'all';
+  /** A topic id from LIST_COURSE. Matches a problem with that topic anywhere in its list. */
+  topic: string;
   difficulty: Difficulty | 'all';
   status: StatusFilter;
   sort: SortKey;
@@ -43,7 +55,7 @@ const oneOf = <T extends string>(values: readonly T[], value: string | null, fal
 export function parseOptions(params: URLSearchParams): ListOptions {
   return {
     search: (params.get('q') ?? '').slice(0, 100),
-    topic: oneOf<Topic | 'all'>(TOPICS, params.get('topic'), 'all'),
+    topic: oneOf<string>(TOPIC_IDS, params.get('topic'), 'all'),
     difficulty: oneOf<Difficulty | 'all'>(DIFFICULTIES, params.get('difficulty'), 'all'),
     status: oneOf(STATUS_FILTERS, params.get('status'), 'all'),
     sort: oneOf(SORT_KEYS, params.get('sort'), 'number'),
@@ -66,10 +78,10 @@ export function toParams(options: ListOptions): URLSearchParams {
 export const hasFilters = (o: ListOptions) =>
   o.search !== '' || o.topic !== 'all' || o.difficulty !== 'all' || o.status !== 'all';
 
-/** Topics and difficulties sort in teaching order, not alphabetically. */
+/** Topics (by the primary one) and difficulties sort in teaching order, not alphabetically. */
 const RANK: Record<Exclude<SortKey, 'number'>, (p: NumberedProblem) => number | string> = {
   title: (p) => p.title.toLowerCase(),
-  topic: (p) => TOPICS.indexOf(p.topic),
+  topic: (p) => topicIndex(p.course, p.topics[0] ?? ''),
   difficulty: (p) => DIFFICULTIES.indexOf(p.difficulty),
 };
 
@@ -93,7 +105,7 @@ export function filterAndSort(
   const shown = problems.filter(
     (p) =>
       (needle === '' || p.title.toLowerCase().includes(needle)) &&
-      (options.topic === 'all' || p.topic === options.topic) &&
+      (options.topic === 'all' || p.topics.includes(options.topic)) &&
       (options.difficulty === 'all' || p.difficulty === options.difficulty) &&
       (options.status === 'all' || (options.status === 'solved') === solved.has(p.slug)),
   );

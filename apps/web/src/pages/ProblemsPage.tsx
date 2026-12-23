@@ -2,10 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import {
+  courseById,
   DIFFICULTIES,
   LANGUAGE_LABELS,
-  TOPIC_LABELS,
-  TOPICS,
+  topicLabel,
   type Difficulty,
   type LanguageLevel,
 } from '@rp/shared';
@@ -16,6 +16,7 @@ import {
   DEFAULT_OPTIONS,
   filterAndSort,
   hasFilters,
+  LIST_COURSE,
   numberProblems,
   parseOptions,
   toParams,
@@ -92,7 +93,8 @@ export function ProblemsPage() {
 
   const topicCounts = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const p of all) counts.set(p.topic, (counts.get(p.topic) ?? 0) + 1);
+    // A problem counts under each of its topics, matching what the filter shows.
+    for (const p of all) for (const t of p.topics) counts.set(t, (counts.get(t) ?? 0) + 1);
     return counts;
   }, [all]);
 
@@ -116,17 +118,19 @@ export function ProblemsPage() {
               update({ topic: 'all' });
             }}
           />
-          {TOPICS.filter((t) => topicCounts.has(t)).map((t) => (
-            <TopicChip
-              key={t}
-              label={TOPIC_LABELS[t]}
-              count={topicCounts.get(t) ?? 0}
-              active={options.topic === t}
-              onClick={() => {
-                update({ topic: options.topic === t ? 'all' : t });
-              }}
-            />
-          ))}
+          {courseById(LIST_COURSE)
+            .topics.filter((t) => topicCounts.has(t.id))
+            .map((t) => (
+              <TopicChip
+                key={t.id}
+                label={t.label}
+                count={topicCounts.get(t.id) ?? 0}
+                active={options.topic === t.id}
+                onClick={() => {
+                  update({ topic: options.topic === t.id ? 'all' : t.id });
+                }}
+              />
+            ))}
         </div>
 
         <div className="list-toolbar">
@@ -309,7 +313,7 @@ function ProblemTable(props: {
                   {p.title}
                 </Link>
               </td>
-              <td className="col-topic muted">{TOPIC_LABELS[p.topic]}</td>
+              <td className="col-topic muted">{topicLabel(p.course, p.topics[0] ?? '')}</td>
               <td className={`col-difficulty difficulty ${p.difficulty}`}>
                 {DIFFICULTY_LABELS[p.difficulty]}
               </td>
