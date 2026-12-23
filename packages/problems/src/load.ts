@@ -1,11 +1,15 @@
 /**
  * Reads the problem bank from disk and validates it.
  *
- * Layout: problems/<course>/<slug>/{problem.md, starter.rkt, solution.rkt, tests.yaml}
+ * Layout: problems/<course>/<slug>/{problem.md, starter.<ext>, solution.<ext>, tests.yaml}
+ * where <ext> is rkt, c or cpp by the course's language family. C and C++ problems may also
+ * have a support.h: given types, helpers and prototypes, shown to the student and included
+ * before their file.
  *
  * The course and slug come from the folder names, so a problem can't claim to be somewhere it
- * isn't. Topics and points come from the front matter and are checked against the course. Every error found is reported at once, with the file it came from, so a broken problem
- * bank is fixed in one pass rather than one error at a time.
+ * isn't. Topics and points come from the front matter and are checked against the course.
+ * Every error found is reported at once, with the file it came from, so a broken problem bank
+ * is fixed in one pass rather than one error at a time.
  */
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -22,11 +26,13 @@ import {
   isCourseId,
   isCourseTopic,
   languageFamily,
+  outputTestSchema,
   pointsAllowed,
   problemTestSchema,
   topicIndex,
   type CourseId,
   type Difficulty,
+  type LanguageFamily,
   type LanguageLevel,
   type ProblemTest,
 } from '@rp/shared';
@@ -50,8 +56,17 @@ export interface Problem {
   descriptionMd: string;
   starterCode: string;
   solutionCode: string;
+  /** C and C++ only: the problem's support.h, or null if it has none. */
+  supportCode: string | null;
   tests: ProblemTest[];
 }
+
+/** The extension of starter and solution files for each language family. */
+export const SOURCE_EXTENSIONS: Record<LanguageFamily, string> = {
+  racket: 'rkt',
+  c: 'c',
+  cpp: 'cpp',
+};
 
 /** Front matter, checked against the course the problem's folder is in. */
 function frontMatterSchema(course: CourseId) {
@@ -110,22 +125,33 @@ export function bracketsBalance(src: string): boolean {
   return closers.length === 0;
 }
 
-const testsFileSchema = z.strictObject({
-  tests: z
-    .array(
-      problemTestSchema.strict().refine((t) => bracketsBalance(t.check), {
-        error: 'brackets in check do not balance (quote checks containing " #" in YAML)',
-        path: ['check'],
-      }),
-    )
+function testList<T extends z.ZodType<ProblemTest>>(test: T) {
+  return z
+    .array(test)
     .min(2)
     .refine((tests) => tests.some((t) => t.kind === 'public'), 'needs at least one public test')
     .refine((tests) => tests.some((t) => t.kind === 'hidden'), 'needs at least one hidden test')
     .refine(
       (tests) => new Set(tests.map((t) => t.name)).size === tests.length,
       'test names must be unique',
-    ),
+    );
+}
+
+const racketTestsSchema = z.strictObject({
+  tests: testList(
+    problemTestSchema.strict().refine((t) => bracketsBalance(t.check), {
+      error: 'brackets in check do not balance (quote checks containing " #" in YAML)',
+      path: ['check'],
+    }),
+  ),
 });
+
+/** C and C++ tests: `call` runs, and must print `expected` (always a quoted YAML string). */
+const outputTestsSchema = z.strictObject({ tests: testList(outputTestSchema.strict()) });
+
+/** tests.yaml for a problem in the given language family. */
+export const testsFileSchema = (family: LanguageFamily) =>
+  family === 'racket' ? racketTestsSchema : outputTestsSchema;
 
 export class ProblemBankError extends Error {
   readonly problems: string[];
@@ -164,20 +190,32 @@ async function loadOne(
 ): Promise<Problem | null> {
   const where = `${course}/${slug}`;
   const errorCount = errors.length;
-  const read = async (file: string): Promise<string | null> => {
+  const { family } = courseById(course);
+  const ext = SOURCE_EXTENSIONS[family];
+  const read = async (file: string, optional = false): Promise<string | null> => {
     try {
       return await readText(join(dir, file));
     } catch {
-      errors.push(`${where}: missing ${file}`);
+      if (!optional) errors.push(`${where}: missing ${file}`);
       return null;
     }
   };
-  const [md, starter, solution, testsYaml] = await Promise.all([
+  const [md, starter, solution, testsYaml, support] = await Promise.all([
     read('problem.md'),
-    read('starter.rkt'),
-    read('solution.rkt'),
+    read(`starter.${ext}`),
+    read(`solution.${ext}`),
     read('tests.yaml'),
+    read('support.h', true),
   ]);
+
+  if (support !== null) {
+    if (family === 'racket') {
+      errors.push(`${where}/support.h: only C and C++ problems have a support.h`);
+    } else if (!/^#pragma once$/m.test(support)) {
+      // The student's file includes it, and so does the driver: it must be safe to include twice.
+      errors.push(`${where}/support.h: must contain #pragma once`);
+    }
+  }
 
   if (!SLUG_PATTERN.test(slug)) {
     errors.push(`${where}: folder name must be lower-case words joined by hyphens`);
@@ -200,7 +238,7 @@ async function loadOne(
 
   let tests: ProblemTest[] = [];
   if (testsYaml !== null) {
-    const parsed = testsFileSchema.safeParse(safeYaml(testsYaml));
+    const parsed = testsFileSchema(family).safeParse(safeYaml(testsYaml));
     if (parsed.success) tests = parsed.data.tests;
     else errors.push(`${where}/tests.yaml: ${z.prettifyError(parsed.error)}`);
   }
@@ -213,6 +251,7 @@ async function loadOne(
     descriptionMd: body,
     starterCode: starter,
     solutionCode: solution,
+    supportCode: support,
     tests,
   };
 }

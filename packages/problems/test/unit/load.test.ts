@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { bracketsBalance, loadProblems, ProblemBankError } from '../../src/index.ts';
+import { isOutputTest, languageFamily } from '@rp/shared';
 
 describe('bracketsBalance', () => {
   it.each([
@@ -33,11 +34,23 @@ describe('the real problem bank', () => {
     }
   });
 
-  it('only uses single check forms as tests', async () => {
+  it('only uses single check forms as Racket tests', async () => {
     for (const p of await loadProblems()) {
       for (const t of p.tests) {
+        if (isOutputTest(t)) continue;
         expect(t.check, `${p.slug}: ${t.name}`).toMatch(/^\(check-(expect|within|error)\s/);
       }
+    }
+  });
+
+  it('gives C and C++ problems output tests, and Racket problems check forms', async () => {
+    for (const p of await loadProblems()) {
+      const racket = languageFamily(p.language) === 'racket';
+      expect(
+        p.tests.every((t) => isOutputTest(t) !== racket),
+        p.slug,
+      ).toBe(true);
+      if (racket) expect(p.supportCode, p.slug).toBeNull();
     }
   });
 });
@@ -272,6 +285,86 @@ describe('loadProblems validation', () => {
     await setup();
     await writeProblem('cs135/Double_It');
     expect((await errorsFor()).join()).toMatch(/lower-case words/);
+  });
+
+  const C_MD =
+    '---\ntitle: Twice\ndifficulty: easy\nlanguage: c\ntopics: [c-basics]\npoints: 10\norder: 1\n---\n\nDouble it.\n';
+  const C_TESTS = [
+    'tests:',
+    "  - { name: a, kind: public, call: 'printf(\"%d\", twice(1));', expected: '2' }",
+    "  - { name: b, kind: hidden, call: 'twice_input();', expected: '8', stdin: '4' }",
+  ].join('\n');
+  const writeCProblem = async (dir: string, overrides: Record<string, string | null> = {}) =>
+    writeProblem(dir, {
+      'problem.md': C_MD,
+      'starter.rkt': null,
+      'solution.rkt': null,
+      'starter.c': 'int twice(int n) { return n; }\n',
+      'solution.c': 'int twice(int n) { return 2 * n; }\n',
+      'tests.yaml': C_TESTS,
+      ...overrides,
+    });
+
+  it('loads a C problem with its support.h and output tests', async () => {
+    await setup();
+    await writeCProblem('cs136/twice', { 'support.h': '#pragma once\nint twice(int n);\n' });
+    const [p] = await loadProblems(root);
+    expect(p).toMatchObject({
+      course: 'cs136',
+      language: 'c',
+      starterCode: 'int twice(int n) { return n; }\n',
+    });
+    expect(p?.supportCode).toBe('#pragma once\nint twice(int n);\n');
+    expect(p?.tests[1]).toEqual({
+      name: 'b',
+      kind: 'hidden',
+      call: 'twice_input();',
+      expected: '8',
+      stdin: '4',
+    });
+  });
+
+  it('a C problem without support.h has null support code', async () => {
+    await setup();
+    await writeCProblem('cs136/twice');
+    const [p] = await loadProblems(root);
+    expect(p?.supportCode).toBeNull();
+  });
+
+  it('reads C++ sources from .cpp files', async () => {
+    await setup();
+    await writeCProblem('cs246/twice', {
+      'problem.md': C_MD.replace('language: c', 'language: cpp').replace('c-basics', 'cpp-basics'),
+      'starter.c': null,
+      'solution.c': null,
+    });
+    expect((await errorsFor()).join()).toMatch(/missing starter\.cpp.*missing solution\.cpp/s);
+  });
+
+  it('rejects Racket check forms in a C problem and C tests in a Racket problem', async () => {
+    await setup();
+    await writeCProblem('cs136/twice', { 'tests.yaml': GOOD_TESTS });
+    await writeProblem('cs135/double-it', { 'tests.yaml': C_TESTS });
+    const errors = await errorsFor();
+    expect(errors.some((e) => e.startsWith('cs136/twice/tests.yaml'))).toBe(true);
+    expect(errors.some((e) => e.startsWith('cs135/double-it/tests.yaml'))).toBe(true);
+  });
+
+  it('rejects an unquoted expected output that YAML reads as a number', async () => {
+    await setup();
+    await writeCProblem('cs136/twice', {
+      'tests.yaml': C_TESTS.replace("expected: '2'", 'expected: 2'),
+    });
+    expect((await errorsFor()).join()).toMatch(/cs136\/twice\/tests\.yaml/);
+  });
+
+  it('rejects a support.h without #pragma once, and one in a Racket problem', async () => {
+    await setup();
+    await writeCProblem('cs136/twice', { 'support.h': 'int twice(int n);\n' });
+    await writeProblem('cs135/double-it', { 'support.h': '#pragma once\n' });
+    const errors = await errorsFor();
+    expect(errors).toContain('cs136/twice/support.h: must contain #pragma once');
+    expect(errors).toContain('cs135/double-it/support.h: only C and C++ problems have a support.h');
   });
 
   it('reports every error at once', async () => {
