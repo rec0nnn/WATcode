@@ -9,7 +9,8 @@ Turn this repo (Racket Practice) into **WATcode**: LeetCode-style practice for U
 Waterloo CS courses.
 
 - Five courses: CS 135, CS 136, CS 246, CS 240, CS 341.
-- About 150 problems per course (750 in total; 35 CS 135 problems already exist).
+- 60 problems per course (300 in total; 35 CS 135 problems already exist). Revised down from 150
+  after the pilot: five or six problems per topic cover each idea without padding.
 - Each problem has a difficulty (easy, medium, hard), one or more topics from its course, and points.
 - A leaderboard ranks users by points.
 
@@ -186,7 +187,9 @@ Commands to add at the root:
 
 ## Topic plan
 
-The counts are targets for each problem's **primary** topic and add up to 150 per course.
+The counts below were the original targets for 150 problems per course. The live targets, scaled
+to 60 per course (at least 3 per topic), are in `packages/shared/src/courses.ts`; they count each
+problem's **primary** topic.
 
 **CS 135** (Racket teaching languages). Checked against the
 [course site](https://student.cs.uwaterloo.ca/~cs135) and a
@@ -365,18 +368,19 @@ while it is public anyone can read the answers and the leaderboard means little.
 
 Order: CS 135, CS 136, CS 246, CS 240, CS 341.
 
-1. Run `problems:coverage` and take the unwritten rows from that course's blueprint.
+1. Run `problems:coverage` and take the unwritten **planned** rows (`plan: true`) from that
+   course's blueprint. The other rows are spares.
 2. Split them into batches of 10 to 12 on related topics. Run up to 3 `problem-author` subagents at
    once; Docker is the bottleneck, not writing. Each edits only its own problem folders.
 3. After each batch, run `problems:check` on it. Then have `problem-reviewer` blind-solve every hard
    problem and at least one in five of the others. Two or more unfair problems in a batch means the
    whole batch is reviewed.
 4. Commit each batch when it passes, so an interrupted session loses at most one batch.
-5. If an idea turns out weak or a duplicate, replace it and update the blueprint. Do not lower the bar
-   to reach 150: report a shortfall honestly.
+5. If an idea turns out weak or a duplicate, swap in a spare row of the same topic and difficulty
+   (move `plan: true`). Do not lower the bar to reach 60: report a shortfall honestly.
 
-Done when: coverage shows 150 for the course, each topic is within 2 of its target, each difficulty is
-within 5, and `problems:check --course` passes with no failures.
+Done when: coverage shows 60 for the course, each topic meets its target, each difficulty is within
+2 of its target (20 easy, 26 medium, 14 hard), and `problems:check --course` passes with no failures.
 
 ## Not in scope
 

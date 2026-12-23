@@ -9,18 +9,21 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Write greet(name, punctuation = "!") returning a std::string greeting, using a default argument.'
+    plan: true
   - slug: swap-refs
     title: 'Swap by reference'
     topics: [cpp-basics]
     difficulty: easy
     points: 10
     idea: 'Swap two std::string values through references.'
+    plan: true
   - slug: count-lines-stream
     title: 'Count the lines'
     topics: [cpp-basics]
     difficulty: easy
     points: 10
     idea: 'Read std::cin with getline and print how many non-empty lines it had.'
+    plan: true
   - slug: sum-stream-ints
     title: 'Sum until a word'
     topics: [cpp-basics]
@@ -57,12 +60,14 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Format a cent amount as "$1,234.56", with thousands separators and negatives in brackets.'
+    plan: true
   - slug: read-records
     title: 'Parse records'
     topics: [cpp-basics]
     difficulty: medium
     points: 30
     idea: 'Read "name,age" lines from std::cin and print the oldest, with stringstream parsing.'
+    plan: true
   - slug: reverse-words-cpp
     title: 'Reverse the word order'
     topics: [cpp-basics]
@@ -99,6 +104,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Parse key = value lines with comments and sections from std::cin, then answer lookups.'
+    plan: true
   # classes 16: 6/7/3
   - slug: closed-interval
     title: 'Closed intervals'
@@ -106,12 +112,14 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Implement an Interval class: constructor in either order, length, contains and overlaps.'
+    plan: true
   - slug: counter-class
     title: 'A tally counter'
     topics: [classes]
     difficulty: easy
     points: 10
     idea: 'Implement a Counter class with increment, reset and a const value() method.'
+    plan: true
   - slug: temperature-class
     title: 'Temperature class'
     topics: [classes]
@@ -142,12 +150,14 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Implement an Account class whose balance never goes negative, rejecting bad withdrawals.'
+    plan: true
   - slug: date-class
     title: 'Date class'
     topics: [classes]
     difficulty: medium
     points: 30
     idea: 'Implement a Date class that validates in its constructor and advances by days.'
+    plan: true
   - slug: rational-class
     title: 'Rational numbers'
     topics: [classes]
@@ -184,12 +194,14 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Implement a fixed 2 by 2 matrix class with multiply, determinant and inverse, rejecting singular inverses.'
+    plan: true
   - slug: polynomial-class
     title: 'Polynomial class'
     topics: [classes]
     difficulty: hard
     points: 60
     idea: 'Implement a Polynomial class with evaluation, addition and derivative, keeping no trailing zeros.'
+    plan: true
   - slug: calendar-class
     title: 'Meeting calendar'
     topics: [classes]
@@ -203,18 +215,21 @@ problems:
     difficulty: medium
     points: 40
     idea: 'Implement the big five for a class that owns a heap array of ints.'
+    plan: true
   - slug: string-holder-dtor
     title: 'Freeing destructor'
     topics: [big-five]
     difficulty: easy
     points: 15
     idea: 'Write the destructor for a class that owns a heap C string, so nothing leaks.'
+    plan: true
   - slug: copy-counter
     title: 'Count the copies'
     topics: [big-five]
     difficulty: easy
     points: 15
     idea: 'Implement a copy constructor and assignment that count how many copies are made.'
+    plan: true
   - slug: move-only-token
     title: 'Move-only token'
     topics: [big-five]
@@ -227,12 +242,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Implement the copy constructor and assignment for a class that owns a singly linked list.'
+    plan: true
   - slug: self-assign-safe
     title: 'Safe self-assignment'
     topics: [big-five]
     difficulty: medium
     points: 30
     idea: 'Implement copy assignment with copy-and-swap so self-assignment and exceptions are safe.'
+    plan: true
   - slug: move-vector
     title: 'Movable dynamic array'
     topics: [big-five]
@@ -257,6 +274,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Implement deep copy and move for a class owning a binary tree.'
+    plan: true
   - slug: graph-copy
     title: 'Copy a graph'
     topics: [big-five]
@@ -288,6 +306,7 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Overload +, - and scalar * for a Vec2 struct.'
+    plan: true
   - slug: money-compare
     title: 'Compare money'
     topics: [operator-overloading]
@@ -312,12 +331,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Overload arithmetic, == and << for a Complex class.'
+    plan: true
   - slug: read-fraction
     title: 'Read a fraction'
     topics: [operator-overloading]
     difficulty: medium
     points: 30
     idea: 'Overload >> to read a fraction like "3/4", setting failbit on bad input.'
+    plan: true
   - slug: bigint-add
     title: 'Big integer addition'
     topics: [operator-overloading]
@@ -336,6 +357,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Overload +, * and == for a Matrix class, throwing on mismatched sizes.'
+    plan: true
   - slug: interval-set-ops
     title: 'Interval arithmetic'
     topics: [operator-overloading]
@@ -349,6 +371,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Implement a Stack class whose vector is private, with push, pop, top and size.'
+    plan: true
   - slug: friend-print
     title: 'A friendly printer'
     topics: [encapsulation]
@@ -367,12 +390,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Write an iterator for a singly linked list class with private nodes so range-for works.'
+    plan: true
   - slug: private-node-list
     title: 'Linked list with private nodes'
     topics: [encapsulation]
     difficulty: medium
     points: 35
     idea: 'Implement push_front, pop_front and size for a list whose Node struct is private.'
+    plan: true
   - slug: range-class
     title: 'Number range'
     topics: [encapsulation]
@@ -391,6 +416,7 @@ problems:
     difficulty: hard
     points: 60
     idea: 'Write an in-order iterator for a BST class with private nodes, using an explicit stack.'
+    plan: true
   - slug: matrix-row-proxy
     title: 'Row proxy'
     topics: [encapsulation]
@@ -410,12 +436,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Implement Circle and Square from an abstract Shape with a virtual area().'
+    plan: true
   - slug: animal-sounds
     title: 'Animal sounds'
     topics: [inheritance]
     difficulty: easy
     points: 10
     idea: 'Override a virtual speak() in three derived classes and call it through base pointers.'
+    plan: true
   - slug: virtual-dtor
     title: 'Virtual destructors'
     topics: [inheritance]
@@ -446,18 +474,21 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Store animals of mixed types in a vector of unique_ptr and total their food needs.'
+    plan: true
   - slug: slicing-fix
     title: 'Avoid slicing'
     topics: [inheritance]
     difficulty: medium
     points: 30
     idea: 'Rewrite a function that slices derived objects so it keeps their behaviour.'
+    plan: true
   - slug: expression-classes
     title: 'Expression classes'
     topics: [inheritance]
     difficulty: medium
     points: 35
     idea: 'Build an expression tree from Num, Add and Mul classes with virtual eval and print.'
+    plan: true
   - slug: bank-accounts-hierarchy
     title: 'Kinds of account'
     topics: [inheritance]
@@ -494,12 +525,14 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Model files and folders from a common base and compute sizes and listings recursively.'
+    plan: true
   - slug: dispatch-collisions
     title: 'Collision rules'
     topics: [inheritance]
     difficulty: hard
     points: 60
     idea: 'Resolve collisions between pairs of shape types with double dispatch.'
+    plan: true
   - slug: undo-commands
     title: 'Undoable commands'
     topics: [inheritance]
@@ -519,6 +552,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Write a function template returning the larger of two values of any comparable type.'
+    plan: true
   - slug: pair-template
     title: 'Generic pair'
     topics: [templates]
@@ -537,12 +571,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Write a class template Stack<T> with push, pop, top, empty and size.'
+    plan: true
   - slug: find-if-template
     title: 'Find the first match'
     topics: [templates]
     difficulty: medium
     points: 30
     idea: 'Write a function template that returns an iterator to the first element passing a predicate.'
+    plan: true
   - slug: fixed-array-template
     title: 'Fixed array'
     topics: [templates]
@@ -567,6 +603,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Write a Matrix<T> class template with multiplication for any numeric T.'
+    plan: true
   - slug: lru-template
     title: 'Least-recently-used cache'
     topics: [templates]
@@ -580,18 +617,21 @@ problems:
     difficulty: medium
     points: 30
     idea: "Read words and print each word's count in alphabetical order."
+    plan: true
   - slug: vector-filter
     title: 'Keep the evens'
     topics: [stl]
     difficulty: easy
     points: 10
     idea: 'Remove the odd numbers from a vector with the erase-remove idiom.'
+    plan: true
   - slug: sort-people
     title: 'Sort people'
     topics: [stl]
     difficulty: easy
     points: 15
     idea: 'Sort a vector of people by age then name with std::sort and a lambda.'
+    plan: true
   - slug: unique-words
     title: 'Distinct words'
     topics: [stl]
@@ -616,6 +656,7 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Group words that are anagrams with a map from sorted letters to words.'
+    plan: true
   - slug: top-k-frequent
     title: 'Most frequent words'
     topics: [stl]
@@ -646,6 +687,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Run tasks by priority and arrival with a priority_queue and a custom comparator.'
+    plan: true
   - slug: bidirectional-map
     title: 'Two-way lookup'
     topics: [stl]
@@ -665,6 +707,7 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Throw std::invalid_argument on division by zero and catch it in the caller.'
+    plan: true
   - slug: parse-int-throw
     title: 'Strict number parsing'
     topics: [exceptions]
@@ -683,12 +726,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Catch an exception, add which record failed and rethrow as a new type.'
+    plan: true
   - slug: withdraw-exceptions
     title: 'Exceptions for accounts'
     topics: [exceptions]
     difficulty: medium
     points: 30
     idea: 'Throw distinct exception types for overdrafts and frozen accounts, and catch them by base class.'
+    plan: true
   - slug: strong-guarantee-push
     title: 'All or nothing'
     topics: [exceptions]
@@ -713,6 +758,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Apply a batch of transfers and restore every balance if any transfer throws.'
+    plan: true
   - slug: exception-safe-swap
     title: 'Exception-safe assignment'
     topics: [exceptions]
@@ -726,12 +772,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Replace raw new and delete with std::unique_ptr in a small function.'
+    plan: true
   - slug: make-shared-count
     title: 'Shared owners'
     topics: [raii]
     difficulty: easy
     points: 15
     idea: 'Report use_count as shared_ptr copies come and go.'
+    plan: true
   - slug: scope-guard
     title: 'Run on exit'
     topics: [raii]
@@ -750,12 +798,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Build and query a binary tree whose children are unique_ptr, with no manual delete.'
+    plan: true
   - slug: weak-ptr-cache
     title: 'Cache with weak pointers'
     topics: [raii]
     difficulty: medium
     points: 35
     idea: 'Cache shared objects with weak_ptr so expired entries are rebuilt.'
+    plan: true
   - slug: transfer-ownership
     title: 'Pass ownership'
     topics: [raii]
@@ -780,6 +830,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Write an object pool that hands out unique_ptr with a custom deleter that returns objects to the pool.'
+    plan: true
   - slug: undo-stack-raii
     title: 'Transaction guard'
     topics: [raii]
@@ -799,12 +850,14 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Implement a subject that notifies attached observers of a new value.'
+    plan: true
   - slug: factory-shapes
     title: 'Shape factory'
     topics: [design-patterns]
     difficulty: easy
     points: 15
     idea: 'Write a factory function that creates shapes from a name string.'
+    plan: true
   - slug: template-method-report
     title: 'Template method'
     topics: [design-patterns]
@@ -817,18 +870,21 @@ problems:
     difficulty: medium
     points: 30
     idea: "Add milk and syrup decorators that change a drink's cost and description."
+    plan: true
   - slug: visitor-sizes
     title: 'Visitor for sizes'
     topics: [design-patterns]
     difficulty: medium
     points: 35
     idea: 'Write a visitor that totals the sizes of files and folders.'
+    plan: true
   - slug: strategy-sort
     title: 'Sort strategy'
     topics: [design-patterns]
     difficulty: medium
     points: 30
     idea: 'Swap sorting strategies at run time behind a common interface.'
+    plan: true
   - slug: iterator-pattern
     title: 'Iterator pattern'
     topics: [design-patterns]
@@ -853,6 +909,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Write visitors that evaluate and pretty-print an expression tree.'
+    plan: true
   - slug: decorator-stream
     title: 'Text filters'
     topics: [design-patterns]
@@ -884,6 +941,7 @@ problems:
     difficulty: easy
     points: 15
     idea: "Move a class's private members behind a pImpl pointer while keeping its interface."
+    plan: true
   - slug: const-cast-fix
     title: 'Avoid the cast'
     topics: [coupling]
@@ -896,6 +954,7 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Use dynamic_cast to find which shapes in a collection are circles.'
+    plan: true
   - slug: reduce-coupling
     title: 'Pass what is needed'
     topics: [coupling]
@@ -908,6 +967,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Give a pImpl class correct copy and move operations.'
+    plan: true
   - slug: interface-split
     title: 'Split an interface'
     topics: [coupling]

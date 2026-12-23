@@ -7,8 +7,9 @@ description: Write or fix WATcode practice problems (problems/<course>/<slug>/) 
 
 A problem is a folder `problems/<course>/<slug>/`. The slug is its URL, so it is unique across
 the whole bank. Take slug, title, topics, difficulty, points and idea from the course's
-`problems/<course>/blueprint.yaml` row. If the idea turns out weak or a duplicate of another
-row, change the row too, and say so.
+`problems/<course>/blueprint.yaml` row. Only rows with `plan: true` are part of the course
+(60 per course); the rest are spares. If a planned idea turns out weak or a duplicate, change the
+row, or move `plan: true` to a spare row with the same primary topic and difficulty, and say so.
 
 ## Rule 1: original problems only
 

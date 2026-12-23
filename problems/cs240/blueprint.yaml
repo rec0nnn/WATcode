@@ -8,7 +8,8 @@ problems:
     topics: [asymptotic-analysis]
     difficulty: easy
     points: 10
-    idea: 'Return exactly how many times the body of a given triple loop runs for n, as a closed form, for n up to 10^9.'
+    idea: 'Return exactly how many times the body of a given triple loop runs for n, as a closed form, for n up to 2 * 10^6 (the cubic count then just fits in 64 bits).'
+    plan: true
   - slug: dominant-term
     title: 'Which grows faster'
     topics: [asymptotic-analysis]
@@ -27,6 +28,7 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Return the total element copies made by a dynamic array that doubles when full after n pushes.'
+    plan: true
   - slug: two-sum-bound
     title: 'Meet the bound'
     topics: [asymptotic-analysis, hashing]
@@ -51,6 +53,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Compute the sum of floor(n/i) for i from 1 to n, n up to 10^12, in O(sqrt n).'
+    plan: true
   # priority-queues 14: 4/6/4
   - slug: heap-check
     title: 'Is it a heap?'
@@ -58,12 +61,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Decide whether an array satisfies the max-heap property.'
+    plan: true
   - slug: heap-insert
     title: 'Heap insert'
     topics: [priority-queues]
     difficulty: easy
     points: 15
     idea: 'Insert into an array-based max-heap with bubble-up, printing the array.'
+    plan: true
   - slug: heap-delete-max
     title: 'Remove the maximum'
     topics: [priority-queues]
@@ -82,12 +87,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Turn an array into a max-heap in O(n) and report how many swaps it made.'
+    plan: true
   - slug: heapsort-steps
     title: 'Heapsort'
     topics: [priority-queues]
     difficulty: medium
     points: 35
     idea: 'Sort an array with in-place heapsort.'
+    plan: true
   - slug: kth-largest-stream
     title: 'K-th largest in a stream'
     topics: [priority-queues]
@@ -118,12 +125,14 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Print the median after each number using two heaps.'
+    plan: true
   - slug: meldable-heap
     title: 'Merge two heaps'
     topics: [priority-queues]
     difficulty: hard
     points: 60
     idea: 'Implement merging of two leftist heaps and the operations built on it.'
+    plan: true
   - slug: d-ary-heap
     title: 'Heap with d children'
     topics: [priority-queues]
@@ -143,18 +152,21 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Partition an array around its last element and print the result and pivot index.'
+    plan: true
   - slug: counting-sort-small
     title: 'Counting sort'
     topics: [sorting-selection]
     difficulty: easy
     points: 15
     idea: 'Sort integers in a known small range with counting sort.'
+    plan: true
   - slug: merge-step
     title: 'Merge step'
     topics: [sorting-selection]
     difficulty: easy
     points: 10
     idea: 'Merge two adjacent sorted halves of an array.'
+    plan: true
   - slug: stable-check
     title: 'Is the sort stable?'
     topics: [sorting-selection]
@@ -185,18 +197,21 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Find the k-th smallest of 10^6 numbers in expected linear time.'
+    plan: true
   - slug: mergesort-count
     title: 'Count inversions fast'
     topics: [sorting-selection]
     difficulty: medium
     points: 35
     idea: 'Count inversions of 10^6 numbers in O(n log n) with mergesort.'
+    plan: true
   - slug: radix-sort-lsd
     title: 'LSD radix sort'
     topics: [sorting-selection]
     difficulty: medium
     points: 30
     idea: 'Sort 32-bit unsigned integers with LSD radix sort, base 256.'
+    plan: true
   - slug: bucket-sort-floats
     title: 'Bucket sort'
     topics: [sorting-selection]
@@ -239,12 +254,14 @@ problems:
     difficulty: hard
     points: 60
     idea: 'Select the k-th smallest in worst-case linear time with median of medians.'
+    plan: true
   - slug: external-sort-sim
     title: 'Sort in passes'
     topics: [sorting-selection]
     difficulty: hard
     points: 55
     idea: 'Sort with limited memory by forming sorted runs and merging them, reporting the passes.'
+    plan: true
   - slug: introsort-depth
     title: 'Quicksort with a depth limit'
     topics: [sorting-selection]
@@ -264,12 +281,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Print the keys visited when searching a BST.'
+    plan: true
   - slug: bst-floor
     title: 'Floor in a BST'
     topics: [bst-avl]
     difficulty: easy
     points: 15
     idea: 'Return the largest key at most x in a BST, or none.'
+    plan: true
   - slug: avl-height-check
     title: 'Is it balanced?'
     topics: [bst-avl]
@@ -294,18 +313,21 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Insert keys into an AVL tree, rebalancing, and print the final preorder.'
+    plan: true
   - slug: double-rotation
     title: 'Double rotation'
     topics: [bst-avl]
     difficulty: medium
     points: 30
     idea: 'Fix a left-right imbalance with a double rotation.'
+    plan: true
   - slug: bst-range-report
     title: 'Keys in a range'
     topics: [bst-avl]
     difficulty: medium
     points: 30
     idea: 'Print all keys in [a, b] in O(height + output).'
+    plan: true
   - slug: bst-rank
     title: 'Rank of a key'
     topics: [bst-avl]
@@ -342,12 +364,14 @@ problems:
     difficulty: hard
     points: 60
     idea: 'Delete keys from an AVL tree, rebalancing up to the root.'
+    plan: true
   - slug: avl-split
     title: 'Split a tree'
     topics: [bst-avl]
     difficulty: hard
     points: 65
     idea: 'Split an AVL tree into keys below and above x.'
+    plan: true
   - slug: order-statistic-tree
     title: 'Order statistics'
     topics: [bst-avl]
@@ -373,6 +397,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Given towers with fixed heights, print the nodes visited when searching for a key.'
+    plan: true
   - slug: skip-levels
     title: 'Count the levels'
     topics: [skip-lists]
@@ -391,12 +416,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Insert keys with given tower heights and print each level.'
+    plan: true
   - slug: skip-delete
     title: 'Skip list delete'
     topics: [skip-lists]
     difficulty: medium
     points: 30
     idea: 'Delete keys from a skip list and print the levels.'
+    plan: true
   - slug: skip-range
     title: 'Range in a skip list'
     topics: [skip-lists]
@@ -421,6 +448,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Merge two skip lists with given heights into one.'
+    plan: true
   - slug: skip-kth
     title: 'K-th key'
     topics: [skip-lists]
@@ -434,12 +462,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Count the nodes a standard trie needs for a set of words.'
+    plan: true
   - slug: trie-search
     title: 'Search a trie'
     topics: [tries]
     difficulty: easy
     points: 15
     idea: 'Decide whether words are in a trie built from a dictionary.'
+    plan: true
   - slug: trie-prefix-count
     title: 'Words with a prefix'
     topics: [tries]
@@ -464,12 +494,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Delete words from a trie, pruning nodes no longer needed.'
+    plan: true
   - slug: autocomplete
     title: 'Autocomplete'
     topics: [tries]
     difficulty: medium
     points: 35
     idea: 'Print the first three words in order for each typed prefix.'
+    plan: true
   - slug: compressed-trie-size
     title: 'Compressed trie'
     topics: [tries]
@@ -500,6 +532,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Build a pruned trie and report the depth of each leaf.'
+    plan: true
   - slug: suffix-trie-count
     title: 'Distinct substrings'
     topics: [tries]
@@ -519,12 +552,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Return the slot of each key under h(k) = k mod m.'
+    plan: true
   - slug: chaining-insert
     title: 'Hashing with chaining'
     topics: [hashing]
     difficulty: easy
     points: 15
     idea: 'Insert keys into a table with chaining and print each chain.'
+    plan: true
   - slug: linear-probe
     title: 'Linear probing'
     topics: [hashing]
@@ -555,18 +590,21 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Insert keys with double hashing and print the probe sequences.'
+    plan: true
   - slug: probe-delete
     title: 'Delete with tombstones'
     topics: [hashing]
     difficulty: medium
     points: 35
     idea: 'Support delete in open addressing with tombstones so searches still work.'
+    plan: true
   - slug: rehash-grow
     title: 'Rehash on growth'
     topics: [hashing]
     difficulty: medium
     points: 30
     idea: 'Double the table and rehash when the load factor passes a limit.'
+    plan: true
   - slug: cuckoo-insert
     title: 'Cuckoo hashing'
     topics: [hashing]
@@ -609,6 +647,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Count contiguous stretches of 10^6 integers that sum to zero.'
+    plan: true
   # range-search 14: 4/5/5
   - slug: points-in-box-scan
     title: 'Points in a box'
@@ -616,12 +655,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Count points inside query rectangles by scanning.'
+    plan: true
   - slug: quadtree-depth
     title: 'Quadtree depth'
     topics: [range-search]
     difficulty: easy
     points: 15
     idea: 'Build a quadtree over points in a square and return its depth.'
+    plan: true
   - slug: kd-split
     title: 'kd-tree splits'
     topics: [range-search]
@@ -640,18 +681,21 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Report points in a rectangle using a quadtree.'
+    plan: true
   - slug: kd-range
     title: 'kd-tree range query'
     topics: [range-search]
     difficulty: medium
     points: 35
     idea: 'Report points in a rectangle using a 2D kd-tree.'
+    plan: true
   - slug: range-tree-count
     title: 'Range tree counting'
     topics: [range-search]
     difficulty: medium
     points: 40
     idea: 'Count points in rectangles with a 2D range tree.'
+    plan: true
   - slug: nearest-kd
     title: 'Nearest neighbour'
     topics: [range-search]
@@ -670,6 +714,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Delete points from a kd-tree and keep queries correct.'
+    plan: true
   - slug: range-tree-report
     title: 'Range tree reporting'
     topics: [range-search]
@@ -701,6 +746,7 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Print every position where a pattern occurs, by brute force.'
+    plan: true
   - slug: karp-rabin-hash
     title: 'Rolling hash'
     topics: [string-matching]
@@ -713,6 +759,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Compute the KMP failure function of a pattern.'
+    plan: true
   - slug: last-occurrence
     title: 'Last occurrence table'
     topics: [string-matching]
@@ -731,18 +778,21 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Find all occurrences of a pattern in a long text in O(n + m).'
+    plan: true
   - slug: karp-rabin-search
     title: 'Karp-Rabin search'
     topics: [string-matching]
     difficulty: medium
     points: 30
     idea: 'Find all occurrences with Karp-Rabin, verifying hash matches.'
+    plan: true
   - slug: boyer-moore-bad-char
     title: 'Boyer-Moore search'
     topics: [string-matching]
     difficulty: medium
     points: 35
     idea: 'Search with the bad-character rule and report comparisons.'
+    plan: true
   - slug: z-array
     title: 'Z-array'
     topics: [string-matching]
@@ -773,6 +823,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Build the suffix array of a string by sorting suffixes.'
+    plan: true
   - slug: lcp-array
     title: 'Longest common prefixes'
     topics: [string-matching]
@@ -798,12 +849,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Run-length encode a bit string, starting with the first bit.'
+    plan: true
   - slug: run-length-decode
     title: 'Decode runs'
     topics: [compression]
     difficulty: easy
     points: 10
     idea: 'Decode a run-length encoded bit string.'
+    plan: true
   - slug: move-to-front
     title: 'Move to front'
     topics: [compression]
@@ -834,18 +887,21 @@ problems:
     difficulty: medium
     points: 35
     idea: "Build a Huffman tree with fixed tie-breaking and print each character's code."
+    plan: true
   - slug: lzw-encode
     title: 'LZW encode'
     topics: [compression]
     difficulty: medium
     points: 35
     idea: 'Encode a string with LZW starting from a given dictionary.'
+    plan: true
   - slug: lzw-decode
     title: 'LZW decode'
     topics: [compression]
     difficulty: medium
     points: 40
     idea: 'Decode LZW codes, including the code-not-yet-in-dictionary case.'
+    plan: true
   - slug: bwt-decode
     title: 'Invert the BWT'
     topics: [compression]
@@ -864,6 +920,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Decode a bit stream with a given Huffman tree and report trailing bits.'
+    plan: true
   - slug: bwt-mtf-rle
     title: 'Compression pipeline'
     topics: [compression]
@@ -883,6 +940,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Count the blocks read to find keys in a given B-tree.'
+    plan: true
   - slug: btree-min-keys
     title: 'B-tree capacity'
     topics: [external-memory]
@@ -895,6 +953,7 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Insert keys into a B-tree of order m, splitting nodes, and print the levels.'
+    plan: true
   - slug: multiway-merge-reads
     title: 'Multiway merge'
     topics: [external-memory]
@@ -913,3 +972,4 @@ problems:
     difficulty: hard
     points: 55
     idea: "Simulate an external mergesort with M memory and B blocks and report each pass's reads and writes."
+    plan: true

@@ -3,7 +3,7 @@
  * sync, the API and the UI all agree on what exists.
  *
  * Topic ids are unique within a course (not across courses). `target` is how many problems
- * should have that topic as their primary one; each course's targets add up to 150.
+ * should have that topic as their primary one; each course's targets add up to COURSE_SIZE (60).
  */
 import type { Difficulty } from './problems.ts';
 import type { LanguageLevel } from './languages.ts';
@@ -45,18 +45,18 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     family: 'racket',
     memoryChecks: false,
     topics: [
-      t('functions', 'Functions and conditionals', 12),
-      t('lists', 'Lists', 16),
-      t('natural-numbers', 'Natural numbers', 12),
-      t('nested-lists', 'Nested lists', 14),
-      t('recursion-patterns', 'Recursion patterns', 14),
-      t('structures', 'Structures', 12),
-      t('binary-trees', 'Binary trees', 14),
-      t('general-trees', 'General trees', 12),
-      t('local', 'Local definitions', 10),
-      t('functional-abstraction', 'Functional abstraction', 18),
-      t('generative-recursion', 'Generative recursion', 9),
-      t('graphs', 'Graphs', 7),
+      t('functions', 'Functions and conditionals', 4),
+      t('lists', 'Lists', 5),
+      t('natural-numbers', 'Natural numbers', 4),
+      t('nested-lists', 'Nested lists', 5),
+      t('recursion-patterns', 'Recursion patterns', 5),
+      t('structures', 'Structures', 6),
+      t('binary-trees', 'Binary trees', 5),
+      t('general-trees', 'General trees', 4),
+      t('local', 'Local definitions', 5),
+      t('functional-abstraction', 'Functional abstraction', 11),
+      t('generative-recursion', 'Generative recursion', 3),
+      t('graphs', 'Graphs', 3),
     ],
   },
   {
@@ -66,18 +66,18 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     family: 'c',
     memoryChecks: true,
     topics: [
-      t('c-basics', 'C basics', 14),
-      t('imperative-c', 'Imperative C', 16),
-      t('memory-model', 'Memory model', 8),
-      t('pointers', 'Pointers', 14),
-      t('modularization', 'Modularization', 8),
-      t('arrays', 'Arrays', 20),
-      t('efficiency', 'Efficiency', 12),
-      t('strings', 'Strings', 14),
-      t('dynamic-memory', 'Dynamic memory', 14),
-      t('linked-lists', 'Linked lists', 14),
-      t('trees', 'Trees', 8),
-      t('adts', 'Abstract data types', 8),
+      t('c-basics', 'C basics', 6),
+      t('imperative-c', 'Imperative C', 6),
+      t('memory-model', 'Memory model', 3),
+      t('pointers', 'Pointers', 6),
+      t('modularization', 'Modularization', 3),
+      t('arrays', 'Arrays', 8),
+      t('efficiency', 'Efficiency', 5),
+      t('strings', 'Strings', 5),
+      t('dynamic-memory', 'Dynamic memory', 5),
+      t('linked-lists', 'Linked lists', 5),
+      t('trees', 'Trees', 4),
+      t('adts', 'Abstract data types', 4),
     ],
   },
   {
@@ -87,18 +87,18 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     family: 'cpp',
     memoryChecks: true,
     topics: [
-      t('cpp-basics', 'C++ basics', 16),
-      t('classes', 'Classes', 16),
-      t('big-five', 'The Big Five', 14),
-      t('operator-overloading', 'Operator overloading', 10),
-      t('encapsulation', 'Encapsulation', 10),
-      t('inheritance', 'Inheritance', 18),
-      t('templates', 'Templates', 10),
-      t('stl', 'The STL', 14),
-      t('exceptions', 'Exceptions', 10),
-      t('raii', 'RAII and smart pointers', 12),
-      t('design-patterns', 'Design patterns', 14),
-      t('coupling', 'Coupling and cohesion', 6),
+      t('cpp-basics', 'C++ basics', 6),
+      t('classes', 'Classes', 6),
+      t('big-five', 'The Big Five', 6),
+      t('operator-overloading', 'Operator overloading', 4),
+      t('encapsulation', 'Encapsulation', 4),
+      t('inheritance', 'Inheritance', 7),
+      t('templates', 'Templates', 4),
+      t('stl', 'The STL', 5),
+      t('exceptions', 'Exceptions', 4),
+      t('raii', 'RAII and smart pointers', 5),
+      t('design-patterns', 'Design patterns', 6),
+      t('coupling', 'Coupling and cohesion', 3),
     ],
   },
   {
@@ -108,17 +108,17 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     family: 'cpp',
     memoryChecks: false,
     topics: [
-      t('asymptotic-analysis', 'Asymptotic analysis', 8),
-      t('priority-queues', 'Priority queues', 14),
-      t('sorting-selection', 'Sorting and selection', 20),
-      t('bst-avl', 'BSTs and AVL trees', 18),
-      t('skip-lists', 'Skip lists', 10),
-      t('tries', 'Tries', 14),
-      t('hashing', 'Hashing', 16),
-      t('range-search', 'Range search', 14),
-      t('string-matching', 'String matching', 16),
-      t('compression', 'Compression', 14),
-      t('external-memory', 'External memory', 6),
+      t('asymptotic-analysis', 'Asymptotic analysis', 3),
+      t('priority-queues', 'Priority queues', 6),
+      t('sorting-selection', 'Sorting and selection', 8),
+      t('bst-avl', 'BSTs and AVL trees', 7),
+      t('skip-lists', 'Skip lists', 4),
+      t('tries', 'Tries', 5),
+      t('hashing', 'Hashing', 6),
+      t('range-search', 'Range search', 6),
+      t('string-matching', 'String matching', 6),
+      t('compression', 'Compression', 6),
+      t('external-memory', 'External memory', 3),
     ],
   },
   {
@@ -128,17 +128,17 @@ export const COURSES: readonly (Course & { id: CourseId })[] = [
     family: 'cpp',
     memoryChecks: false,
     topics: [
-      t('recurrences', 'Recurrences', 8),
-      t('divide-and-conquer', 'Divide and conquer', 20),
-      t('graph-traversal', 'Graph traversal', 18),
-      t('directed-graphs', 'Directed graphs', 14),
-      t('greedy', 'Greedy algorithms', 16),
-      t('shortest-paths', 'Shortest paths', 14),
-      t('spanning-trees', 'Spanning trees', 10),
-      t('dynamic-programming', 'Dynamic programming', 22),
-      t('dp-trees-graphs', 'DP on trees and graphs', 10),
-      t('network-flow', 'Network flow', 12),
-      t('np-completeness', 'NP-completeness', 6),
+      t('recurrences', 'Recurrences', 3),
+      t('divide-and-conquer', 'Divide and conquer', 8),
+      t('graph-traversal', 'Graph traversal', 7),
+      t('directed-graphs', 'Directed graphs', 6),
+      t('greedy', 'Greedy algorithms', 6),
+      t('shortest-paths', 'Shortest paths', 6),
+      t('spanning-trees', 'Spanning trees', 4),
+      t('dynamic-programming', 'Dynamic programming', 9),
+      t('dp-trees-graphs', 'DP on trees and graphs', 4),
+      t('network-flow', 'Network flow', 4),
+      t('np-completeness', 'NP-completeness', 3),
     ],
   },
 ];
@@ -178,15 +178,18 @@ export const POINT_BANDS: Record<Difficulty, { min: number; max: number }> = {
   hard: { min: 50, max: 100 },
 };
 
-/** How many problems of each difficulty a finished course has (out of 150). */
+/** How many problems of each difficulty a finished course has (out of COURSE_SIZE). */
 export const DIFFICULTY_TARGETS: Record<Difficulty, number> = {
-  easy: 50,
-  medium: 65,
-  hard: 35,
+  easy: 20,
+  medium: 26,
+  hard: 14,
 };
 
-/** The size of a finished course. */
-export const COURSE_SIZE = 150;
+/**
+ * The size of a finished course: five or six problems per topic, enough to learn each idea, its
+ * edge cases and one problem that needs real insight, without padding.
+ */
+export const COURSE_SIZE = 60;
 
 /** Points must be a multiple of 5 inside the band for the difficulty. */
 export function pointsAllowed(difficulty: Difficulty, points: number): boolean {

@@ -205,6 +205,7 @@ describe('blueprintFindings', () => {
     difficulty: 'easy',
     points: 10,
     idea: 'A one-line idea for the problem.',
+    plan: true,
     ...over,
   });
 
@@ -219,11 +220,11 @@ describe('blueprintFindings', () => {
       ],
     };
     const found = blueprintFindings([bp], []);
-    expect(found).toContain('cs135: 4 rows; expected 150');
+    expect(found).toContain('cs135: 4 planned rows; expected 60');
     expect(found).toContain('cs135/a: slug also planned in cs135');
     expect(found).toContain('cs135/c: pointers is not a CS 135 topic');
     expect(found).toContain('cs135/d: 25 points is outside the easy band');
-    expect(found).toContain('cs135: lists has 3 rows; target 16');
+    expect(found).toContain('cs135: lists has 3 planned rows; target 5');
   });
 
   it('needs every existing problem to have a matching row', () => {
@@ -234,6 +235,13 @@ describe('blueprintFindings', () => {
     const found = blueprintFindings([bp], [problem(), problem({ slug: 'other' })]);
     expect(found).toContain('cs135/demo: topics or difficulty differ from its blueprint row');
     expect(found).toContain('cs135/other: exists but has no row in the blueprint');
+  });
+
+  it('counts only planned rows, and needs existing problems to be planned', () => {
+    const bp: Blueprint = { course: 'cs135', rows: [row('demo', { plan: false }), row('spare')] };
+    const found = blueprintFindings([bp], [problem()]);
+    expect(found).toContain('cs135: 1 planned rows; expected 60');
+    expect(found).toContain('cs135/demo: exists but its blueprint row is not planned');
   });
 });
 

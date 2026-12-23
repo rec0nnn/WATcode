@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildProfile,
   COURSE_IDS,
+  COURSE_SIZE,
   COURSES,
   DIFFICULTIES,
   isCourseTopic,
@@ -20,9 +21,9 @@ describe('courses', () => {
   });
 
   it.each(COURSES.map((c) => [c.id, c] as const))(
-    '%s: topic targets add up to 150 and ids are unique',
+    '%s: topic targets add up to COURSE_SIZE and ids are unique',
     (_, course) => {
-      expect(course.topics.reduce((sum, t) => sum + t.target, 0)).toBe(150);
+      expect(course.topics.reduce((sum, t) => sum + t.target, 0)).toBe(COURSE_SIZE);
       const ids = course.topics.map((t) => t.id);
       expect(new Set(ids).size).toBe(ids.length);
       for (const id of ids) expect(id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);

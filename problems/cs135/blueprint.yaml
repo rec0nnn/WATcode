@@ -39,6 +39,7 @@ problems:
     difficulty: easy
     points: 15
     idea: "Classify three side lengths as 'equilateral, 'isosceles, 'scalene or 'impossible."
+    plan: true
   - slug: middle-of-three
     title: 'Middle of three'
     topics: [functions]
@@ -51,12 +52,14 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Compute a parking charge from entry and exit times with a first-hour rate, hourly rate and a daily cap.'
+    plan: true
   - slug: rock-paper-scissors
     title: 'Who wins the round'
     topics: [functions]
     difficulty: medium
     points: 25
     idea: 'Decide the winner of a two-player hand game with five symbols and a cyclic beats relation.'
+    plan: true
   - slug: password-strength
     title: 'Password strength'
     topics: [functions]
@@ -75,6 +78,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Compute income tax across four marginal brackets given as constants, with a basic exemption.'
+    plan: true
   # lists 16: 6/7/3
   - slug: count-longer
     title: 'Count the long words'
@@ -82,12 +86,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Count the strings in a list longer than a given length.'
+    plan: true
   - slug: sum-positives
     title: 'Sum the positives'
     topics: [lists]
     difficulty: easy
     points: 10
     idea: 'Add up only the positive numbers in a list.'
+    plan: true
   - slug: all-even
     title: 'All even?'
     topics: [lists]
@@ -118,12 +124,14 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Collapse runs of equal adjacent items in a list to one item each.'
+    plan: true
   - slug: running-max
     title: 'Best so far'
     topics: [lists, recursion-patterns]
     difficulty: medium
     points: 30
     idea: 'Produce the list of running maxima of a list of numbers.'
+    plan: true
   - slug: index-of
     title: 'Position of an item'
     topics: [lists]
@@ -154,6 +162,7 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Find the second-largest distinct number in a list, or false when there is none.'
+    plan: true
   - slug: peaks
     title: 'Local peaks'
     topics: [lists]
@@ -179,12 +188,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Add the decimal digits of a natural number.'
+    plan: true
   - slug: count-divisors
     title: 'Count the divisors'
     topics: [natural-numbers]
     difficulty: easy
     points: 15
     idea: 'Count how many numbers from 1 to n divide n.'
+    plan: true
   - slug: countdown-list
     title: 'Countdown'
     topics: [natural-numbers]
@@ -209,12 +220,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Produce the binary representation of a natural number as a string.'
+    plan: true
   - slug: staircase-ways
     title: 'Climbing stairs'
     topics: [natural-numbers]
     difficulty: medium
     points: 30
     idea: 'Count the ways to climb n stairs taking one or two steps at a time.'
+    plan: true
   - slug: interval-squares
     title: 'Squares in a range'
     topics: [natural-numbers]
@@ -282,6 +295,7 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Turn the rows of a rectangular grid into its columns.'
+    plan: true
   - slug: update-assoc
     title: 'Update a phone book'
     topics: [nested-lists]
@@ -312,24 +326,28 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Multiply two matrices given as lists of rows, rejecting incompatible sizes with false.'
+    plan: true
   - slug: word-frequencies
     title: 'Word frequencies'
     topics: [nested-lists]
     difficulty: hard
     points: 55
     idea: 'Count each word in a list into an association list sorted by count, then alphabetically.'
+    plan: true
   - slug: spiral-order
     title: 'Spiral order'
     topics: [nested-lists]
     difficulty: hard
     points: 65
     idea: 'Produce the items of a grid in clockwise spiral order from the top-left.'
+    plan: true
   - slug: merge-assoc
     title: 'Merge inventories'
     topics: [nested-lists]
     difficulty: hard
     points: 60
     idea: 'Merge two sorted association lists of item counts, adding counts for shared keys.'
+    plan: true
   # recursion-patterns 14: 3/7/4
   - slug: merge-sorted
     title: 'Merge two sorted lists'
@@ -337,18 +355,21 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Merge two sorted lists of numbers into one sorted list.'
+    plan: true
   - slug: reverse-acc
     title: 'Reverse with an accumulator'
     topics: [recursion-patterns]
     difficulty: easy
     points: 10
     idea: 'Reverse a list in one pass using an accumulator.'
+    plan: true
   - slug: dot-product
     title: 'Dot product'
     topics: [recursion-patterns]
     difficulty: easy
     points: 15
     idea: 'Multiply two equal-length lists pairwise and add the products.'
+    plan: true
   - slug: max-acc
     title: 'Maximum with an accumulator'
     topics: [recursion-patterns]
@@ -397,12 +418,14 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Decide whether some contiguous stretch of a list of positive numbers adds up to a target.'
+    plan: true
   - slug: biggest-climb
     title: 'Biggest climb'
     topics: [recursion-patterns]
     difficulty: hard
     points: 50
     idea: 'Find the largest rise from an altitude to any later altitude on a trail, or 0 if it never climbs.'
+    plan: true
   - slug: balance-history
     title: 'Lowest balance'
     topics: [recursion-patterns]
@@ -422,18 +445,21 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Compute a fine for a late book structure from days overdue and a cap.'
+    plan: true
   - slug: point-in-rect
     title: 'Inside the box'
     topics: [structures, functions]
     difficulty: easy
     points: 15
     idea: 'Decide whether a point structure lies inside an axis-aligned rectangle structure.'
+    plan: true
   - slug: data-plan
     title: 'Phone plan bill'
     topics: [structures, functions]
     difficulty: easy
     points: 15
     idea: 'Compute a monthly bill from a plan structure and usage, with overage charges.'
+    plan: true
   - slug: midpoint
     title: 'Midpoint'
     topics: [structures]
@@ -452,12 +478,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Add minutes to a clock structure, wrapping past midnight.'
+    plan: true
   - slug: cart-total
     title: 'Shopping cart total'
     topics: [structures, lists]
     difficulty: medium
     points: 25
     idea: 'Total a list of item structures with quantities and a per-item discount.'
+    plan: true
   - slug: shape-area
     title: 'Area of a shape'
     topics: [structures]
@@ -476,6 +504,7 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Add two fraction structures and produce the result in lowest terms.'
+    plan: true
   - slug: vending-machine
     title: 'Vending machine'
     topics: [structures]
@@ -495,6 +524,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Produce the height of a binary tree.'
+    plan: true
   - slug: count-leaves
     title: 'Count the leaves'
     topics: [binary-trees]
@@ -513,12 +543,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Insert a key and value into a binary search tree.'
+    plan: true
   - slug: count-in-range
     title: 'Count keys in a range'
     topics: [binary-trees]
     difficulty: medium
     points: 35
     idea: 'Count BST keys within a range, skipping subtrees that cannot qualify.'
+    plan: true
   - slug: bst-min
     title: 'Smallest key'
     topics: [binary-trees]
@@ -549,12 +581,14 @@ problems:
     difficulty: hard
     points: 50
     idea: "Produce the list of 'left and 'right moves from the root to a key in a BST, or false."
+    plan: true
   - slug: valid-bst
     title: 'Is it a BST?'
     topics: [binary-trees]
     difficulty: hard
     points: 55
     idea: 'Decide whether a binary tree satisfies the BST ordering, using bounds.'
+    plan: true
   - slug: bst-delete
     title: 'Delete from a BST'
     topics: [binary-trees]
@@ -580,12 +614,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Count the people in an organisation tree.'
+    plan: true
   - slug: gt-depth
     title: 'Deepest branch'
     topics: [general-trees]
     difficulty: easy
     points: 15
     idea: 'Produce the depth of a tree whose nodes have a list of children.'
+    plan: true
   - slug: gt-count-leaves
     title: 'Leaves of a family tree'
     topics: [general-trees]
@@ -628,12 +664,14 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Remove every subtree whose root fails a test, keeping the root.'
+    plan: true
   - slug: xml-depth
     title: 'Nested tags'
     topics: [general-trees]
     difficulty: hard
     points: 60
     idea: 'Check that a tree of tag nodes never nests a tag inside itself, and report the deepest tag.'
+    plan: true
   - slug: largest-team
     title: 'Largest team'
     topics: [general-trees]
@@ -653,12 +691,14 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Produce the difference between the largest and smallest numbers.'
+    plan: true
   - slug: real-roots
     title: 'How many roots?'
     topics: [local, functions]
     difficulty: easy
     points: 10
     idea: 'Count the real roots of a quadratic using a named discriminant.'
+    plan: true
   - slug: distance-3d
     title: 'Distance in 3D'
     topics: [local]
@@ -677,12 +717,14 @@ problems:
     difficulty: medium
     points: 25
     idea: "Divide every number in a list by the list's maximum, computed once."
+    plan: true
   - slug: above-average
     title: 'Above average'
     topics: [local, lists]
     difficulty: medium
     points: 30
     idea: "Produce the numbers above the list's average."
+    plan: true
   - slug: closest-to-mean
     title: 'Closest to the mean'
     topics: [local]
@@ -701,6 +743,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Encode a list as a list of value and count pairs.'
+    plan: true
   - slug: median
     title: 'Median'
     topics: [local]
@@ -714,24 +757,28 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Apply a function to a value n times.'
+    plan: true
   - slug: count-if
     title: 'Count the matches'
     topics: [functional-abstraction, lists]
     difficulty: easy
     points: 10
     idea: 'Count the items of a list that satisfy a predicate.'
+    plan: true
   - slug: sum-odd-squares
     title: 'Sum of odd squares'
     topics: [functional-abstraction]
     difficulty: easy
     points: 10
     idea: 'Add the squares of the odd numbers using filter, map and foldr.'
+    plan: true
   - slug: sort-by-length
     title: 'Sort by length'
     topics: [functional-abstraction]
     difficulty: easy
     points: 10
     idea: 'Sort strings by length with a lambda comparison.'
+    plan: true
   - slug: any-match
     title: 'Any match?'
     topics: [functional-abstraction]
@@ -750,36 +797,42 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Find the item with the largest value of a measure function.'
+    plan: true
   - slug: repeat-until
     title: 'Repeat until done'
     topics: [functional-abstraction, generative-recursion]
     difficulty: medium
     points: 30
     idea: 'Apply a function until a predicate holds, producing the final value.'
+    plan: true
   - slug: pipeline
     title: 'Build a pipeline'
     topics: [functional-abstraction]
     difficulty: medium
     points: 30
     idea: 'Compose a list of functions into one.'
+    plan: true
   - slug: curry
     title: 'Curry a function'
     topics: [functional-abstraction]
     difficulty: medium
     points: 25
     idea: 'Turn a two-argument function into a function that takes one argument at a time.'
+    plan: true
   - slug: keep-all
     title: 'Pass every test'
     topics: [functional-abstraction, lists]
     difficulty: medium
     points: 35
     idea: 'Keep the items that satisfy every predicate in a list.'
+    plan: true
   - slug: derivative
     title: 'Numerical derivative'
     topics: [functional-abstraction]
     difficulty: medium
     points: 25
     idea: 'Produce an approximate derivative function from a function and a step.'
+    plan: true
   - slug: my-map-foldr
     title: 'Map with foldr'
     topics: [functional-abstraction]
@@ -792,6 +845,7 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Split a list into the items that pass a predicate and those that fail, in one foldr.'
+    plan: true
   - slug: group-adjacent
     title: 'Group by key'
     topics: [functional-abstraction]
@@ -823,6 +877,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Count the steps for the 3n+1 sequence to reach 1.'
+    plan: true
   - slug: gcd-euclid
     title: 'Greatest common divisor'
     topics: [generative-recursion]
@@ -841,6 +896,7 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Sort strings alphabetically with quicksort on the first item as pivot.'
+    plan: true
   - slug: bisection-root
     title: 'Find a root by halving'
     topics: [generative-recursion]
@@ -865,6 +921,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Split a list of characters into words at runs of spaces.'
+    plan: true
   - slug: integer-sqrt
     title: 'Integer square root'
     topics: [generative-recursion]
@@ -878,6 +935,7 @@ problems:
     difficulty: easy
     points: 10
     idea: "Look up a node's out-neighbours in an adjacency list."
+    plan: true
   - slug: count-edges
     title: 'Count the edges'
     topics: [graphs]
@@ -890,6 +948,7 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Produce the nodes reachable in exactly two steps, without duplicates.'
+    plan: true
   - slug: in-degree
     title: 'Who points here'
     topics: [graphs]
@@ -902,6 +961,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Find any path between two nodes of a directed graph with a visited list.'
+    plan: true
   - slug: has-cycle
     title: 'Is there a cycle?'
     topics: [graphs]

@@ -9,12 +9,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Return x limited to the closed range [lo, hi], where lo <= hi.'
+    plan: true
   - slug: sign-of-product
     title: 'Sign of a product'
     topics: [c-basics]
     difficulty: easy
     points: 10
     idea: 'Return -1, 0 or 1 for the sign of a*b without multiplying, so nothing overflows.'
+    plan: true
   - slug: round-fraction
     title: 'Round to nearest'
     topics: [c-basics]
@@ -51,18 +53,21 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Return the struct rect where two axis-aligned rectangles overlap, or an empty one.'
+    plan: true
   - slug: time-diff
     title: 'Seconds between times'
     topics: [c-basics]
     difficulty: medium
     points: 25
     idea: 'Given two struct time values on the same day, return the seconds between them in either order.'
+    plan: true
   - slug: sum-range-rec
     title: 'Sum of a range, recursively'
     topics: [c-basics]
     difficulty: medium
     points: 25
     idea: 'Return the sum of the integers from a to b recursively, in either order.'
+    plan: true
   - slug: fraction-simplify
     title: 'Simplest fraction'
     topics: [c-basics]
@@ -87,6 +92,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Print the moves that solve the towers puzzle for n discs, one per line.'
+    plan: true
   # imperative-c 16: 6/7/3
   - slug: input-stats
     title: 'Input statistics'
@@ -94,12 +100,14 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Read integers to the end of input and print the count, minimum and maximum.'
+    plan: true
   - slug: print-triangle
     title: 'Print a triangle'
     topics: [imperative-c]
     difficulty: easy
     points: 10
     idea: 'Print a right triangle of asterisks with n rows.'
+    plan: true
   - slug: sum-input
     title: 'Add up the input'
     topics: [imperative-c]
@@ -136,6 +144,7 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Read lines from input and print each with its line number, skipping blank lines.'
+    plan: true
   - slug: running-average
     title: 'Running average'
     topics: [imperative-c]
@@ -154,6 +163,7 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Read deposit and withdrawal commands and print the balance, refusing overdrafts.'
+    plan: true
   - slug: histogram-input
     title: 'Histogram'
     topics: [imperative-c]
@@ -172,12 +182,14 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Read a postfix expression of integers and operators and print its value or an error.'
+    plan: true
   - slug: run-commands
     title: 'Robot on a grid'
     topics: [imperative-c]
     difficulty: hard
     points: 50
     idea: 'Read movement commands for a robot on a bounded grid and print where it ends and how often it hit a wall.'
+    plan: true
   - slug: column-totals
     title: 'Spreadsheet column totals'
     topics: [imperative-c]
@@ -191,6 +203,7 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Write a function that returns how many times it has been called, using a static local.'
+    plan: true
   - slug: int-overflow-check
     title: 'Safe addition'
     topics: [memory-model]
@@ -215,6 +228,7 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Return increasing ids from a static counter, with a reset function and wraparound at a limit.'
+    plan: true
   - slug: safe-multiply
     title: 'Checked multiplication'
     topics: [memory-model]
@@ -233,6 +247,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Return an unsigned int with its bits in reverse order.'
+    plan: true
   # pointers 14: 5/6/3
   - slug: swap-ints
     title: 'Swap two ints'
@@ -240,12 +255,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Swap the values two pointers point to.'
+    plan: true
   - slug: min-max-out
     title: 'Minimum and maximum'
     topics: [pointers]
     difficulty: easy
     points: 15
     idea: 'Find the minimum and maximum of three ints through two output parameters.'
+    plan: true
   - slug: divmod
     title: 'Quotient and remainder'
     topics: [pointers]
@@ -270,18 +287,21 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Split a count of seconds into hours, minutes and seconds through pointers, validating each pointer.'
+    plan: true
   - slug: aliasing-add
     title: 'Add into either'
     topics: [pointers]
     difficulty: medium
     points: 30
     idea: 'Add two fractions into a third where the result pointer may alias an input.'
+    plan: true
   - slug: stats-struct
     title: 'Statistics into a struct'
     topics: [pointers]
     difficulty: medium
     points: 30
     idea: 'Fill a struct stats through a pointer with count, sum, minimum and maximum of an array.'
+    plan: true
   - slug: rotate-three
     title: 'Rotate three'
     topics: [pointers]
@@ -306,6 +326,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Follow next-index pointers in an array of structs and report where a cycle starts.'
+    plan: true
   - slug: bounding-box
     title: 'Bounding box'
     topics: [pointers]
@@ -325,6 +346,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Implement an opaque counter interface from support.h: create, increment, read and destroy.'
+    plan: true
   - slug: temperature-module
     title: 'Thermostat module'
     topics: [modularization]
@@ -337,6 +359,7 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Implement a fraction ADT interface with normalisation hidden behind accessors.'
+    plan: true
   - slug: stopwatch-module
     title: 'Stopwatch'
     topics: [modularization]
@@ -361,6 +384,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Implement a date interface with validation, adding days and comparing, keeping fields private.'
+    plan: true
   - slug: bank-module
     title: 'Account registry'
     topics: [modularization]
@@ -374,18 +398,21 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Return the length of the longest stretch of equal neighbouring elements.'
+    plan: true
   - slug: array-sum-range
     title: 'Sum of a slice'
     topics: [arrays]
     difficulty: easy
     points: 10
     idea: 'Return the sum of a[i..j) for valid indices.'
+    plan: true
   - slug: count-greater
     title: 'Count above a threshold'
     topics: [arrays]
     difficulty: easy
     points: 10
     idea: 'Count the elements of an array greater than a value.'
+    plan: true
   - slug: reverse-array
     title: 'Reverse in place'
     topics: [arrays]
@@ -416,18 +443,21 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Remove every copy of a value from an array in place and return the new length.'
+    plan: true
   - slug: dedupe-sorted
     title: 'Remove duplicates'
     topics: [arrays]
     difficulty: medium
     points: 25
     idea: 'Remove duplicates from a sorted array in place and return the new length.'
+    plan: true
   - slug: merge-arrays
     title: 'Merge sorted arrays'
     topics: [arrays]
     difficulty: medium
     points: 30
     idea: 'Merge two sorted arrays into an output array.'
+    plan: true
   - slug: selection-sort
     title: 'Selection sort'
     topics: [arrays]
@@ -470,12 +500,14 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Sort an array of 0s, 1s and 2s in one pass in place.'
+    plan: true
   - slug: majority-element
     title: 'Majority element'
     topics: [arrays]
     difficulty: hard
     points: 55
     idea: 'Find the element appearing more than half the time in linear time and constant space, or report none.'
+    plan: true
   - slug: matrix-rotate
     title: 'Rotate an image'
     topics: [arrays]
@@ -495,24 +527,28 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Return the index of a value in a sorted array, or -1, in logarithmic time.'
+    plan: true
   - slug: count-steps
     title: 'Count the comparisons'
     topics: [efficiency]
     difficulty: easy
     points: 20
     idea: 'Return how many comparisons linear search makes for each query, to compare with binary search.'
+    plan: true
   - slug: first-at-least
     title: 'First at least'
     topics: [efficiency]
     difficulty: medium
     points: 30
     idea: 'Return the index of the first element at least x in a sorted array in O(log n).'
+    plan: true
   - slug: count-occurrences-sorted
     title: 'Count in sorted data'
     topics: [efficiency]
     difficulty: medium
     points: 30
     idea: 'Count copies of a value in a sorted array of a million ints in O(log n).'
+    plan: true
   - slug: pair-sum-sorted
     title: 'Pair with a sum'
     topics: [efficiency]
@@ -537,6 +573,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Count the primes below n up to ten million with a sieve.'
+    plan: true
   - slug: rotated-search
     title: 'Search a rotated array'
     topics: [efficiency]
@@ -568,12 +605,14 @@ problems:
     difficulty: easy
     points: 10
     idea: 'Return the length of a null-terminated string without the library.'
+    plan: true
   - slug: count-vowels
     title: 'Count vowels'
     topics: [strings]
     difficulty: easy
     points: 10
     idea: 'Count the vowels in a string, either case.'
+    plan: true
   - slug: to-upper-inplace
     title: 'Shout'
     topics: [strings]
@@ -598,12 +637,14 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Decide whether a string reads the same both ways, ignoring case and non-letters.'
+    plan: true
   - slug: trim-spaces
     title: 'Trim spaces'
     topics: [strings]
     difficulty: medium
     points: 25
     idea: 'Remove leading and trailing spaces from a string in place.'
+    plan: true
   - slug: word-count-str
     title: 'Count words'
     topics: [strings]
@@ -634,6 +675,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Return the index of the first occurrence of one string in another, or -1.'
+    plan: true
   - slug: compress-str
     title: 'Compress repeats'
     topics: [strings]
@@ -653,12 +695,14 @@ problems:
     difficulty: easy
     points: 10
     idea: "Return a malloc'd array holding a, a+1, ..., b-1."
+    plan: true
   - slug: copy-array
     title: 'Copy an array'
     topics: [dynamic-memory]
     difficulty: easy
     points: 15
     idea: 'Return a newly allocated copy of an array.'
+    plan: true
   - slug: str-dup
     title: 'Duplicate a string'
     topics: [dynamic-memory]
@@ -677,12 +721,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Implement push for a struct with data, length and capacity that doubles with realloc.'
+    plan: true
   - slug: filter-alloc
     title: 'Filter into new memory'
     topics: [dynamic-memory]
     difficulty: medium
     points: 30
     idea: 'Return a new array of the elements above a threshold and its length, sized exactly.'
+    plan: true
   - slug: split-alloc
     title: 'Split on commas'
     topics: [dynamic-memory]
@@ -713,6 +759,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Implement append, append-int and finish for a string builder that grows by doubling.'
+    plan: true
   - slug: merge-owned
     title: 'Ownership hand-off'
     topics: [dynamic-memory]
@@ -738,18 +785,21 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Remove every node holding a value from a linked list, freeing each.'
+    plan: true
   - slug: list-length
     title: 'Length of a list'
     topics: [linked-lists]
     difficulty: easy
     points: 10
     idea: 'Return the number of nodes in a linked list.'
+    plan: true
   - slug: list-sum
     title: 'Sum a list'
     topics: [linked-lists]
     difficulty: easy
     points: 10
     idea: 'Return the sum of the values in a linked list.'
+    plan: true
   - slug: list-push-front
     title: 'Add to the front'
     topics: [linked-lists]
@@ -768,6 +818,7 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Reverse a linked list in place by relinking nodes.'
+    plan: true
   - slug: list-insert-sorted
     title: 'Insert in order'
     topics: [linked-lists]
@@ -798,6 +849,7 @@ problems:
     difficulty: hard
     points: 50
     idea: 'Merge two sorted lists by relinking their nodes, without allocating.'
+    plan: true
   - slug: list-split-alternate
     title: 'Deal into two'
     topics: [linked-lists]
@@ -823,6 +875,7 @@ problems:
     difficulty: easy
     points: 15
     idea: "Insert a key into a binary search tree of malloc'd nodes."
+    plan: true
   - slug: bst-c-count
     title: 'Count tree nodes'
     topics: [trees]
@@ -835,12 +888,14 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Return whether a key is in a BST, iteratively.'
+    plan: true
   - slug: bst-c-inorder
     title: 'Print in order'
     topics: [trees]
     difficulty: medium
     points: 30
     idea: "Print a BST's keys in increasing order, separated by spaces."
+    plan: true
   - slug: bst-c-height
     title: 'Height of a BST'
     topics: [trees]
@@ -865,6 +920,7 @@ problems:
     difficulty: hard
     points: 65
     idea: 'Delete a key from a BST, freeing the removed node.'
+    plan: true
   # adts 8: 2/4/2
   - slug: stack-array
     title: 'Array stack'
@@ -872,6 +928,7 @@ problems:
     difficulty: easy
     points: 15
     idea: 'Implement a fixed-capacity stack of ints with push, pop and peek.'
+    plan: true
   - slug: generic-max
     title: 'Generic maximum'
     topics: [adts]
@@ -884,12 +941,14 @@ problems:
     difficulty: medium
     points: 30
     idea: 'Implement a queue of ints in a circular array with wraparound.'
+    plan: true
   - slug: generic-sort
     title: 'Generic sort'
     topics: [adts]
     difficulty: medium
     points: 35
     idea: 'Sort an array of any element type with insertion sort, given a size and comparison function.'
+    plan: true
   - slug: dict-array
     title: 'Small dictionary'
     topics: [adts]
@@ -908,6 +967,7 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Implement a growable stack of void pointers that never frees what it stores.'
+    plan: true
   - slug: hash-dict
     title: 'Hash dictionary'
     topics: [adts]

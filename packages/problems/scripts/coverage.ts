@@ -6,7 +6,7 @@
  */
 import { parseArgs } from 'node:util';
 import { COURSE_SIZE, COURSES, DIFFICULTIES, DIFFICULTY_TARGETS, isCourseId } from '@rp/shared';
-import { loadBlueprints, loadProblems, tally } from '../src/index.ts';
+import { loadBlueprints, loadProblems, plannedRows, tally } from '../src/index.ts';
 
 const { values } = parseArgs({ options: { course: { type: 'string' } } });
 if (values.course !== undefined && !isCourseId(values.course)) {
@@ -34,10 +34,10 @@ for (const course of COURSES) {
     console.log('  no blueprint yet');
   } else {
     const slugs = new Set(written.map((p) => p.slug));
-    const unwritten = blueprint.rows.filter((r) => !slugs.has(r.slug));
+    const unwritten = plannedRows(blueprint).filter((r) => !slugs.has(r.slug));
     const offPlan = written.filter((p) => !blueprint.rows.some((r) => r.slug === p.slug));
     console.log(
-      `  blueprint: ${String(unwritten.length)} of ${String(blueprint.rows.length)} rows unwritten`,
+      `  blueprint: ${String(unwritten.length)} of ${String(plannedRows(blueprint).length)} planned rows unwritten`,
     );
     if (offPlan.length > 0) {
       console.log(`  not in the blueprint: ${offPlan.map((p) => p.slug).join(', ')}`);
