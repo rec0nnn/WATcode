@@ -23,6 +23,8 @@ export type Credentials = z.infer<typeof credentialsSchema>;
 /** The signed-in user, as the browser sees them. */
 export interface AuthUser {
   username: string;
+  /** Appear on the public leaderboard. On by default; sign-up says so. */
+  showOnLeaderboard: boolean;
 }
 
 /** GET /api/auth/me: always 200, with null when signed out. */

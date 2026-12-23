@@ -1,26 +1,5 @@
+import type { CourseId } from './courses.ts';
 import type { LanguageLevel } from './languages.ts';
-
-/** Topics, in the order a course would teach them. */
-export const TOPICS = [
-  'recursion',
-  'lists',
-  'structures',
-  'trees',
-  'higher-order-functions',
-  'local',
-  'lambda',
-] as const;
-export type Topic = (typeof TOPICS)[number];
-
-export const TOPIC_LABELS: Record<Topic, string> = {
-  recursion: 'Recursion',
-  lists: 'Lists',
-  structures: 'Structures',
-  trees: 'Trees',
-  'higher-order-functions': 'Higher-order functions',
-  local: 'Local definitions',
-  lambda: 'Lambda',
-};
 
 export const DIFFICULTIES = ['easy', 'medium', 'hard'] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
@@ -29,8 +8,11 @@ export type Difficulty = (typeof DIFFICULTIES)[number];
 export interface ProblemSummary {
   slug: string;
   title: string;
-  topic: Topic;
+  course: CourseId;
+  /** One to three topic ids from the course; the first is the primary topic. */
+  topics: string[];
   difficulty: Difficulty;
+  points: number;
   language: LanguageLevel;
 }
 
