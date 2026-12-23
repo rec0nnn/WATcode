@@ -31,6 +31,8 @@ const LANGUAGE_SHORT: Record<LanguageLevel, string> = {
   'bsl+': 'BSL+',
   isl: 'ISL',
   'isl+': 'ISL+',
+  c: 'C',
+  cpp: 'C++',
 };
 
 const DIFFICULTY_LABELS: Record<Difficulty, string> = {

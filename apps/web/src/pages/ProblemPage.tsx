@@ -89,14 +89,42 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
         <div className="markdown">
           <Markdown>{problem.descriptionMd}</Markdown>
         </div>
+        {problem.supportCode !== undefined && (
+          <details className="support">
+            <summary>support.h (given, already included)</summary>
+            <pre>
+              <code>{problem.supportCode}</code>
+            </pre>
+          </details>
+        )}
         <h2>Examples</h2>
         <ul className="examples">
           {problem.examples.map((e) => (
             <li key={e.name}>
               <span className="muted">{e.name}</span>
-              <pre>
-                <code>{e.check}</code>
-              </pre>
+              {'check' in e ? (
+                <pre>
+                  <code>{e.check}</code>
+                </pre>
+              ) : (
+                <>
+                  <pre>
+                    <code>{e.call}</code>
+                  </pre>
+                  {e.stdin !== undefined && (
+                    <>
+                      <span className="muted">with input</span>
+                      <pre>
+                        <code>{e.stdin}</code>
+                      </pre>
+                    </>
+                  )}
+                  <span className="muted">prints</span>
+                  <pre>
+                    <code>{e.expected}</code>
+                  </pre>
+                </>
+              )}
             </li>
           ))}
         </ul>

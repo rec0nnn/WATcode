@@ -1021,3 +1021,12 @@ a.button.primary.small {
 .bar.hard span {
   background: var(--bad);
 }
+
+.support {
+  margin: 0.75rem 0;
+}
+
+.support summary {
+  cursor: pointer;
+  color: var(--muted);
+}

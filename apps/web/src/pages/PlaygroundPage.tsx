@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LANGUAGE_LABELS, LANGUAGE_LEVELS, type LanguageLevel } from '@rp/shared';
+import { LANGUAGE_LABELS, RACKET_LEVELS, type LanguageLevel } from '@rp/shared';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { RunPanel } from '../components/RunPanel.tsx';
 import { SignInPrompt } from '../components/SignInPrompt.tsx';
@@ -51,7 +51,7 @@ export function PlaygroundPage() {
                 setLanguage(e.target.value as LanguageLevel);
               }}
             >
-              {LANGUAGE_LEVELS.map((l) => (
+              {RACKET_LEVELS.map((l) => (
                 <option key={l} value={l}>
                   {LANGUAGE_LABELS[l]}
                 </option>
