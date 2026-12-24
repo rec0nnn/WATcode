@@ -25,9 +25,9 @@ char *s = builder_finish(&b);    // => "room 101"
 free(s);
 ```
 
-The builder always keeps room for a terminator after the text, so `cap` must be at least
-`len + 1`. When an addition needs more room than that, `cap` becomes 8 if it was 0, and is then
-doubled until the text fits. That is why the example has a `cap` of 16: 8 characters and a
+Once a builder holds text, it keeps room for a terminator after it, so `cap` is at least
+`len + 1`. When the text and its terminator would not fit after an addition, `cap` becomes 8 if it
+was 0, and is then doubled until they do. That is why the example has a `cap` of 16: 8 characters and a
 terminator need 9. `cap` changes at no other time, and adding an empty string changes nothing at
 all.
 

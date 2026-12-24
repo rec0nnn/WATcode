@@ -1,5 +1,5 @@
 ---
-title: Count the comparisons
+title: Count the steps
 difficulty: easy
 language: c
 topics: [efficiency]

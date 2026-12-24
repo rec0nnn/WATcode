@@ -529,11 +529,11 @@ problems:
     idea: 'Return the index of a value in a sorted array, or -1, in logarithmic time.'
     plan: true
   - slug: count-steps
-    title: 'Count the comparisons'
+    title: 'Count the steps'
     topics: [efficiency]
     difficulty: easy
     points: 20
-    idea: 'Return how many comparisons linear search makes for each query, to compare with binary search.'
+    idea: 'Return how many elements linear search and binary search each look at for a query.'
     plan: true
   - slug: first-at-least
     title: 'First at least'

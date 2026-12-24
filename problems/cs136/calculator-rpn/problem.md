@@ -19,7 +19,7 @@ input, and prints its value.
 calculate();   // => 40, since 20 - ((2 + 3) * -4) is 40
 ```
 
-The items are integers (some negative, like `-4`) and the operators `+`, `-`, `*` and `/`,
+The items are integers (some negative, like `-4`, but never written with a plus sign) and the operators `+`, `-`, `*` and `/`,
 separated by any whitespace. Division drops the fraction, as `/` does in C.
 
 Print `error` instead, and nothing else, if the expression has no value:

@@ -20,4 +20,5 @@ number_lines();
 
 A line is blank if it is empty or holds only spaces and tabs. Print every other line exactly as
 it is, spaces included. Lines have at most 1000 characters, the last line may end without a
-newline, and the input may be empty, in which case print nothing.
+newline (then it doesn't matter whether you print one), and the input may be empty, in which case
+print nothing.
