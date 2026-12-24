@@ -844,11 +844,11 @@ problems:
     points: 55
     idea: 'Print a negative cycle in a graph, or report none.'
   - slug: tree-rerooting
-    title: 'Distances from every vertex'
+    title: 'Walking totals for every hut'
     topics: [dp-trees-graphs]
     difficulty: hard
     points: 65
-    idea: 'Print, for every vertex, the sum of distances to all others with rerooting.'
+    idea: 'Huts in a weighted tree hold hikers; for every hut, return the total distance walked if all hikers meet there, with rerooting.'
     plan: true
   - slug: currency-arbitrage
     title: 'Arbitrage'

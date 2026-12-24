@@ -1,9 +1,9 @@
-#include <queue>
 #include <utility>
 #include <vector>
 #include "support.h"
 
-std::vector<long long> distance_sums(int n, const std::vector<Trail> &trails) {
+std::vector<long long> walking_totals(int n, const std::vector<int> &hikers,
+                                      const std::vector<Trail> &trails) {
   std::vector<std::vector<std::pair<int, int>>> adj(n);  // neighbour, length
   for (const Trail &t : trails) {
     adj[t.u].push_back({t.v, t.length});
@@ -26,20 +26,26 @@ std::vector<long long> distance_sums(int n, const std::vector<Trail> &trails) {
       order.push_back(w);
     }
   }
-  // Children come after their parents, so a backward pass is a post-order.
-  std::vector<long long> size(n, 1), down(n, 0);  // down[v]: distances from v into its subtree
+  // Children come after their parents, so a backward pass is a post-order. below[v] is the
+  // number of hikers in v's subtree, down[v] their total walk to v.
+  std::vector<long long> below(n), down(n, 0);
+  long long everyone = 0;
+  for (int v = 0; v < n; v++) {
+    below[v] = hikers[v];
+    everyone += hikers[v];
+  }
   for (int i = n - 1; i > 0; i--) {
     const int v = order[i], p = parent[v];
-    size[p] += size[v];
-    down[p] += down[v] + size[v] * up[v];
+    below[p] += below[v];
+    down[p] += down[v] + below[v] * up[v];
   }
-  // Moving the root from p to its child v brings size[v] huts closer by up[v] and takes the
-  // other n - size[v] farther.
-  std::vector<long long> sums(n);
-  sums[0] = down[0];
+  // Moving the meeting point from p to its child v saves up[v] for each of the below[v] hikers
+  // in v's subtree and costs up[v] for each of the others.
+  std::vector<long long> totals(n);
+  totals[0] = down[0];
   for (int i = 1; i < n; i++) {
     const int v = order[i];
-    sums[v] = sums[parent[v]] + (n - 2 * size[v]) * up[v];
+    totals[v] = totals[parent[v]] + (everyone - 2 * below[v]) * up[v];
   }
-  return sums;
+  return totals;
 }
