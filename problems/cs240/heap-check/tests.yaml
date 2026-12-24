@@ -1,0 +1,49 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'std::cout << first_heap_violation({9, 7, 8, 3, 8, 1}) << "\n";'
+    expected: '4'
+  - name: an empty array
+    kind: public
+    call: 'std::cout << first_heap_violation({}) << "\n";'
+    expected: '-1'
+  - name: a single value
+    kind: hidden
+    call: 'std::cout << first_heap_violation({-7}) << "\n";'
+    expected: '-1'
+  - name: all equal
+    kind: hidden
+    call: 'std::cout << first_heap_violation({4, 4, 4, 4, 4}) << "\n";'
+    expected: '-1'
+  - name: a heap with a small right child
+    kind: hidden
+    call: 'std::cout << first_heap_violation({10, 9, 2, 8, 7, 1, 1}) << "\n";'
+    expected: '-1'
+  - name: a right child too big
+    kind: hidden
+    call: 'std::cout << first_heap_violation({10, 1, 9, 0, 0, 12}) << "\n";'
+    expected: '5'
+  - name: negatives
+    kind: hidden
+    call: 'std::cout << first_heap_violation({-1, -5, -3, -2}) << "\n";'
+    expected: '3'
+  - name: the root is smaller
+    kind: hidden
+    call: 'std::cout << first_heap_violation({1, 2}) << "\n";'
+    expected: '1'
+  - name: a large heap
+    kind: hidden
+    call: |
+      std::vector<int> a(1000000);
+      for (int i = 0; i < 1000000; i++) a[i] = 1000000 - i;
+      a[777777] = a[388888];
+      std::cout << first_heap_violation(a) << "\n";
+    expected: '-1'
+  - name: a late violation
+    kind: hidden
+    call: |
+      std::vector<int> a(1000000);
+      for (int i = 0; i < 1000000; i++) a[i] = 1000000 - i;
+      a[999998] = 999999;
+      std::cout << first_heap_violation(a) << "\n";
+    expected: '999998'

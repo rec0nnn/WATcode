@@ -1,0 +1,54 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'print_suggestions(autocomplete({"care", "cat", "car", "dog", "card", "cart"}, {"car", "ca", "do", "x"}));'
+    expected: "car card care\ncar card care\ndog\n-"
+  - name: an empty dictionary
+    kind: public
+    call: 'print_suggestions(autocomplete({}, {"a", ""}));'
+    expected: "-\n-"
+  - name: words equal to the prefix
+    kind: hidden
+    call: 'print_suggestions(autocomplete({"tomato", "to", "top", "toast", "tom", "t"}, {"to", "tom", "t", "tox", "tomatoes"}));'
+    expected: "to toast tom\ntom tomato\nt to toast\n-\n-"
+  - name: repeated words
+    kind: hidden
+    call: 'print_suggestions(autocomplete({"pear", "plum", "pear", "pea", "plum"}, {"p", "pe", "pl", ""}));'
+    expected: "pea pear plum\npea pear\nplum\npea pear plum"
+  - name: the empty prefix
+    kind: hidden
+    call: 'print_suggestions(autocomplete({"b", "a", "c", "d"}, {""}));'
+    expected: 'a b c'
+  - name: no prefixes
+    kind: hidden
+    call: 'std::cout << autocomplete({"a", "b"}, {}).size() << "\n";'
+    expected: '0'
+  - name: a large dictionary
+    kind: hidden
+    call: |
+      unsigned long long seed = 240;
+      auto next = [&seed](unsigned m) {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        return static_cast<unsigned>((seed >> 33) % m);
+      };
+      std::vector<std::string> words(50000), prefixes(100000);
+      for (auto &w : words) {
+        const unsigned len = 1 + next(6);
+        for (unsigned i = 0; i < len; i++) w += static_cast<char>('a' + next(6));
+      }
+      for (auto &p : prefixes) {
+        const unsigned len = next(7);
+        for (unsigned i = 0; i < len; i++) p += static_cast<char>('a' + next(6));
+      }
+      long long total = 0;
+      unsigned long long hash = 0;
+      for (const auto &list : autocomplete(words, prefixes)) {
+        total += static_cast<long long>(list.size());
+        for (const auto &w : list) {
+          for (char c : w) hash = hash * 131 + static_cast<unsigned char>(c);
+          hash = hash * 131 + 1;
+        }
+        hash = hash * 131 + 2;
+      }
+      std::cout << total << " " << hash << "\n";
+    expected: '239780 10296701446954612973'

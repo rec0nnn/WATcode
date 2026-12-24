@@ -1,0 +1,33 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'std::cout << count_steps(4) << "\n";'
+    expected: '10'
+  - name: no loops at all
+    kind: public
+    call: 'std::cout << count_steps(0) << "\n";'
+    expected: '0'
+  - name: one and two
+    kind: hidden
+    call: 'std::cout << count_steps(1) << " " << count_steps(2) << "\n";'
+    expected: '0 1'
+  - name: three
+    kind: hidden
+    call: 'std::cout << count_steps(3) << "\n";'
+    expected: '4'
+  - name: a thousand
+    kind: hidden
+    call: 'std::cout << count_steps(1000) << "\n";'
+    expected: '166666500'
+  - name: a middling n
+    kind: hidden
+    call: 'std::cout << count_steps(123457) << "\n";'
+    expected: '313614336600256'
+  - name: just under the largest
+    kind: hidden
+    call: 'std::cout << count_steps(1999999) << "\n";'
+    expected: '1333331333334000000'
+  - name: the largest
+    kind: hidden
+    call: 'std::cout << count_steps(2000000) << "\n";'
+    expected: '1333333333333000000'

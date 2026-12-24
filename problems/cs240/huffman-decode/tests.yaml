@@ -1,0 +1,57 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'print_decoded(huffman_decode("*a**bc*de", {0x9D, 0xB5}, 12));'
+    expected: '"bead" 2'
+  - name: an empty stream
+    kind: public
+    call: 'print_decoded(huffman_decode("*xy", {}, 0));'
+    expected: '"" 0'
+  - name: two leaves and padding
+    kind: hidden
+    call: 'print_decoded(huffman_decode("*xy", {0xB7}, 5));'
+    expected: '"yxyyx" 0'
+  - name: whole bytes exactly
+    kind: hidden
+    call: 'print_decoded(huffman_decode("*a**bc*de", {0x9D, 0xB6}, 16));'
+    expected: '"beaddd" 0'
+  - name: a long unfinished codeword
+    kind: hidden
+    call: 'print_decoded(huffman_decode("*a*b*c*de", {0xFF, 0xE0}, 11));'
+    expected: '"ee" 3'
+  - name: spaces and punctuation as leaves
+    kind: hidden
+    call: 'print_decoded(huffman_decode("** 9*.A", {0x1B}, 8));'
+    expected: '" 9.A" 0'
+  - name: a single bit that finishes nothing
+    kind: hidden
+    call: 'print_decoded(huffman_decode("*a**bc*de", {0x80}, 1));'
+    expected: '"" 1'
+  - name: a deep tree and a long stream
+    kind: hidden
+    call: |
+      unsigned long long seed = 240;
+      std::vector<unsigned char> bytes(1000000);
+      for (unsigned char &b : bytes) {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        b = static_cast<unsigned char>(seed >> 40);
+      }
+      print_decoded_summary(huffman_decode("*a*b*c*d*e*f*g*h*i*j*k*l*m*n*o*p*q*r*s*t*u*v*w*x*yz", bytes, 7999997));
+    expected: '3999729 17461368017430663127 0'
+  - name: an uneven tree and a long stream
+    kind: hidden
+    call: |
+      unsigned long long seed = 135;
+      std::vector<unsigned char> bytes(1000000);
+      for (unsigned char &b : bytes) {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        b = static_cast<unsigned char>(seed >> 40);
+      }
+      print_decoded_summary(huffman_decode("*****a***b*c*de*f*ghi*jkl**mn*o*pq*r****st*uv*w*xy***z01**23*4**56*7*89", bytes, 8000000));
+    expected: '1947210 17640825249154365806 2'
+  - name: all ones down the deepest path
+    kind: hidden
+    call: |
+      std::vector<unsigned char> bytes(1000000, 0xFF);
+      print_decoded_summary(huffman_decode("*a*b*c*d*e*f*g*h*i*j*k*l*m*n*o*p*q*r*s*t*u*v*w*x*yz", bytes, 7999999));
+    expected: '319999 14856552479992862594 24'

@@ -1,0 +1,63 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'std::cout << kth_smallest({7, 2, 9, 2, 5}, 3) << "\n";'
+    expected: '5'
+  - name: one value
+    kind: public
+    call: 'std::cout << kth_smallest({-4}, 1) << "\n";'
+    expected: '-4'
+  - name: smallest and largest
+    kind: hidden
+    call: 'std::cout << kth_smallest({3, -1, 8, 0}, 1) << " " << kth_smallest({3, -1, 8, 0}, 4) << "\n";'
+    expected: '-1 8'
+  - name: repeats count separately
+    kind: hidden
+    call: 'std::cout << kth_smallest({5, 1, 5, 5, 1}, 2) << " " << kth_smallest({5, 1, 5, 5, 1}, 3) << "\n";'
+    expected: '1 5'
+  - name: extreme values
+    kind: hidden
+    call: 'std::cout << kth_smallest({1000000000, -1000000000, 0}, 2) << "\n";'
+    expected: '0'
+  - name: a million shuffled values
+    kind: hidden
+    call: |
+      unsigned long long seed = 240;
+      std::vector<int> v(1000000);
+      for (int &x : v) {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        x = static_cast<int>((seed >> 33) % 2000000001) - 1000000000;
+      }
+      std::cout << kth_smallest(v, 500000) << " " << kth_smallest(v, 1000000) << "\n";
+    expected: '-74106388 999998103'
+  - name: a million already sorted
+    kind: hidden
+    call: |
+      std::vector<int> v(1000000);
+      for (int i = 0; i < 1000000; i++) v[i] = 2 * i - 1000000;
+      std::cout << kth_smallest(v, 600000) << "\n";
+    expected: '199998'
+  - name: a million sorted backwards
+    kind: hidden
+    call: |
+      std::vector<int> v(1000000);
+      for (int i = 0; i < 1000000; i++) v[i] = 1000000 - i;
+      std::cout << kth_smallest(v, 400000) << "\n";
+    expected: '400000'
+  - name: a million equal values
+    kind: hidden
+    call: |
+      std::vector<int> v(1000000, 42);
+      std::cout << kth_smallest(v, 500000) << "\n";
+    expected: '42'
+  - name: a million small digits
+    kind: hidden
+    call: |
+      unsigned long long seed = 7;
+      std::vector<int> v(1000000);
+      for (int &x : v) {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        x = static_cast<int>((seed >> 33) % 10);
+      }
+      std::cout << kth_smallest(v, 654321) << "\n";
+    expected: '6'
