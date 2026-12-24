@@ -1,0 +1,29 @@
+tests:
+  - name: one negative
+    kind: public
+    call: 'printf("%d\n", sign_of_product(-3, 7));'
+    expected: '-1'
+  - name: both positive
+    kind: public
+    call: 'printf("%d\n", sign_of_product(4, 5));'
+    expected: '1'
+  - name: both negative
+    kind: hidden
+    call: 'printf("%d\n", sign_of_product(-2, -9));'
+    expected: '1'
+  - name: the second is negative
+    kind: hidden
+    call: 'printf("%d\n", sign_of_product(6, -1));'
+    expected: '-1'
+  - name: zero on either side
+    kind: hidden
+    call: 'printf("%d %d %d\n", sign_of_product(0, 5), sign_of_product(-5, 0), sign_of_product(0, 0));'
+    expected: '0 0 0'
+  - name: large values
+    kind: hidden
+    call: 'printf("%d %d\n", sign_of_product(2000000000, 2000000000), sign_of_product(-2000000000, 2000000000));'
+    expected: '1 -1'
+  - name: the extremes of int
+    kind: hidden
+    call: 'int min = -2147483647 - 1; printf("%d %d %d\n", sign_of_product(min, min), sign_of_product(min, 2147483647), sign_of_product(min, -1));'
+    expected: '1 -1 1'

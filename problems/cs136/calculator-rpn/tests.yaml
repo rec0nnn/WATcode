@@ -1,0 +1,71 @@
+tests:
+  - name: the worked example
+    kind: public
+    call: 'calculate();'
+    stdin: "20 2 3 + -4 * -\n"
+    expected: '40'
+  - name: too few operands
+    kind: public
+    call: 'calculate();'
+    stdin: "5 +\n"
+    expected: 'error'
+  - name: a single number
+    kind: hidden
+    call: 'calculate();'
+    stdin: '-17'
+    expected: '-17'
+  - name: subtraction order
+    kind: hidden
+    call: 'calculate();'
+    stdin: "7 2 - 3 *\n"
+    expected: '15'
+  - name: division order and rounding
+    kind: hidden
+    call: 'calculate();'
+    stdin: "17 5 / -17 5 / 100 * +\n"
+    expected: '-297'
+  - name: empty input
+    kind: hidden
+    call: 'calculate();'
+    stdin: ''
+    expected: 'error'
+  - name: numbers left over
+    kind: hidden
+    call: 'calculate();'
+    stdin: "1 2 3 +\n"
+    expected: 'error'
+  - name: division by zero
+    kind: hidden
+    call: 'calculate();'
+    stdin: "8 4 4 - /\n"
+    expected: 'error'
+  - name: zero divided by a number
+    kind: hidden
+    call: 'calculate();'
+    stdin: "0 -9 /\n"
+    expected: '0'
+  - name: an error before the end
+    kind: hidden
+    call: 'calculate();'
+    stdin: "1 * 2 3 +\n"
+    expected: 'error'
+  - name: only an operator
+    kind: hidden
+    call: 'calculate();'
+    stdin: "-\n"
+    expected: 'error'
+  - name: odd whitespace
+    kind: hidden
+    call: 'calculate();'
+    stdin: "  6\n\n7\t*   2 -"
+    expected: '40'
+  - name: the extremes of int
+    kind: hidden
+    call: 'calculate();'
+    stdin: "-2147483648 2147483647 +\n"
+    expected: '-1'
+  - name: many numbers waiting
+    kind: hidden
+    call: 'calculate();'
+    stdin: "1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + + +\n"
+    expected: '500'

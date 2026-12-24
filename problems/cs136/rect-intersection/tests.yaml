@@ -1,0 +1,41 @@
+tests:
+  - name: corners overlap
+    kind: public
+    call: 'struct rect a = {0, 0, 5, 4}; struct rect b = {3, 1, 6, 2}; print_rect(rect_overlap(a, b));'
+    expected: '3 1 2 2'
+  - name: far apart
+    kind: public
+    call: 'struct rect a = {0, 0, 2, 2}; struct rect b = {10, 10, 3, 3}; print_rect(rect_overlap(a, b));'
+    expected: '0 0 0 0'
+  - name: one inside the other
+    kind: hidden
+    call: 'struct rect a = {-10, -10, 30, 30}; struct rect b = {2, 3, 4, 5}; print_rect(rect_overlap(a, b)); print_rect(rect_overlap(b, a));'
+    expected: "2 3 4 5\n2 3 4 5"
+  - name: the same rectangle
+    kind: hidden
+    call: 'struct rect a = {-4, 7, 3, 2}; print_rect(rect_overlap(a, a));'
+    expected: '-4 7 3 2'
+  - name: touching along an edge
+    kind: hidden
+    call: 'struct rect a = {1, 1, 4, 4}; struct rect b = {5, 2, 3, 3}; struct rect c = {2, 5, 2, 2}; print_rect(rect_overlap(a, b)); print_rect(rect_overlap(c, a));'
+    expected: "0 0 0 0\n0 0 0 0"
+  - name: touching at a corner
+    kind: hidden
+    call: 'struct rect a = {1, 1, 4, 4}; struct rect b = {5, 5, 1, 1}; print_rect(rect_overlap(a, b));'
+    expected: '0 0 0 0'
+  - name: one above the other
+    kind: hidden
+    call: 'struct rect a = {0, 0, 6, 2}; struct rect b = {1, 9, 4, 2}; print_rect(rect_overlap(a, b));'
+    expected: '0 0 0 0'
+  - name: side by side
+    kind: hidden
+    call: 'struct rect a = {20, 0, 5, 8}; struct rect b = {1, 2, 4, 3}; print_rect(rect_overlap(a, b));'
+    expected: '0 0 0 0'
+  - name: a cross with negative corners
+    kind: hidden
+    call: 'struct rect a = {-6, -1, 12, 3}; struct rect b = {-2, -8, 3, 20}; print_rect(rect_overlap(a, b));'
+    expected: '-2 -1 3 3'
+  - name: the largest values
+    kind: hidden
+    call: 'struct rect a = {1000000, -1000000, 1000000, 1000000}; struct rect b = {999999, -999999, 1000000, 1000000}; print_rect(rect_overlap(a, b));'
+    expected: '1000000 -999999 999999 999999'
