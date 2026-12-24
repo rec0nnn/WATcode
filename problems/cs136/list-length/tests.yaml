@@ -1,0 +1,25 @@
+tests:
+  - name: three nodes
+    kind: public
+    call: 'struct node *l = list_of((int[]){7, 7, 2}, 3); printf("%d\n", list_length(l)); free_list(l);'
+    expected: '3'
+  - name: empty list
+    kind: public
+    call: 'printf("%d\n", list_length(NULL));'
+    expected: '0'
+  - name: one node
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){5}, 1); printf("%d\n", list_length(l)); free_list(l);'
+    expected: '1'
+  - name: zeros in the list
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){4, 0, 0, -1}, 4); printf("%d\n", list_length(l)); free_list(l);'
+    expected: '4'
+  - name: the rest of a list
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){1, 2, 3, 4, 5}, 5); printf("%d %d\n", list_length(l->next), list_length(l)); free_list(l);'
+    expected: '4 5'
+  - name: the list is unchanged
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){8, 6, 9}, 3); int n = list_length(l); print_list(l); printf("%d\n", n); free_list(l);'
+    expected: "8 6 9\n3"

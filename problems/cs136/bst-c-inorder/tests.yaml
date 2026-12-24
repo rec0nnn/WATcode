@@ -1,0 +1,33 @@
+tests:
+  - name: four keys
+    kind: public
+    call: 'struct bst_node *t = bst_of((int[]){50, 30, 70, 40}, 4); print_inorder(t); free_tree(t);'
+    expected: '30 40 50 70'
+  - name: empty tree
+    kind: public
+    call: 'print_inorder(NULL);'
+    expected: 'empty'
+  - name: a single key
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){-3}, 1); print_inorder(t); free_tree(t);'
+    expected: '-3'
+  - name: only right children
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){1, 2, 3, 4}, 4); print_inorder(t); free_tree(t);'
+    expected: '1 2 3 4'
+  - name: only left children
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){9, 7, 0, -7}, 4); print_inorder(t); free_tree(t);'
+    expected: '-7 0 7 9'
+  - name: a full tree
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){8, 4, 12, 2, 6, 10, 14, 1, 3, 5, 7, 9, 11, 13, 15}, 15); print_inorder(t); free_tree(t);'
+    expected: '1 2 3 4 5 6 7 8 9 10 11 12 13 14 15'
+  - name: zigzags
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){10, 90, 20, 80, 30, 70}, 6); print_inorder(t); free_tree(t);'
+    expected: '10 20 30 70 80 90'
+  - name: two trees on two lines
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){2, 1}, 2); struct bst_node *u = bst_of((int[]){5, 6}, 2); print_inorder(t); print_inorder(u); print_inorder(t); free_tree(t); free_tree(u);'
+    expected: "1 2\n5 6\n1 2"
