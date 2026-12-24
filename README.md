@@ -9,12 +9,11 @@ WATcode is an independent student project. It is not affiliated with or endorsed
 University of Waterloo. (It started as "Racket Practice", which is why the compose project,
 database and packages keep that name.)
 
-![A problem page: the statement and examples on the left, a solution and its passing tests on the right](docs/screenshot.jpg)
+![A CS 136 problem page: the statement and examples on the left, a C solution, its passing tests and the points it earned on the right](docs/screenshots/watcode/c-first-solve.jpg)
 
-> **Status:** 106 problems (CS 135 complete at 60; 13 each for CS 136 in C and CS 246 in C++,
-> 10 each for CS 240 and CS 341 in C++), graded against public and hidden tests. Course pages, points, a leaderboard per course,
-> and a Playground for Racket, C and C++. Every sandbox limit is enforced and tested, and the
-> worker pool recovers from crashes on its own. See [Roadmap](#roadmap).
+> **Status:** 106 of 300 planned problems. CS 135 is complete at 60; CS 136 and CS 246 have 13
+> each, CS 240 and CS 341 have 10 each. Course pages, points, overall and per-course leaderboards
+> and the Playground all work. See [Roadmap](#roadmap).
 
 ## Quick start
 
@@ -28,20 +27,21 @@ docker compose up --build
 Open <http://localhost:8080> and create an account (just a username and password: no email).
 Pick a problem, write a solution and press **Run** (or Ctrl+Enter). Each problem keeps your
 past submissions, and **Open** puts an old one back in the editor. The **Playground** runs any
-program in any teaching language, without a problem. Drafts are saved in the browser, so a
-refresh never loses work. Problems can be read without an account; running code needs one.
+program in a Racket teaching language, C or C++, without a problem. Drafts are saved in the
+browser, so a refresh never loses work. Problems can be read without an account; running code
+needs one.
 
-The editor indents like DrRacket: pressing Enter puts the cursor where the Racket style guide
-expects it (bodies of `define`/`lambda`/`local` indented 2, `cond` clauses and function
-arguments lined up), and **Format Document** (Shift+Alt+F) re-indents the whole program. The
-rules are a small, unit-tested module: `apps/web/src/editor/indent.ts`.
+For Racket, the editor indents like DrRacket: pressing Enter puts the cursor where the Racket
+style guide expects it (bodies of `define`/`lambda`/`local` indented 2, `cond` clauses and
+function arguments lined up), and **Format Document** (Shift+Alt+F) re-indents the whole program. The
+rules are a small, unit-tested module: `apps/web/src/editor/indent.ts`. C and C++ get brace
+indenting and bracket closing.
 
-Every problem is worth points, and a public leaderboard ranks people by them. The problem list
-can be filtered by topic, difficulty and (when signed in) solved status,
-searched by title, and sorted by any column. The filters live in the URL, so a filtered list
+Every problem is worth points, and a public leaderboard ranks people by them. Each course has its
+own page, where problems can be filtered by one or more topics; **Problems** searches every course
+at once. Both can be filtered by difficulty and (when signed in) solved status, searched by title,
+and sorted by title, topic, difficulty or points. The filters live in the URL, so a filtered list
 can be bookmarked or shared.
-
-![The problem list: topic chips, search, difficulty and status filters, a sortable table, and a progress card](docs/problem-list.jpg)
 
 ## Architecture
 
@@ -55,26 +55,29 @@ flowchart LR
   K -->|3. load code + tests,<br/>5. save result| PG
   K -->|containers only| P[docker-proxy]
   P --> D{{Docker}}
-  D -->|4. one per run| S[sandbox container<br/>Racket + htdp-lib]
+  D -->|4. one per run| S[sandbox container<br/>Racket, or gcc/g++]
   M[migrate<br/>runs once] -->|schema + problems/| PG
 ```
 
 1. The browser sends the code to `POST /api/runs`, naming a problem (or a language, for the
-   playground). The API checks the session cookie, validates the request, **stores a submission in Postgres**, queues only the
-   submission's id in Redis and immediately returns `202`.
+   playground). The API checks the session cookie, validates the request, **stores a submission in
+   Postgres**, queues only the submission's id in Redis and immediately returns `202`.
 2. A **worker** takes the job, loads the code and the problem's tests (hidden ones too) from
-   Postgres and starts a **fresh sandbox container**. It sends the run on the container's stdin
-   and reads one result line from its stdout. The container is always removed afterwards.
-3. Inside the container, a trusted **grading harness** (`sandbox/harness/runner.rkt`) runs the
-   program at its teaching-language level and runs every test with HtDP's own test engine, so
-   verdicts, printed values and error messages match DrRacket.
+   Postgres and starts a **fresh sandbox container** from the Racket or the C/C++ image.
+   It sends the run on the container's stdin and reads one result line from its stdout. The
+   container is always removed afterwards.
+3. Inside the container, a trusted grader runs the tests. For Racket, the **harness**
+   (`sandbox/harness/runner.rkt`) runs the program at its teaching-language level and every test
+   with HtDP's own test engine, so verdicts, printed values and error messages match DrRacket.
+   For C and C++, the **supervisor** (`sandbox-c/supervisor/supervisor.py`) compiles the program,
+   runs each test in its own process and compares what it printed.
 4. The worker strips hidden tests down to pass/fail and saves the result with the submission.
 5. The browser polls `GET /api/runs/:id` until the result is ready.
 
 **Why Postgres as the source of truth?** The queue job is only a doorbell carrying an id. Hidden
 tests and students' code never sit in Redis, results outlive the queue, and submission history
-(milestone 4) is a query rather than a new feature. Before the API or workers start, a one-shot
-`migrate` service applies the SQL migrations and syncs the problem bank into the database.
+is just a query. Before the API or workers start, a one-shot `migrate` service applies the SQL
+migrations and syncs the problem bank into the database.
 
 **Why a queue?** Running untrusted code is slow and can be hostile. The queue keeps the API
 responsive, absorbs bursts, caps how many runs happen at once, and lets workers scale on their
@@ -91,7 +94,7 @@ staring at a spinner, or leave containers running:
 | Our side fails (Docker, a DB blip)  | The job is retried up to 3 times with backoff, then the run is marked failed. A student's own failure (timeout, crash) is a result and is never retried                        |
 | A Docker call hangs                 | A per-job deadline (wall clock + 30 s) fails the job, freeing the slot for a retry                                                                                             |
 | A worker is killed mid-run          | Its job lock lapses after 30 s and another worker runs it again. A job that stalls twice is failed, in case it is what kills workers                                           |
-| A worker is stopped (deploy, scale) | It stops taking jobs and finishes the ones it has; compose allows 30 s, twice the longest run                                                                                  |
+| A worker is stopped (deploy, scale) | It stops taking jobs and finishes the ones it has; compose allows 75 s, and the longest run is 60 s                                                                            |
 | A container is abandoned            | Every minute, each worker removes sandbox containers older than any live run could be. Age, not ownership, so replicas never remove each other's live runs                     |
 | Redis loses a job                   | Every minute, a reaper fails submissions stuck in `queued`/`running` for 5+ minutes whose job is gone or dead. Postgres and the queue are checked against each other           |
 
@@ -101,12 +104,12 @@ checked end to end against the full compose stack.
 
 ## Problems
 
-106 problems so far, growing to 60 per course across five UW courses (CS 135, 136, 246, 240
-and 341): Racket for CS 135, C99 for CS 136 and C++20 for the rest. Each Racket problem uses the
-teaching language it is about (no `lambda` before ISL+, no list abbreviations in BSL). They
-practise the courses' topics but are never taken from any course's assignments, exams or notes;
-some resemble well-known exercises from LeetCode and elsewhere, written in our own words. Their topics live in one typed module,
-`packages/shared/src/courses.ts`.
+The plan is 60 problems for each of the five courses: Racket for CS 135, C99 for CS 136 and C++20
+for the rest. Each Racket problem uses the teaching language it is about (no `lambda` before ISL+,
+no list abbreviations in BSL). They practise the courses' topics but are never taken from any
+course's assignments, exams or notes; some resemble well-known exercises from LeetCode and
+elsewhere, written in our own words. The courses, their topics and the target counts live in one
+typed module, `packages/shared/src/courses.ts`.
 
 Problems are files in the repo, reviewed like code:
 
@@ -117,6 +120,7 @@ problems/<course>/<slug>/
   solution.<ext> the reference solution: checked in CI, never sent to the browser
   support.h      C and C++ only, optional: given types, helpers and prototypes (shown to students)
   tests.yaml     named tests, each public (shows expected/actual) or hidden (pass/fail only)
+  wrong/         believable wrong solutions that the hidden tests must catch
 ```
 
 A Racket test is one check form. A C or C++ test is code to run and the output it must print
@@ -133,6 +137,8 @@ CS 136 and CS 246 build with AddressSanitizer, LeakSanitizer and UBSan, so a lea
 free or a use after free fails the test with a plain sentence ("Memory leak: 24 bytes were
 never freed."). CS 240 and CS 341 build with plain `-O2`.
 
+The front matter of `problem.md`:
+
 ```yaml
 title: Directions to a key
 difficulty: hard
@@ -141,6 +147,8 @@ topics: [binary-trees, local] # 1 to 3 topics of the course; the first is the pr
 points: 50
 order: 4 # position within the primary topic
 ```
+
+A problem about efficiency also sets `efficiency: true`: a correct but slow solution must time out.
 
 Points are a multiple of 5 inside the band for the difficulty: **easy 10–20, medium 25–45,
 hard 50–100**. More points within a band mean more steps, more edge cases, or a tighter
@@ -152,6 +160,36 @@ from another course, points outside the band, a language from the wrong course, 
 slugs or test names, no hidden tests, and checks whose brackets don't balance. CI also **grades
 every problem in the real sandbox**. The reference solution must pass every test, and the
 starter code must run but fail at least one, so no problem can be solved by just pressing Run.
+
+### Adding a problem
+
+Each course has a `problems/<course>/blueprint.yaml`: a pool of distinct problem ideas with their
+topics, difficulty and points. The 60 rows marked `plan: true` are the course, and the rest are
+spares. Every problem needs a planned row that matches its front matter; the unit tests check this.
+
+1. Pick an unwritten planned row. `npm run problems:coverage` shows what is written against the
+   targets, by course, topic and difficulty.
+2. Copy an existing problem's folder and edit its files.
+3. Run `npm run problems:check -- --slug <slug>` until it passes. It needs both sandbox images
+   (see [Development](#development)).
+
+The next `docker compose up --build` syncs the problem into the database.
+
+`problems:check` is stricter than CI, which doesn't run it. On top of grading the reference
+solution and the starter, it requires:
+
+- at least two public and four hidden tests;
+- at least one file in `wrong/` (two for a hard problem), each of which runs and is caught by a
+  hidden test;
+- for an `efficiency` problem, a correct but slow `wrong/slow*` solution, and a reference that
+  still passes with a third of the time limit.
+
+| Command                                               | What it does                                                      |
+| ----------------------------------------------------- | ----------------------------------------------------------------- |
+| `npm run problems:check -- --course cs136`            | Check one course; also `--slug a,b`, `--changed` and `--jobs 4`   |
+| `npm run problems:coverage`                           | Written problems against the targets; also `--course cs136`       |
+| `npm run problems:show -- --slug <slug>`              | Print only what a student sees, for solving a problem blind       |
+| `npm run problems:try -- --slug <slug> --file <path>` | Grade an attempt like a submission; give the file's absolute path |
 
 ### Points and the leaderboard
 
@@ -166,19 +204,19 @@ first, then to the username. `GET /api/leaderboard?course=&page=` returns the ov
 one course's, 50 people per page. A signed-in viewer also gets their own row, even when it is
 off the page.
 
+![The leaderboard: overall and per-course tabs, with the signed-in user's own row highlighted](docs/screenshots/watcode/leaderboard-overall.jpg)
+
 Usernames appear on the board by default, and the sign-up page says so. "On leaderboard" at the
 top of the page hides yours (`PATCH /api/me/settings`). Hidden people never appear on anyone
 else's board, but they can still see where they would rank.
-
-To add a problem, copy an existing folder, edit the four files, and run the problem tests
-(see [Tests](#tests)). The next `docker compose up --build` syncs it into the database.
 
 ## Security design
 
 Every submission is treated as hostile. There are two independent layers, so one mistake
 doesn't expose the host.
 
-**Layer 1 — the container** (`packages/runner/src/container-spec.ts`):
+**Layer 1 — the container** (`packages/runner/src/container-spec.ts`). The numbers are for Racket;
+C and C++ get the same controls with the limits described below.
 
 | Threat               | Control                                                                 |
 | -------------------- | ----------------------------------------------------------------------- |
@@ -274,9 +312,9 @@ gets through; it can't learn or pass anything else.
 - **CSRF:** the cookie isn't sent on cross-site POSTs, the API refuses state-changing requests
   whose `Origin` (or `Sec-Fetch-Site`) is another site, and it accepts only JSON bodies, which an
   HTML form on another site can't send.
-- **Brute force:** sign-in is limited to 10 attempts a minute per IP. nginx overwrites
-  `X-Forwarded-For` and the API trusts exactly one proxy hop, so the limit can't be dodged by
-  sending a fake IP header.
+- **Brute force:** sign-in is limited to 10 attempts a minute per IP, and sign-up to 10 an hour.
+  nginx overwrites `X-Forwarded-For` and the API trusts exactly one proxy hop, so the limits can't
+  be dodged by sending a fake IP header.
 - **No username enumeration:** a wrong password and an unknown username get the same message,
   and an unknown username is still checked against a dummy hash, so they take the same time.
 
@@ -350,7 +388,7 @@ npm test
   proves the CPU quota (busy loops are throttled), the memory and swap caps, the open-file
   limit, the empty environment and the PID namespace.
 
-CI (GitHub Actions) runs all of it on every push.
+CI (GitHub Actions) runs all of it on every pull request and every push to `main`.
 
 ## Repository layout
 
@@ -365,24 +403,25 @@ packages/
   runner/     Docker sandbox driver + its unit and integration tests
   db/         Drizzle schema, SQL migrations and the data store
   problems/   loads and validates the problem bank
-problems/     the problems themselves, one folder each
+problems/     the problems themselves, one folder each, and a blueprint per course
 sandbox/
   Dockerfile  Racket + htdp-lib image, non-root
   harness/    the trusted grading harness (runner.rkt)
 sandbox-c/
   Dockerfile  gcc/g++ 14 with sanitizers, precompiled C++ headers, non-root
   supervisor/ the trusted C and C++ grader (supervisor.py) and its unit tests
-docs/         screenshots and design notes
+docs/         screenshots
 ```
 
 ## Roadmap
 
-1. ✅ Monorepo, Docker Compose stack, sandboxed hello world in the browser
-2. ✅ Problems in the database, problem list and problem pages, per-test results
+1. ✅ Monorepo, Docker Compose stack, sandboxed runs in the browser
+2. ✅ Problems in the database, problem pages, per-test results
 3. ✅ Worker pool hardening and the full limit test suite in CI
-4. ✅ Accounts (argon2 + session cookies), submission history, 35 original problems
-5. Polish: loading/error states, rate limiting, logging and metrics
-6. Deployment guide (single VPS), full security write-up
-
-No problem is taken from UW course assignments, exams or notes. Some resemble well-known
-exercises from LeetCode and elsewhere, written in our own words.
+4. ✅ Accounts (argon2 + session cookies) and submission history
+5. ✅ Five courses, points, solves and the leaderboard
+6. ✅ C and C++ sandbox with a trusted grading supervisor
+7. ✅ Blueprints, honesty checks and first problems for every course; CS 135 complete
+8. The other 194 problems: CS 136, CS 246, CS 240, then CS 341
+9. Polish: wider rate limiting, logging and metrics
+10. Deployment guide (single VPS), full security write-up
