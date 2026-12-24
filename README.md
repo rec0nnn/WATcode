@@ -1,5 +1,7 @@
 # WATcode
 
+[![CI](https://github.com/rec0nnn/WATcode/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rec0nnn/WATcode/actions/workflows/ci.yml)
+
 LeetCode-style practice for the University of Waterloo's core CS courses, in your browser. Every
 submission is graded by public and hidden tests in a throwaway, locked-down container, and solved
 problems earn points on a leaderboard.
@@ -21,7 +23,7 @@ database and packages keep that name.
 
 ## Quick start
 
-Requires [Docker](https://docs.docker.com/get-docker/).
+The only requirement is [Docker](https://docs.docker.com/get-docker/) with Compose.
 
 ```sh
 cp .env.example .env          # optional: defaults work for local use
@@ -29,7 +31,10 @@ docker compose up --build
 ```
 
 Open <http://localhost:8080>, create an account (username and password, no email), pick a problem
-and press **Run** (or Ctrl+Enter).
+and press **Run** (or Ctrl+Enter). `docker compose down` stops everything and keeps the data.
+
+Settings such as the port, the database password and the number of runs at once are listed in
+[`.env.example`](.env.example).
 
 ## Features
 
@@ -42,22 +47,83 @@ and press **Run** (or Ctrl+Enter).
 
 ![The CS 135 course page: topic chips, search, difficulty and status filters, a sortable table, and a progress card](docs/screenshots/course-page.png)
 
-![The leaderboard: overall and per-course tabs, with the signed-in user's own row highlighted](docs/screenshots/leaderboard-page.png)
-
 ## How it works
 
-The API stores each submission in Postgres and queues only its id. A worker runs the code in a
-fresh container with no network, a read-only filesystem, no privileges and hard limits on time,
-memory and processes. Hidden tests and reference solutions never reach the browser.
+```mermaid
+flowchart LR
+  B[Browser<br/>React + Monaco] -->|HTTP| W[web<br/>nginx]
+  W -->|/api| A[api<br/>Fastify]
+  A -->|1. store submission| PG[(postgres)]
+  A -->|2. queue its id| R[(redis<br/>BullMQ)]
+  R -->|job| K[worker xN]
+  K -->|3. load code + tests,<br/>5. save result| PG
+  K -->|containers only| P[docker-proxy]
+  P --> D{{Docker}}
+  D -->|4. one per run| S[sandbox container<br/>Racket, or gcc/g++]
+  M[migrate<br/>runs once] -->|schema + problems/| PG
+```
 
-- [Architecture](docs/architecture.md): diagram, the life of a submission, failure handling, tests
-- [Security](docs/security.md): the sandbox, the graders and accounts
-- [Problems](docs/problems.md): file formats, adding a problem, points and the leaderboard
+The API stores a submission in Postgres, queues its id and returns at once. A worker picks up the
+id, starts a fresh container, sends the code and tests to it on stdin and reads one result back.
+The browser polls until the result is saved.
+
+It is a TypeScript monorepo (npm workspaces): React and Monaco, Fastify, BullMQ, Drizzle, and zod at
+the boundaries. The two graders are written in Racket and Python.
+
+### Design decisions
+
+- **Postgres is the source of truth, and Redis only carries ids.** Code and hidden tests never sit
+  in the queue, and a lost job can be found by comparing the two.
+- **Only our failures are retried.** A Docker or database error is tried up to 3 times. A student's
+  timeout or crash is a result. If a worker dies mid-run, another one picks the job up.
+- **Points can't be counted twice.** A solve is one row per user and problem, written in the same
+  transaction as the result. Scores are computed by query, never stored.
+- **Each language family has its own grader.** Racket runs under HtDP's own test engine, so results
+  and error messages match DrRacket. C and C++ run under a supervisor that gives each test its own
+  process; CS 136 and CS 246 also get AddressSanitizer, LeakSanitizer and UBSan.
+
+More in [docs/architecture.md](docs/architecture.md), including every failure case and what the
+tests cover.
+
+### Security
+
+Every submission is treated as hostile code:
+
+- Its container has no network, no mounts, no capabilities, a non-root user and a read-only root
+  filesystem, with limits on time, CPU, memory, processes, files and output.
+- The worker reaches Docker through a filtering proxy that only allows container operations.
+- Hidden tests come back as pass or fail only. They and the reference solutions are never sent to
+  the browser. For C and C++, expected output stays in the supervisor's memory, where the
+  student's program can't read it.
+
+The integration tests attack this in real containers with fork bombs, memory bombs, forged results
+and more. One limit is known: a C or C++ submission written to attack the grader can skip its own
+leak check, though it still needs the right output. The full design is in
+[docs/security.md](docs/security.md).
+
+## Problems
+
+Problems are files, reviewed like code:
+
+```
+problems/<course>/<slug>/
+  problem.md     title, difficulty, topics and points, then the statement
+  starter.<ext>  what the student starts with
+  solution.<ext> the reference solution
+  support.h      C and C++ only, optional: given types and helpers
+  tests.yaml     public and hidden tests
+  wrong/         believable wrong solutions that the hidden tests must catch
+```
+
+CI grades every problem in the real sandbox: the solution must pass, and the starter must run but
+fail. To add one, pick an unwritten idea from the course's `blueprint.yaml`, copy an existing folder
+and run `npm run problems:check -- --slug <slug>`. The formats, points and checks are in
+[docs/problems.md](docs/problems.md).
 
 ## Development
 
-Requires Node 24+ and Docker. Redis and Postgres have no published ports in compose, so run your
-own:
+Requires Node 24+ and Docker. Node runs the TypeScript directly, so the services have no build
+step. Redis and Postgres have no published ports in compose, so run your own:
 
 ```sh
 npm install
@@ -68,6 +134,11 @@ docker run -d --name rp-postgres -p 127.0.0.1:5432:5432 \
   -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=racket_practice postgres:18-alpine
 echo "DATABASE_URL=postgres://postgres:dev@localhost:5432/racket_practice" >> .env
 npm run start -w @rp/migrate   # apply migrations and load the problem bank
+```
+
+Then start each of these in its own terminal:
+
+```sh
 npm run dev:api        # http://localhost:3000
 npm run dev:worker     # uses your local Docker
 npm run dev:web        # http://localhost:5173 (proxies /api to :3000)
@@ -86,8 +157,9 @@ npm run test:integration --workspace=@rp/problems   # grade every problem in the
 npm run problems:check -- --course cs136            # stricter checks on a course's problems
 ```
 
-The store and worker-pool tests are skipped unless these are set. The store tests wipe their
-database, so its name must end in `_test`:
+The integration tests need both sandbox images. The store and worker-pool tests are **skipped
+silently** unless these variables are set. The store tests wipe their database, so its name must end
+in `_test`:
 
 ```sh
 docker run --rm -d -p 127.0.0.1:54329:5432 -e POSTGRES_PASSWORD=test \
@@ -103,22 +175,18 @@ CI runs all of this except `problems:check` on every pull request and push to `m
 
 ```
 apps/
-  web/        React + Vite + Monaco front end, served by nginx
+  web/        React front end, served by nginx
   api/        Fastify REST API
-  worker/     BullMQ consumer that runs submissions in the sandbox
-  migrate/    one-shot job: database migrations + problem bank sync
+  worker/     runs submissions in the sandbox
+  migrate/    one-shot job: database migrations and problem bank sync
 packages/
-  shared/     zod schemas and types shared by every app (the API contract)
-  runner/     Docker sandbox driver + its unit and integration tests
-  db/         Drizzle schema, SQL migrations and the data store
-  problems/   loads and validates the problem bank
-problems/     the problems themselves, one folder each, and a blueprint per course
-sandbox/
-  Dockerfile  Racket + htdp-lib image, non-root
-  harness/    the trusted grading harness (runner.rkt)
-sandbox-c/
-  Dockerfile  gcc/g++ 14 with sanitizers, precompiled C++ headers, non-root
-  supervisor/ the trusted C and C++ grader (supervisor.py) and its unit tests
+  shared/     types and schemas shared by every app, plus the courses and topics
+  runner/     Docker sandbox driver and the hostile-code tests
+  db/         Drizzle schema, SQL migrations and queries
+  problems/   loads, validates and checks the problem bank
+problems/     the problems, and a blueprint of ideas per course
+sandbox/      Racket image and grading harness
+sandbox-c/    C and C++ image and grading supervisor
 docs/         design notes and screenshots
 ```
 

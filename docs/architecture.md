@@ -1,18 +1,6 @@
 # Architecture
 
-```mermaid
-flowchart LR
-  B[Browser<br/>React + Monaco] -->|HTTP| W[web<br/>nginx]
-  W -->|/api| A[api<br/>Fastify]
-  A -->|1. store submission| PG[(postgres)]
-  A -->|2. queue its id| R[(redis<br/>BullMQ)]
-  R -->|job| K[worker xN]
-  K -->|3. load code + tests,<br/>5. save result| PG
-  K -->|containers only| P[docker-proxy]
-  P --> D{{Docker}}
-  D -->|4. one per run| S[sandbox container<br/>Racket, or gcc/g++]
-  M[migrate<br/>runs once] -->|schema + problems/| PG
-```
+The diagram is in the [README](../README.md#how-it-works). Step by step:
 
 1. The browser sends the code to `POST /api/runs`, naming a problem (or a language, for the
    playground). The API checks the session cookie, validates the request, **stores a submission in

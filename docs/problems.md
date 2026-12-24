@@ -100,6 +100,8 @@ first, then to the username. `GET /api/leaderboard?course=&page=` returns the ov
 one course's, 50 people per page. A signed-in viewer also gets their own row, even when it is
 off the page.
 
+![The leaderboard: overall and per-course tabs, with the signed-in user's own row highlighted](screenshots/leaderboard-page.png)
+
 Usernames appear on the board by default, and the sign-up page says so. "On leaderboard" at the
 top of the page hides yours (`PATCH /api/me/settings`). Hidden people never appear on anyone
 else's board, but they can still see where they would rank.
