@@ -25,10 +25,11 @@ print_levels(list);
 //    0: 2 4 5 7 9
 ```
 
-The head is as tall as the tallest tower: when a new tower is taller, grow `head.next` first,
-so that the head starts the new levels. If `key` is already in the list, change nothing, even
-if `height` is different. Keys are between -10^9 and 10^9, heights between 1 and 30, and there
-are at most 2 * 10^5 inserts, so each insert must take the usual expected O(log n) steps.
+If `key` is already in the list, change nothing, even if `height` is different. Otherwise, the
+head is as tall as the tallest tower: when the new tower is taller, grow `head.next` before
+linking it in, so that the head starts the new levels. Keys are between -10^9 and 10^9, heights
+between 1 and 30, and there are at most 2 * 10^5 inserts, so each insert must take the usual
+expected O(log n) steps.
 
 Walk down from the top level, remembering on each level the last tower before `key`, then
 link the new tower in after those towers.
