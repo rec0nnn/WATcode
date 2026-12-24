@@ -136,7 +136,10 @@ describe('hostile submissions', () => {
   });
 
   it('output flood: stopped, output truncated at the limit', async () => {
-    const r = await run({ code: '(make-string 10000000 #\\a)' });
+    // 15 times the output limit, but small enough (about 4 MB as a Racket string) that printing
+    // it can never reach the memory limit first. With 10 million characters the printer's 40 MB
+    // copy sometimes hit the memory limit before the output cap, depending on GC timing.
+    const r = await run({ code: '(make-string 1000000 #\\a)' });
     expect(r.status).toBe('output_limit');
     expect(r.outputTruncated).toBe(true);
     expect(Buffer.byteLength(r.output)).toBeLessThanOrEqual(DEFAULT_LIMITS.outputBytes);
