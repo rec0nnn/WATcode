@@ -4,7 +4,7 @@ difficulty: hard
 language: isl
 topics: [graphs]
 points: 55
-order: 2
+order: 3
 ---
 
 A directed graph is stored as an adjacency list:
