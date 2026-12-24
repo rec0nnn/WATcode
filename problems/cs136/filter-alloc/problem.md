@@ -21,7 +21,8 @@ free(big);
 
 The new array must be **exactly** the right size: room for `*out_len` ints, no more. The tests
 measure the block with `block_bytes` from `support.h`. If no element is greater than `t` (or
-`len` is 0), set `*out_len` to 0 and return `NULL` without allocating. Don't change `a`.
+`len` is 0), set `*out_len` to 0 and return `NULL` without allocating. When `len` is 0, `a` may
+be `NULL`. Don't change `a`.
 
 The caller owns the new array and frees it; the tests check for leaks. Count the matches first,
 so you know how much to allocate.

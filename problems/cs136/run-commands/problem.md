@@ -14,7 +14,9 @@ of the input is commands, until there are no more:
 
 - `L` turns the robot 90 degrees to its left, and `R` 90 degrees to its right.
 - `F n` moves it `n` squares forward. If that would take it past the edge of the grid, it moves
-  as far as it can, stops against the wall, and the command counts as **one** wall hit.
+  as far as it can, stops against the wall, and the command counts as **one** wall hit. That
+  includes an `F` given while the robot is already against the wall it faces: it moves 0 squares
+  and still counts as a hit.
 
 When the input runs out, print the robot's column, row and direction (`N`, `E`, `S` or `W`) on
 one line, then `hits K`, where `K` is how many commands hit a wall.
