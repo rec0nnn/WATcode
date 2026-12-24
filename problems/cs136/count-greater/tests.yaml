@@ -1,0 +1,33 @@
+tests:
+  - name: some above
+    kind: public
+    call: 'int a[] = {3, 8, 5, 10, 5}; printf("%d\n", count_above(a, 5, 5));'
+    expected: '2'
+  - name: none above
+    kind: public
+    call: 'int a[] = {1, 2, 3}; printf("%d\n", count_above(a, 3, 3));'
+    expected: '0'
+  - name: empty array
+    kind: hidden
+    call: 'printf("%d\n", count_above(NULL, 0, 1));'
+    expected: '0'
+  - name: every element above
+    kind: hidden
+    call: 'int a[] = {4, 9, 7, 5}; printf("%d\n", count_above(a, 4, 0));'
+    expected: '4'
+  - name: every element equal to the threshold
+    kind: hidden
+    call: 'int a[] = {6, 6, 6}; printf("%d\n", count_above(a, 3, 6));'
+    expected: '0'
+  - name: first and last
+    kind: hidden
+    call: 'int a[] = {9, 1, 1, 9}; printf("%d\n", count_above(a, 4, 5));'
+    expected: '2'
+  - name: a negative threshold
+    kind: hidden
+    call: 'int a[] = {-5, -3, -4, 0, -10}; printf("%d\n", count_above(a, 5, -4));'
+    expected: '2'
+  - name: the extremes of int
+    kind: hidden
+    call: 'int min = -2147483647 - 1; int a[] = {min, 2147483647, 0}; printf("%d %d %d\n", count_above(a, 3, min), count_above(a, 3, 2147483647), count_above(a, 3, -1));'
+    expected: '2 0 2'

@@ -1,0 +1,45 @@
+tests:
+  - name: a string and an integer
+    kind: public
+    call: 'struct builder b = builder_empty(); builder_add(&b, "room "); builder_add_int(&b, 101); print_builder(&b); char *s = builder_finish(&b); printf("%s\n", s); free(s);'
+    expected: "8/16 [room 101]\nroom 101"
+  - name: seven characters fit in eight
+    kind: public
+    call: 'struct builder b = builder_empty(); builder_add(&b, "seven77"); print_builder(&b); free(builder_finish(&b)); print_builder(&b);'
+    expected: "7/8 [seven77]\n0/0 []"
+  - name: finishing an empty builder
+    kind: hidden
+    call: 'struct builder b = builder_empty(); char *s = builder_finish(&b); printf("[%s]\n", s); free(s); print_builder(&b);'
+    expected: "[]\n0/0 []"
+  - name: adding empty strings
+    kind: hidden
+    call: 'struct builder b = builder_empty(); builder_add(&b, ""); print_builder(&b); builder_add(&b, "1234567"); builder_add(&b, ""); print_builder(&b); free(builder_finish(&b));'
+    expected: "0/0 []\n7/8 [1234567]"
+  - name: one character at a time
+    kind: hidden
+    call: 'struct builder b = builder_empty(); for (int i = 0; i < 16; i++) { char c[2] = {(char)(''a'' + i), ''\0''}; builder_add(&b, c); if (i == 6 || i == 7 || i == 14 || i == 15) print_builder(&b); } char *s = builder_finish(&b); printf("%s\n", s); free(s);'
+    expected: "7/8 [abcdefg]\n8/16 [abcdefgh]\n15/16 [abcdefghijklmno]\n16/32 [abcdefghijklmnop]\nabcdefghijklmnop"
+  - name: an addition many times the capacity
+    kind: hidden
+    call: 'struct builder b = builder_empty(); builder_add(&b, "ab"); char big[101]; for (int i = 0; i < 100; i++) big[i] = ''x''; big[100] = ''\0''; builder_add(&b, big); printf("%d %d\n", b.len, b.cap); char *s = builder_finish(&b); printf("%c%c%c%c %d\n", s[0], s[1], s[2], s[101], s[102] == ''\0''); free(s);'
+    expected: "102 128\nabxx 1"
+  - name: a long first addition
+    kind: hidden
+    call: 'struct builder b = builder_empty(); builder_add(&b, "a piece of text with 32 letters."); print_builder(&b); char *s = builder_finish(&b); printf("%s\n", s); free(s);'
+    expected: "32/64 [a piece of text with 32 letters.]\na piece of text with 32 letters."
+  - name: integers of every kind
+    kind: hidden
+    call: 'struct builder b = builder_empty(); int n[] = {0, -7, 2147483647, -2147483647 - 1, 10}; for (int i = 0; i < 5; i++) { builder_add_int(&b, n[i]); builder_add(&b, ";"); } char *s = builder_finish(&b); printf("%s\n", s); free(s);'
+    expected: '0;-7;2147483647;-2147483648;10;'
+  - name: used again after finishing
+    kind: hidden
+    call: 'struct builder b = builder_empty(); builder_add(&b, "first text"); char *s = builder_finish(&b); builder_add(&b, "second"); print_builder(&b); char *t = builder_finish(&b); printf("%s, %s\n", s, t); free(s); free(t);'
+    expected: "6/8 [second]\nfirst text, second"
+  - name: percent signs are ordinary text
+    kind: hidden
+    call: 'struct builder b = builder_empty(); builder_add(&b, "100%d %s"); char *s = builder_finish(&b); printf("%s\n", s); free(s);'
+    expected: '100%d %s'
+  - name: many small additions
+    kind: hidden
+    call: 'struct builder b = builder_empty(); for (int i = 0; i < 50000; i++) builder_add_int(&b, i % 10); printf("%d %d\n", b.len, b.cap); char *s = builder_finish(&b); int ok = 1; for (int i = 0; i < 50000; i++) if (s[i] != ''0'' + i % 10) ok = 0; printf("%d %d\n", ok, s[50000] == ''\0''); free(s);'
+    expected: "50000 65536\n1 1"

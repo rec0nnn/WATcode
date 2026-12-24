@@ -1,0 +1,33 @@
+tests:
+  - name: a word
+    kind: public
+    call: 'printf("%d\n", str_length("hello"));'
+    expected: '5'
+  - name: the empty string
+    kind: public
+    call: 'printf("%d\n", str_length(""));'
+    expected: '0'
+  - name: one character
+    kind: hidden
+    call: 'printf("%d %d\n", str_length("x"), str_length(" "));'
+    expected: '1 1'
+  - name: spaces and newlines
+    kind: hidden
+    call: 'printf("%d\n", str_length(" two words\nand a line\n"));'
+    expected: '22'
+  - name: digits and the character zero
+    kind: hidden
+    call: 'printf("%d\n", str_length("10020"));'
+    expected: '5'
+  - name: stops at the first terminator
+    kind: hidden
+    call: 'char s[] = {''a'', ''b'', ''\0'', ''c'', ''\0''}; printf("%d\n", str_length(s));'
+    expected: '2'
+  - name: an array that is exactly full
+    kind: hidden
+    call: 'char *s = malloc(4); s[0] = ''c''; s[1] = ''a''; s[2] = ''t''; s[3] = ''\0''; printf("%d\n", str_length(s)); free(s);'
+    expected: '3'
+  - name: a long string
+    kind: hidden
+    call: 'char *s = malloc(100001); for (int i = 0; i < 100000; i++) s[i] = ''z''; s[100000] = ''\0''; printf("%d\n", str_length(s)); free(s);'
+    expected: '100000'

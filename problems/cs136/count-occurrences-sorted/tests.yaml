@@ -1,0 +1,37 @@
+tests:
+  - name: three copies
+    kind: public
+    call: 'int a[] = {1, 3, 3, 3, 8}; printf("%d\n", count_sorted(a, 5, 3));'
+    expected: '3'
+  - name: not in the array
+    kind: public
+    call: 'int a[] = {1, 3, 3, 3, 8}; printf("%d\n", count_sorted(a, 5, 4));'
+    expected: '0'
+  - name: empty array
+    kind: hidden
+    call: 'printf("%d\n", count_sorted(NULL, 0, 4));'
+    expected: '0'
+  - name: every element equal
+    kind: hidden
+    call: 'int a[] = {5, 5, 5, 5}; printf("%d %d %d\n", count_sorted(a, 4, 5), count_sorted(a, 4, 4), count_sorted(a, 4, 6));'
+    expected: '4 0 0'
+  - name: copies at both ends
+    kind: hidden
+    call: 'int a[] = {-2, -2, 0, 7, 7, 7}; printf("%d %d %d\n", count_sorted(a, 6, -2), count_sorted(a, 6, 0), count_sorted(a, 6, 7));'
+    expected: '2 1 3'
+  - name: one element
+    kind: hidden
+    call: 'int a[] = {9}; printf("%d %d\n", count_sorted(a, 1, 9), count_sorted(a, 1, 8));'
+    expected: '1 0'
+  - name: the extremes of int
+    kind: hidden
+    call: 'int min = -2147483647 - 1; int a[] = {min, min, 0, 2147483647}; printf("%d %d\n", count_sorted(a, 4, min), count_sorted(a, 4, 2147483647));'
+    expected: '2 1'
+  - name: many queries with many copies
+    kind: hidden
+    call: 'int n = 1000000; int *a = malloc((size_t)n * sizeof *a); for (int i = 0; i < n; i++) a[i] = i / 250000; long long sum = 0; for (int k = 0; k < 100000; k++) sum += count_sorted(a, n, k % 5); printf("%lld\n", sum); free(a);'
+    expected: '20000000000'
+  - name: many queries on distinct values
+    kind: hidden
+    call: 'int n = 1000000; int *a = malloc((size_t)n * sizeof *a); for (int i = 0; i < n; i++) a[i] = 2 * i; long long sum = 0; for (int k = 0; k < 100000; k++) sum += count_sorted(a, n, k * 13); printf("%lld\n", sum); free(a);'
+    expected: '50000'
