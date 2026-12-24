@@ -1,0 +1,34 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (parking-fee 945 1310) 11.5)'
+  - name: 'ten minutes is free'
+    kind: public
+    check: '(check-expect (parking-fee 1200 1210) 0)'
+  - name: 'eleven minutes'
+    kind: hidden
+    check: '(check-expect (parking-fee 1200 1211) 4)'
+  - name: 'exactly one hour'
+    kind: hidden
+    check: '(check-expect (parking-fee 800 900) 4)'
+  - name: 'one hour and a minute'
+    kind: hidden
+    check: '(check-expect (parking-fee 800 901) 6.5)'
+  - name: 'across the hour mark'
+    kind: hidden
+    check: '(check-expect (parking-fee 1150 1420) 9)'
+  - name: 'six hours'
+    kind: hidden
+    check: '(check-expect (parking-fee 900 1500) 16.5)'
+  - name: 'reaches the cap'
+    kind: hidden
+    check: '(check-expect (parking-fee 700 1405) 18)'
+  - name: 'all day'
+    kind: hidden
+    check: '(check-expect (parking-fee 0 2359) 18)'
+  - name: 'no time at all'
+    kind: hidden
+    check: '(check-expect (parking-fee 1630 1630) 0)'
+  - name: 'just after midnight'
+    kind: hidden
+    check: '(check-expect (parking-fee 5 50) 4)'

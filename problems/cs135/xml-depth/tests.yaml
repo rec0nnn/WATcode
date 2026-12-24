@@ -1,0 +1,28 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: "(check-expect (deepest-tag (make-tag 'page (list (make-tag 'list (list (make-tag 'item empty) (make-tag 'item (list (make-tag 'bold empty))))) (make-tag 'bold (list (make-tag 'item empty)))))) 'bold)"
+  - name: 'a tag inside itself'
+    kind: public
+    check: "(check-expect (deepest-tag (make-tag 'div (list (make-tag 'div empty)))) false)"
+  - name: 'a single tag'
+    kind: hidden
+    check: "(check-expect (deepest-tag (make-tag 'p empty)) 'p)"
+  - name: 'nested two levels down'
+    kind: hidden
+    check: "(check-expect (deepest-tag (make-tag 'a (list (make-tag 'b (list (make-tag 'a empty)))))) false)"
+  - name: 'nested far down'
+    kind: hidden
+    check: "(check-expect (deepest-tag (make-tag 's (list (make-tag 'x empty) (make-tag 't (list (make-tag 'u (list (make-tag 'v (list (make-tag 's empty)))))))))) false)"
+  - name: 'a name repeated in another branch'
+    kind: hidden
+    check: "(check-expect (deepest-tag (make-tag 'r (list (make-tag 'x (list (make-tag 'y empty))) (make-tag 'z (list (make-tag 'w (list (make-tag 'x empty)))))))) 'x)"
+  - name: 'a tie goes to the left'
+    kind: hidden
+    check: "(check-expect (deepest-tag (make-tag 'r (list (make-tag 'a (list (make-tag 'c empty))) (make-tag 'b (list (make-tag 'd empty)))))) 'c)"
+  - name: 'siblings share a name'
+    kind: hidden
+    check: "(check-expect (deepest-tag (make-tag 'ul (list (make-tag 'li empty) (make-tag 'li empty) (make-tag 'li (list (make-tag 'em empty)))))) 'em)"
+  - name: 'deepest in the middle'
+    kind: hidden
+    check: "(check-expect (deepest-tag (make-tag 'r (list (make-tag 'a empty) (make-tag 'b (list (make-tag 'c (list (make-tag 'd empty))))) (make-tag 'e (list (make-tag 'f empty)))))) 'd)"

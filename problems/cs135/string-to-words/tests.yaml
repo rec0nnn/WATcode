@@ -1,0 +1,28 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (split-words (string->list "  go   north ")) (list "go" "north"))'
+  - name: 'empty line'
+    kind: public
+    check: '(check-expect (split-words empty) empty)'
+  - name: 'only spaces'
+    kind: hidden
+    check: '(check-expect (split-words (string->list "    ")) empty)'
+  - name: 'one word'
+    kind: hidden
+    check: '(check-expect (split-words (string->list "lamp")) (list "lamp"))'
+  - name: 'single spaces'
+    kind: hidden
+    check: '(check-expect (split-words (string->list "a b c")) (list "a" "b" "c"))'
+  - name: 'trailing spaces'
+    kind: hidden
+    check: '(check-expect (split-words (string->list "look   ")) (list "look"))'
+  - name: 'leading spaces'
+    kind: hidden
+    check: '(check-expect (split-words (string->list "   up")) (list "up"))'
+  - name: 'punctuation stays'
+    kind: hidden
+    check: '(check-expect (split-words (string->list "hi, there!")) (list "hi," "there!"))'
+  - name: 'many words'
+    kind: hidden
+    check: '(check-expect (split-words (string->list "take  the lamp   and    go")) (list "take" "the" "lamp" "and" "go"))'

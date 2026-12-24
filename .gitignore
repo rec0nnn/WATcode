@@ -28,3 +28,6 @@ Thumbs.db
 # Python bytecode (the sandbox supervisor)
 __pycache__/
 *.pyc
+
+# Personal Claude Code settings
+.claude/settings.local.json

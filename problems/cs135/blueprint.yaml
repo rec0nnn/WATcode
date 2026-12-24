@@ -335,18 +335,18 @@ problems:
     idea: 'Count each word in a list into an association list sorted by count, then alphabetically.'
     plan: true
   - slug: spiral-order
-    title: 'Spiral order'
+    title: 'Mowing order'
     topics: [nested-lists]
     difficulty: hard
     points: 65
-    idea: 'Produce the items of a grid in clockwise spiral order from the top-left.'
+    idea: 'A mower starts top-left facing right and turns right at the edge or at mowed plots; produce the plots in the order it mows them.'
     plan: true
   - slug: merge-assoc
     title: 'Merge inventories'
     topics: [nested-lists]
     difficulty: hard
     points: 60
-    idea: 'Merge two sorted association lists of item counts, adding counts for shared keys.'
+    idea: 'Merge two sorted association lists of item counts (possibly negative), adding counts for shared keys and dropping zero totals.'
     plan: true
   # recursion-patterns 14: 3/7/4
   - slug: merge-sorted
@@ -663,7 +663,7 @@ problems:
     topics: [general-trees]
     difficulty: hard
     points: 55
-    idea: 'Remove every subtree whose root fails a test, keeping the root.'
+    idea: 'Remove every sub-region whose total population (itself plus everything inside) is below a limit, keeping the root.'
     plan: true
   - slug: xml-depth
     title: 'Nested tags'
@@ -960,7 +960,7 @@ problems:
     topics: [graphs]
     difficulty: hard
     points: 55
-    idea: 'Find any path between two nodes of a directed graph with a visited list.'
+    idea: 'Find a path between two nodes of a directed graph that may have cycles, preferring earlier-listed edges, or false.'
     plan: true
   - slug: has-cycle
     title: 'Is there a cycle?'
