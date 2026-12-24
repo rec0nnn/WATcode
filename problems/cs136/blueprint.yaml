@@ -499,7 +499,7 @@ problems:
     topics: [arrays]
     difficulty: hard
     points: 55
-    idea: 'Sort an array of 0s, 1s and 2s in one pass in place.'
+    idea: 'Partition an array around a pivot into less, equal and greater groups in one pass in place.'
     plan: true
   - slug: majority-element
     title: 'Majority element'

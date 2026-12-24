@@ -1,0 +1,29 @@
+tests:
+  - name: counts up from the start
+    kind: public
+    call: 'struct counter *c = counter_create(5); counter_increment(c); counter_increment(c); int v = counter_read(c); printf("%d\n", v); counter_destroy(c);'
+    expected: '7'
+  - name: a new counter holds its start
+    kind: public
+    call: 'struct counter *c = counter_create(0); int v = counter_read(c); printf("%d\n", v); counter_destroy(c);'
+    expected: '0'
+  - name: a negative start
+    kind: hidden
+    call: 'struct counter *c = counter_create(-2); counter_increment(c); int a = counter_read(c); counter_increment(c); counter_increment(c); int b = counter_read(c); printf("%d %d\n", a, b); counter_destroy(c);'
+    expected: '-1 1'
+  - name: two counters are independent
+    kind: hidden
+    call: 'struct counter *a = counter_create(10); struct counter *b = counter_create(100); counter_increment(a); counter_increment(a); counter_increment(b); int x = counter_read(a); int y = counter_read(b); printf("%d %d\n", x, y); counter_destroy(a); counter_destroy(b);'
+    expected: '12 101'
+  - name: a counter outlives another
+    kind: hidden
+    call: 'struct counter *a = counter_create(3); struct counter *b = counter_create(50); counter_destroy(b); counter_increment(a); int x = counter_read(a); printf("%d\n", x); counter_destroy(a);'
+    expected: '4'
+  - name: many increments
+    kind: hidden
+    call: 'struct counter *c = counter_create(0); for (int i = 0; i < 100000; i++) counter_increment(c); int v = counter_read(c); printf("%d\n", v); counter_destroy(c);'
+    expected: '100000'
+  - name: many counters at once
+    kind: hidden
+    call: 'struct counter *cs[20]; for (int i = 0; i < 20; i++) { cs[i] = counter_create(i * 10); for (int k = 0; k < i; k++) counter_increment(cs[i]); } int total = 0; for (int i = 0; i < 20; i++) { total += counter_read(cs[i]); counter_destroy(cs[i]); } printf("%d\n", total);'
+    expected: '2090'

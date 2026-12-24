@@ -1,0 +1,33 @@
+tests:
+  - name: removes scattered copies
+    kind: public
+    call: 'int a[] = {3, 7, 7, 1, 7, 4}; int n = remove_value(a, 6, 7); printf("%d: ", n); print_array(a, n);'
+    expected: '3: 3 1 4'
+  - name: nothing to remove
+    kind: public
+    call: 'int a[] = {1, 2, 3}; int n = remove_value(a, 3, 9); printf("%d: ", n); print_array(a, n);'
+    expected: '3: 1 2 3'
+  - name: an empty array
+    kind: hidden
+    call: 'int n = remove_value(NULL, 0, 5); printf("%d: ", n); print_array(NULL, n);'
+    expected: '0: empty'
+  - name: every element matches
+    kind: hidden
+    call: 'int a[] = {4, 4, 4, 4}; int n = remove_value(a, 4, 4); printf("%d: ", n); print_array(a, n);'
+    expected: '0: empty'
+  - name: matches in a row at the front
+    kind: hidden
+    call: 'int a[] = {0, 0, 0, 5, 6}; int n = remove_value(a, 5, 0); printf("%d: ", n); print_array(a, n);'
+    expected: '2: 5 6'
+  - name: a match at the end
+    kind: hidden
+    call: 'int a[] = {1, 2, 3, 2}; int n = remove_value(a, 4, 2); printf("%d: ", n); print_array(a, n);'
+    expected: '2: 1 3'
+  - name: order of the rest is kept
+    kind: hidden
+    call: 'int a[] = {-1, 8, 2, 9, 5, -1}; int n = remove_value(a, 6, -1); printf("%d: ", n); print_array(a, n);'
+    expected: '4: 8 2 9 5'
+  - name: a single element that stays
+    kind: hidden
+    call: 'int a[] = {-3}; int n = remove_value(a, 1, 3); printf("%d: ", n); print_array(a, n);'
+    expected: '1: -3'

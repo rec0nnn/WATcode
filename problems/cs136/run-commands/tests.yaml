@@ -1,0 +1,46 @@
+tests:
+  - name: the worked example
+    kind: public
+    call: 'run_robot();'
+    stdin: "3 2\nL\nF 1\nR\nR\nF 5\nL\nF 1\n"
+    expected: "2 1 N\nhits 2"
+  - name: no commands
+    kind: public
+    call: 'run_robot();'
+    stdin: "4 4\n"
+    expected: "0 0 N\nhits 0"
+  - name: four left turns
+    kind: hidden
+    call: 'run_robot();'
+    stdin: "5 5\nL L L L F 2\n"
+    expected: "0 2 N\nhits 0"
+  - name: left turns from the start
+    kind: hidden
+    call: 'run_robot();'
+    stdin: "3 3\nL F 1 L F 1\n"
+    expected: "0 0 S\nhits 2"
+  - name: stops exactly at the edge
+    kind: hidden
+    call: 'run_robot();'
+    stdin: "4 3\nF 2 R F 3\n"
+    expected: "3 2 E\nhits 0"
+  - name: a one-square grid
+    kind: hidden
+    call: 'run_robot();'
+    stdin: "1 1\nF 3 R F 1 R F 1 R F 1\n"
+    expected: "0 0 W\nhits 4"
+  - name: several walls
+    kind: hidden
+    call: 'run_robot();'
+    stdin: "10 10\nR R F 1 L F 100 L F 9 F 1\n"
+    expected: "9 9 N\nhits 3"
+  - name: a large grid and odd whitespace
+    kind: hidden
+    call: 'run_robot();'
+    stdin: "1000 1000\n  R   F 999\nL\tF 1000"
+    expected: "999 999 N\nhits 1"
+  - name: back and forth
+    kind: hidden
+    call: 'run_robot();'
+    stdin: "6 2\nR F 4 R R F 2 L F 1 L F 7\n"
+    expected: "5 0 E\nhits 2"

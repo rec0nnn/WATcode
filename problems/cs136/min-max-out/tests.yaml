@@ -1,0 +1,33 @@
+tests:
+  - name: smallest in the middle
+    kind: public
+    call: 'int lo = 0; int hi = 0; min_max3(4, -2, 7, &lo, &hi); printf("%d %d\n", lo, hi);'
+    expected: '-2 7'
+  - name: all equal
+    kind: public
+    call: 'int lo = 0; int hi = 0; min_max3(3, 3, 3, &lo, &hi); printf("%d %d\n", lo, hi);'
+    expected: '3 3'
+  - name: smallest last
+    kind: hidden
+    call: 'int lo = 0; int hi = 0; min_max3(1, 9, -5, &lo, &hi); printf("%d %d\n", lo, hi);'
+    expected: '-5 9'
+  - name: largest first
+    kind: hidden
+    call: 'int lo = 0; int hi = 0; min_max3(9, 1, 5, &lo, &hi); printf("%d %d\n", lo, hi);'
+    expected: '1 9'
+  - name: already in order
+    kind: hidden
+    call: 'int lo = 0; int hi = 0; min_max3(-1, 0, 1, &lo, &hi); printf("%d %d\n", lo, hi);'
+    expected: '-1 1'
+  - name: two equal values
+    kind: hidden
+    call: 'int lo = 0; int hi = 0; min_max3(6, 2, 6, &lo, &hi); printf("%d %d\n", lo, hi);'
+    expected: '2 6'
+  - name: the extremes of int
+    kind: hidden
+    call: 'int lo = 0; int hi = 0; min_max3(2147483647, 0, -2147483647 - 1, &lo, &hi); printf("%d %d\n", lo, hi);'
+    expected: '-2147483648 2147483647'
+  - name: outputs in an array
+    kind: hidden
+    call: 'int r[3] = {11, 22, 33}; min_max3(8, 4, 6, &r[0], &r[2]); printf("%d %d %d\n", r[0], r[1], r[2]);'
+    expected: '4 22 8'

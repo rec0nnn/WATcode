@@ -1,0 +1,25 @@
+tests:
+  - name: three calls
+    kind: public
+    call: 'int a = count_calls(); int b = count_calls(); int c = count_calls(); printf("%d %d %d\n", a, b, c);'
+    expected: '1 2 3'
+  - name: the first call
+    kind: public
+    call: 'int a = count_calls(); printf("%d\n", a);'
+    expected: '1'
+  - name: the second call
+    kind: hidden
+    call: 'count_calls(); int b = count_calls(); printf("%d\n", b);'
+    expected: '2'
+  - name: called in a loop
+    kind: hidden
+    call: 'int last = 0; for (int i = 0; i < 1000; i++) last = count_calls(); printf("%d\n", last);'
+    expected: '1000'
+  - name: every value in order
+    kind: hidden
+    call: 'for (int i = 1; i <= 6; i++) { int r = count_calls(); printf("%d ", r); } printf("\n");'
+    expected: '1 2 3 4 5 6'
+  - name: results added up
+    kind: hidden
+    call: 'int a = count_calls(); int sum = 0; for (int i = 0; i < 4; i++) sum += count_calls(); int last = count_calls(); printf("%d %d %d\n", a, sum, last);'
+    expected: '1 14 6'
