@@ -1,0 +1,37 @@
+tests:
+  - name: a value in the middle
+    kind: public
+    call: 'int a[] = {-4, 0, 3, 8, 15}; int r = binary_search(a, 5, 8); printf("%d\n", r);'
+    expected: '3'
+  - name: a missing value
+    kind: public
+    call: 'int a[] = {1, 3, 5, 7}; int r = binary_search(a, 4, 4); printf("%d\n", r);'
+    expected: '-1'
+  - name: empty array
+    kind: hidden
+    call: 'int r = binary_search(NULL, 0, 4); printf("%d\n", r);'
+    expected: '-1'
+  - name: a single element
+    kind: hidden
+    call: 'int a[] = {9}; int found = binary_search(a, 1, 9); int missing = binary_search(a, 1, 2); printf("%d %d\n", found, missing);'
+    expected: '0 -1'
+  - name: both ends
+    kind: hidden
+    call: 'int a[] = {-30, -20, -10, 0, 10, 20}; int first = binary_search(a, 6, -30); int last = binary_search(a, 6, 20); printf("%d %d\n", first, last);'
+    expected: '0 5'
+  - name: below the first and above the last
+    kind: hidden
+    call: 'int a[] = {2, 4, 6}; int below = binary_search(a, 3, 1); int above = binary_search(a, 3, 7); printf("%d %d\n", below, above);'
+    expected: '-1 -1'
+  - name: every element of a small array
+    kind: hidden
+    call: 'int a[] = {1, 2, 4, 8, 16, 32, 64}; for (int i = 0; i < 7; i++) { int r = binary_search(a, 7, a[i]); printf("%d ", r); } printf("\n");'
+    expected: '0 1 2 3 4 5 6'
+  - name: many searches, hits and misses
+    kind: hidden
+    call: 'int n = 1000000; int *a = malloc((size_t)n * sizeof *a); for (int i = 0; i < n; i++) a[i] = 3 * i - 1000000; long long sum = 0; for (int k = 0; k < 100000; k++) sum += binary_search(a, n, (k * 7919) % 3000000 - 1000000); printf("%lld\n", sum); free(a);'
+    expected: '16664371343'
+  - name: many searches near the end
+    kind: hidden
+    call: 'int n = 1000000; int *a = malloc((size_t)n * sizeof *a); for (int i = 0; i < n; i++) a[i] = 3 * i - 1000000; long long sum = 0; for (int k = 0; k < 100000; k++) sum += binary_search(a, n, a[n - 1 - k]); printf("%lld\n", sum); free(a);'
+    expected: '94999950000'
