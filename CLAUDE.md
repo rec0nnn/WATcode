@@ -40,8 +40,10 @@ The store tests wipe their database and refuse one whose name doesn't end in `_t
 
 ## Rules for all work
 
-1. **Original problems only.** Never copy, paraphrase or reskin course assignments, exams, slides,
-   notes, tutorials or LeetCode statements. Course pages give topic names and scope, nothing else.
+1. **Relevant problems, no course material.** Problems may resemble well-known LeetCode or online
+   exercises, as long as they fit the course's topics; write the statement in your own words, never
+   paste it. Never copy, paraphrase or reskin UW course assignments, exams, slides, notes or
+   tutorials (academic integrity). Course pages give topic names and scope, nothing else.
 2. **Never weaken the sandbox**, and never edit a test to make it pass. Security tests change only
    when the design requires it, and the new test must be at least as strict.
 3. **Hidden tests and reference solutions never reach the browser**, Redis, logs or error messages.

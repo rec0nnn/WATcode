@@ -19,9 +19,11 @@ work and are tested. Extend them; do not rewrite them or swap the stack.
 
 ## Rules for every phase
 
-1. **Original problems only.** Never copy, paraphrase or lightly reskin course assignments, exams,
-   slides, course notes, tutorials or LeetCode statements. Course pages are for topic names and
-   scope only. Do not search for past assignments or solutions.
+1. **Relevant problems, no course material.** Problems may resemble well-known LeetCode or online
+   exercises, as long as they fit the course's topics; statements are written in our own words,
+   never pasted. Never copy, paraphrase or lightly reskin UW course assignments, exams, slides,
+   course notes or tutorials. Course pages are for topic names and scope only. Do not search for
+   past assignments or solutions.
 2. **Never weaken the sandbox** or edit a test to make it pass. A security test changes only when the
    design below calls for it, and the new test must be at least as strict.
 3. **Hidden tests and reference solutions never reach the browser**, Redis, logs or error messages.

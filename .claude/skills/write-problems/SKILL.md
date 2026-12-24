@@ -11,15 +11,16 @@ the whole bank. Take slug, title, topics, difficulty, points and idea from the c
 (60 per course); the rest are spares. If a planned idea turns out weak or a duplicate, change the
 row, or move `plan: true` to a spare row with the same primary topic and difficulty, and say so.
 
-## Rule 1: original problems only
+## Rule 1: relevant to the course, no course material
 
-Never copy, paraphrase or reskin course assignments, exams, slides, notes, tutorials, textbook
-exercises or LeetCode statements. Course pages give topic names and scope, nothing else. Invent
-your own scenario and your own function names. If a problem reminds you of a specific known
-exercise, change it until it doesn't. Classic algorithms (quicksort, Dijkstra, KMP) are fine to
-ask for, but the framing, data and examples are yours. In particular, avoid the stock framings
-of famous interview problems (share prices for "best time to buy and sell", "two sum", "valid
-BST"): if the blueprint idea is one, give it a different setting and say so in your report.
+What matters is that a problem practises its course's topics. It may resemble a well-known
+LeetCode or online exercise (two sum, valid BST, best time to buy and sell): that's fine, and
+often a good sign that the idea is worth practising. Write the statement, examples and tests in
+your own words, and never paste another site's text.
+
+Never copy, paraphrase or reskin UW course assignments, exams, slides, notes or tutorials: that
+is an academic-integrity line, not a style choice. Course pages give topic names and scope,
+nothing else, and you never search for past assignments or solutions.
 
 ## Files
 

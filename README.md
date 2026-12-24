@@ -2,7 +2,7 @@
 
 LeetCode-style practice for the University of Waterloo's core CS courses (CS 135, 136, 246, 240
 and 341), in your browser: Racket in the HtDP teaching languages, C99 and C++20. Every problem is
-original, graded by public and hidden tests, and worth points on a leaderboard. Every submission
+graded by public and hidden tests and worth points on a leaderboard. Every submission
 runs in a throwaway, locked-down container.
 
 WATcode is an independent student project. It is not affiliated with or endorsed by the
@@ -11,8 +11,8 @@ database and packages keep that name.)
 
 ![A problem page: the statement and examples on the left, a solution and its passing tests on the right](docs/screenshot.jpg)
 
-> **Status:** 41 original problems (35 for CS 135, three each in C for CS 136 and C++ for CS
-> 246), graded against public and hidden tests. Course pages, points, a leaderboard per course,
+> **Status:** 106 problems (CS 135 complete at 60; 13 each for CS 136 in C and CS 246 in C++,
+> 10 each for CS 240 and CS 341 in C++), graded against public and hidden tests. Course pages, points, a leaderboard per course,
 > and a Playground for Racket, C and C++. Every sandbox limit is enforced and tested, and the
 > worker pool recovers from crashes on its own. See [Roadmap](#roadmap).
 
@@ -101,11 +101,11 @@ checked end to end against the full compose stack.
 
 ## Problems
 
-35 original CS 135-style problems in Racket, plus three in C (CS 136) and three in C++20
-(CS 246). Each Racket problem uses the teaching language it is about (no `lambda` before ISL+,
-no list abbreviations in BSL). They teach the same ideas as the courses but are written from
-scratch for this project, not copied from any course's assignments. The bank is growing into
-five UW courses (CS 135, 136, 246, 240 and 341). Their topics live in one typed module,
+106 problems so far, growing to 60 per course across five UW courses (CS 135, 136, 246, 240
+and 341): Racket for CS 135, C99 for CS 136 and C++20 for the rest. Each Racket problem uses the
+teaching language it is about (no `lambda` before ISL+, no list abbreviations in BSL). They
+practise the courses' topics but are never taken from any course's assignments, exams or notes;
+some resemble well-known exercises from LeetCode and elsewhere, written in our own words. Their topics live in one typed module,
 `packages/shared/src/courses.ts`.
 
 Problems are files in the repo, reviewed like code:
@@ -384,5 +384,5 @@ docs/         screenshots and design notes
 5. Polish: loading/error states, rate limiting, logging and metrics
 6. Deployment guide (single VPS), full security write-up
 
-All practice problems are original. None are taken from CS 135 assignments, exams or course
-notes.
+No problem is taken from UW course assignments, exams or notes. Some resemble well-known
+exercises from LeetCode and elsewhere, written in our own words.
