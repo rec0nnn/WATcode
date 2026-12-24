@@ -327,14 +327,14 @@ problems:
     points: 55
     idea: 'Multiply two matrices given as lists of rows, rejecting incompatible sizes with false.'
     plan: true
-  - slug: word-frequencies
-    title: 'Word frequencies'
+  - slug: tag-counts
+    title: 'Tag counts'
     topics: [nested-lists]
     difficulty: hard
     points: 55
     idea: 'Count each word in a list into an association list sorted by count, then alphabetically.'
     plan: true
-  - slug: spiral-order
+  - slug: mowing-order
     title: 'Mowing order'
     topics: [nested-lists]
     difficulty: hard

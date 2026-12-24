@@ -1,5 +1,5 @@
 ---
-title: Word frequencies
+title: Tag counts
 difficulty: hard
 language: bsl+
 topics: [nested-lists]
