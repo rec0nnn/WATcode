@@ -1,0 +1,29 @@
+tests:
+  - name: removes from the front and the middle
+    kind: public
+    call: 'struct node *l = remove_all(list_of((int[]){5, 1, 5, 2}, 4), 5); print_list(l); free_list(l);'
+    expected: '1 2'
+  - name: no match leaves the list alone
+    kind: public
+    call: 'struct node *l = remove_all(list_of((int[]){1, 2, 3}, 3), 9); print_list(l); free_list(l);'
+    expected: '1 2 3'
+  - name: empty list
+    kind: hidden
+    call: 'print_list(remove_all(NULL, 4));'
+    expected: 'empty'
+  - name: every node matches
+    kind: hidden
+    call: 'struct node *l = remove_all(list_of((int[]){7, 7, 7}, 3), 7); print_list(l); free_list(l);'
+    expected: 'empty'
+  - name: removes the last node
+    kind: hidden
+    call: 'struct node *l = remove_all(list_of((int[]){1, 2, 3}, 3), 3); print_list(l); free_list(l);'
+    expected: '1 2'
+  - name: neighbouring matches
+    kind: hidden
+    call: 'struct node *l = remove_all(list_of((int[]){4, 0, 0, 0, 4, 0}, 6), 0); print_list(l); free_list(l);'
+    expected: '4 4'
+  - name: keeps the nodes that stay
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){3, 8, 9}, 3); struct node *second = l->next; struct node *r = remove_all(l, 3); printf("%s\n", r == second ? "same node" : "different node"); free_list(r);'
+    expected: 'same node'

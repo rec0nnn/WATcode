@@ -1,0 +1,28 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (best-gain (list 9 4 6 2 5 3)) 3)'
+  - name: 'an empty trail'
+    kind: public
+    check: '(check-expect (best-gain empty) 0)'
+  - name: 'a single point'
+    kind: hidden
+    check: '(check-expect (best-gain (list 12)) 0)'
+  - name: 'only downhill'
+    kind: hidden
+    check: '(check-expect (best-gain (list 5 4 3 1)) 0)'
+  - name: 'steady rise'
+    kind: hidden
+    check: '(check-expect (best-gain (list 1 2 3 4)) 3)'
+  - name: 'a climb over several points'
+    kind: hidden
+    check: '(check-expect (best-gain (list 1 3 2 4 3 6)) 5)'
+  - name: 'lowest point comes last'
+    kind: hidden
+    check: '(check-expect (best-gain (list 8 10 3 5 1)) 2)'
+  - name: 'a later, lower low wins'
+    kind: hidden
+    check: '(check-expect (best-gain (list 4 7 2 8 6)) 6)'
+  - name: 'fractional altitudes'
+    kind: hidden
+    check: '(check-expect (best-gain (list 2.5 1 3.5)) 2.5)'

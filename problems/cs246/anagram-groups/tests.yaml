@@ -1,0 +1,33 @@
+tests:
+  - name: three groups
+    kind: public
+    call: 'print_groups(anagram_groups({"tops", "Opts", "melon", "pots", "lemon", "kiwi"}));'
+    expected: "tops Opts pots\nmelon lemon\nkiwi"
+  - name: no words
+    kind: public
+    call: 'std::cout << anagram_groups({}).size() << "\n";'
+    expected: '0'
+  - name: first-seen order, not alphabetical
+    kind: hidden
+    call: 'print_groups(anagram_groups({"night", "brag", "thing", "grab", "act", "cat"}));'
+    expected: "night thing\nbrag grab\nact cat"
+  - name: case is ignored but kept
+    kind: hidden
+    call: 'print_groups(anagram_groups({"Dusty", "study", "STUDY", "a", "A"}));'
+    expected: "Dusty study STUDY\na A"
+  - name: repeated words stay
+    kind: hidden
+    call: 'print_groups(anagram_groups({"stop", "stop", "post"}));'
+    expected: 'stop stop post'
+  - name: same letters, different counts
+    kind: hidden
+    call: 'print_groups(anagram_groups({"aab", "ab", "abb", "ba", "bab"}));'
+    expected: "aab\nab ba\nabb bab"
+  - name: a single word
+    kind: hidden
+    call: 'print_groups(anagram_groups({"zebra"}));'
+    expected: 'zebra'
+  - name: no anagrams at all
+    kind: hidden
+    call: 'const auto g = anagram_groups({"one", "two", "six"}); std::cout << g.size() << "\n"; print_groups(g);'
+    expected: "3\none\ntwo\nsix"

@@ -1,0 +1,34 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (exact-ride? (list 2 5 1 3) 10) false)'
+  - name: 'a ride that works'
+    kind: public
+    check: '(check-expect (exact-ride? (list 2 5 1 3) 9) true)'
+  - name: 'no gaps'
+    kind: hidden
+    check: '(check-expect (exact-ride? empty 3) false)'
+  - name: 'one gap'
+    kind: hidden
+    check: '(check-expect (exact-ride? (list 4) 4) true)'
+  - name: 'the whole line'
+    kind: hidden
+    check: '(check-expect (exact-ride? (list 1 2 3) 6) true)'
+  - name: 'too far for the line'
+    kind: hidden
+    check: '(check-expect (exact-ride? (list 1 2 3) 7) false)'
+  - name: 'overshoot, then start later'
+    kind: hidden
+    check: '(check-expect (exact-ride? (list 1 3 2) 5) true)'
+  - name: 'cannot skip a gap'
+    kind: hidden
+    check: '(check-expect (exact-ride? (list 4 9 1) 5) false)'
+  - name: 'ends at the last station'
+    kind: hidden
+    check: '(check-expect (exact-ride? (list 6 1 1 2) 4) true)'
+  - name: 'all even gaps'
+    kind: hidden
+    check: '(check-expect (exact-ride? (list 2 2 2 2 2 2 2 2 2 2) 7) false)'
+  - name: 'equal gaps'
+    kind: hidden
+    check: '(check-expect (exact-ride? (list 5 5 5) 10) true)'

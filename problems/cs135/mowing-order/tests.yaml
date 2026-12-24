@@ -1,0 +1,31 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (mow-order (list (list 1 2 3 4) (list 5 6 7 8) (list 9 10 11 12))) (list 1 2 3 4 8 12 11 10 9 5 6 7))'
+  - name: 'empty field'
+    kind: public
+    check: '(check-expect (mow-order empty) empty)'
+  - name: 'one plot'
+    kind: hidden
+    check: '(check-expect (mow-order (list (list 7))) (list 7))'
+  - name: 'one row'
+    kind: hidden
+    check: '(check-expect (mow-order (list (list 1 2 3))) (list 1 2 3))'
+  - name: 'one column'
+    kind: hidden
+    check: '(check-expect (mow-order (list (list 1) (list 2) (list 3))) (list 1 2 3))'
+  - name: 'three by three'
+    kind: hidden
+    check: '(check-expect (mow-order (list (list 1 2 3) (list 4 5 6) (list 7 8 9))) (list 1 2 3 6 9 8 7 4 5))'
+  - name: 'four by four'
+    kind: hidden
+    check: '(check-expect (mow-order (list (list 1 2 3 4) (list 5 6 7 8) (list 9 10 11 12) (list 13 14 15 16))) (list 1 2 3 4 8 12 16 15 14 13 9 5 6 7 11 10))'
+  - name: 'tall and narrow'
+    kind: hidden
+    check: '(check-expect (mow-order (list (list 1 2) (list 3 4) (list 5 6) (list 7 8))) (list 1 2 4 6 8 7 5 3))'
+  - name: 'two long rows'
+    kind: hidden
+    check: '(check-expect (mow-order (list (list 1 2 3 4 5) (list 6 7 8 9 10))) (list 1 2 3 4 5 10 9 8 7 6))'
+  - name: 'five rows of three'
+    kind: hidden
+    check: '(check-expect (mow-order (list (list 1 2 3) (list 4 5 6) (list 7 8 9) (list 10 11 12) (list 13 14 15))) (list 1 2 3 6 9 12 15 14 13 10 7 4 5 8 11))'

@@ -1,0 +1,5 @@
+(define-struct clock (hours minutes))
+(define (add-minutes c m)
+  (make-clock (quotient (total c m) 60) (remainder (total c m) 60)))
+(define (total c m)
+  (+ (* 60 (clock-hours c)) (clock-minutes c) m))

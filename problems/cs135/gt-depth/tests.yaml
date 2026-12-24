@@ -1,0 +1,19 @@
+tests:
+  - name: 'no subfolders'
+    kind: public
+    check: '(check-expect (folder-depth (make-folder "home" empty)) 1)'
+  - name: 'example'
+    kind: public
+    check: '(check-expect (folder-depth (make-folder "home" (list (make-folder "docs" empty) (make-folder "pics" (list (make-folder "2025" empty)))))) 3)'
+  - name: 'a chain'
+    kind: hidden
+    check: '(check-expect (folder-depth (make-folder "a" (list (make-folder "b" (list (make-folder "c" (list (make-folder "d" empty)))))))) 4)'
+  - name: 'deepest branch is last'
+    kind: hidden
+    check: '(check-expect (folder-depth (make-folder "a" (list (make-folder "b" empty) (make-folder "c" empty) (make-folder "d" (list (make-folder "e" (list (make-folder "f" empty)))))))) 4)'
+  - name: 'deepest branch in the middle'
+    kind: hidden
+    check: '(check-expect (folder-depth (make-folder "a" (list (make-folder "b" (list (make-folder "c" empty))) (make-folder "d" (list (make-folder "e" (list (make-folder "f" (list (make-folder "g" empty))))))) (make-folder "h" empty)))) 5)'
+  - name: 'wide but shallow'
+    kind: hidden
+    check: '(check-expect (folder-depth (make-folder "a" (list (make-folder "b" empty) (make-folder "c" empty) (make-folder "d" empty)))) 2)'

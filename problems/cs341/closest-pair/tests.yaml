@@ -1,0 +1,51 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'std::cout << closest_pair({{0, 0}, {5, 4}, {3, 1}, {9, 9}, {4, 3}}) << "\n";'
+    expected: '2'
+  - name: two points
+    kind: public
+    call: 'std::cout << closest_pair({{-3, 4}, {3, -4}}) << "\n";'
+    expected: '100'
+  - name: a repeated point
+    kind: hidden
+    call: 'std::cout << closest_pair({{7, 7}, {1, 2}, {-4, 9}, {1, 2}, {20, -3}}) << "\n";'
+    expected: '0'
+  - name: corners of the range
+    kind: hidden
+    call: 'std::cout << closest_pair({{-1000000000, -1000000000}, {1000000000, 1000000000}, {1000000000, -1000000000}}) << "\n";'
+    expected: '4000000000000000000'
+  - name: the pair is not neighbours in y
+    kind: hidden
+    call: 'std::cout << closest_pair({{0, 0}, {10, 1}, {-10, 2}, {1, 3}, {20, 100}, {-20, 200}, {30, 300}, {-30, 400}}) << "\n";'
+    expected: '10'
+  - name: random points, wide range
+    kind: hidden
+    call: 'std::cout << closest_pair(random_points(200000, 1000000000, 341)) << "\n";'
+    expected: '55888900'
+  - name: random points, crowded
+    kind: hidden
+    call: 'std::cout << closest_pair(random_points(200000, 300000, 7)) << "\n";'
+    expected: '2'
+  - name: random points, small set
+    kind: hidden
+    call: 'std::cout << closest_pair(random_points(2000, 1000, 99)) << "\n";'
+    expected: '1'
+  - name: all on one vertical line
+    kind: hidden
+    call: |
+      std::vector<Point> points;
+      for (int i = 0; i < 200000; i++) points.push_back({0, 5000 * (i % 2 ? i : -i)});
+      points.push_back({1, 5000 * 77777 + 40});
+      std::cout << closest_pair(points) << "\n";
+    expected: '1601'
+  - name: a lattice with one extra point
+    kind: hidden
+    call: |
+      std::vector<Point> points;
+      for (int r = 0; r < 450; r++) {
+        for (int c = 0; c < 440; c++) points.push_back({c * 1000 - 220000, r * 1000});
+      }
+      points.push_back({123456, 233300});
+      std::cout << closest_pair(points) << "\n";
+    expected: '297936'

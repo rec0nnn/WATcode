@@ -7,6 +7,7 @@ import { hashToken, SESSION_COOKIE } from './auth.ts';
 import type { RunQueue } from './run-queue.ts';
 import './session.ts';
 import { authRoutes } from './routes/auth.ts';
+import { leaderboardRoutes } from './routes/leaderboard.ts';
 import { problemRoutes } from './routes/problems.ts';
 import { runRoutes } from './routes/runs.ts';
 
@@ -87,6 +88,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
 
   void app.register((scope, _opts, done) => {
     authRoutes(scope, deps);
+    leaderboardRoutes(scope, deps);
     problemRoutes(scope, deps);
     runRoutes(scope, deps);
     done();

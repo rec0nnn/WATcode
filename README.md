@@ -1,15 +1,20 @@
-# Racket Practice
+# WATcode
 
-Practice Racket in your browser, in the HtDP teaching languages (Beginning Student through
-Intermediate Student with lambda), and get instant feedback from automated tests. Every
-submission runs in a throwaway, locked-down container.
+LeetCode-style practice for the University of Waterloo's core CS courses (CS 135, 136, 246, 240
+and 341), in your browser: Racket in the HtDP teaching languages, C99 and C++20. Every problem is
+original, graded by public and hidden tests, and worth points on a leaderboard. Every submission
+runs in a throwaway, locked-down container.
+
+WATcode is an independent student project. It is not affiliated with or endorsed by the
+University of Waterloo. (It started as "Racket Practice", which is why the compose project,
+database and packages keep that name.)
 
 ![A problem page: the statement and examples on the left, a solution and its passing tests on the right](docs/screenshot.jpg)
 
-> **Status:** milestone 4 of 6. 35 original problems across 7 topics, graded against public and
-> hidden tests. Accounts keep each student's submission history and solved problems. Every
-> sandbox limit is enforced and tested, and the worker pool recovers from crashes on its own.
-> Polish (rate limits on runs, metrics) comes next. See [Roadmap](#roadmap).
+> **Status:** 41 original problems (35 for CS 135, three each in C for CS 136 and C++ for CS
+> 246), graded against public and hidden tests. Course pages, points, a leaderboard per course,
+> and a Playground for Racket, C and C++. Every sandbox limit is enforced and tested, and the
+> worker pool recovers from crashes on its own. See [Roadmap](#roadmap).
 
 ## Quick start
 
@@ -31,7 +36,8 @@ expects it (bodies of `define`/`lambda`/`local` indented 2, `cond` clauses and f
 arguments lined up), and **Format Document** (Shift+Alt+F) re-indents the whole program. The
 rules are a small, unit-tested module: `apps/web/src/editor/indent.ts`.
 
-The problem list can be filtered by topic, difficulty and (when signed in) solved status,
+Every problem is worth points, and a public leaderboard ranks people by them. The problem list
+can be filtered by topic, difficulty and (when signed in) solved status,
 searched by title, and sorted by any column. The filters live in the URL, so a filtered list
 can be bookmarked or shared.
 
@@ -95,27 +101,74 @@ checked end to end against the full compose stack.
 
 ## Problems
 
-35 original problems, five per topic: recursion, lists, structures, trees, higher-order
-functions, `local` and `lambda`. Each topic starts easy, and each one uses the teaching
-language it is about (no `lambda` before ISL+, no list abbreviations in BSL). They teach the
-same ideas as an intro course but are written from scratch for this project, not copied from
-any course's assignments.
+35 original CS 135-style problems in Racket, plus three in C (CS 136) and three in C++20
+(CS 246). Each Racket problem uses the teaching language it is about (no `lambda` before ISL+,
+no list abbreviations in BSL). They teach the same ideas as the courses but are written from
+scratch for this project, not copied from any course's assignments. The bank is growing into
+five UW courses (CS 135, 136, 246, 240 and 341). Their topics live in one typed module,
+`packages/shared/src/courses.ts`.
 
 Problems are files in the repo, reviewed like code:
 
 ```
-problems/<topic>/<slug>/
-  problem.md     front matter (title, difficulty, language, order) + the description
-  starter.rkt    what the student starts with
-  solution.rkt   the reference solution: checked in CI, never sent to the browser
+problems/<course>/<slug>/
+  problem.md     front matter + the description
+  starter.<ext>  what the student starts with (.rkt, .c or .cpp, by the course's language)
+  solution.<ext> the reference solution: checked in CI, never sent to the browser
+  support.h      C and C++ only, optional: given types, helpers and prototypes (shown to students)
   tests.yaml     named tests, each public (shows expected/actual) or hidden (pass/fail only)
 ```
 
-The topic and URL slug come from the folder names. CI loads the whole bank and rejects
-malformed problems: missing files, unknown topics, duplicate slugs or test names, no hidden
-tests, and checks whose brackets don't balance. CI also **grades every problem in the real
-sandbox**. The reference solution must pass every test, and the starter code must run but fail
-at least one, so no problem can be solved by just pressing Run.
+A Racket test is one check form. A C or C++ test is code to run and the output it must print
+(trailing whitespace is ignored), with optional stdin:
+
+```yaml
+- name: removes from the front and the middle
+  kind: public
+  call: 'struct node *l = remove_all(list_of((int[]){5, 1, 5, 2}, 4), 5); print_list(l); free_list(l);'
+  expected: '1 2'
+```
+
+CS 136 and CS 246 build with AddressSanitizer, LeakSanitizer and UBSan, so a leak, a double
+free or a use after free fails the test with a plain sentence ("Memory leak: 24 bytes were
+never freed."). CS 240 and CS 341 build with plain `-O2`.
+
+```yaml
+title: Directions to a key
+difficulty: hard
+language: isl
+topics: [binary-trees, local] # 1 to 3 topics of the course; the first is the primary one
+points: 50
+order: 4 # position within the primary topic
+```
+
+Points are a multiple of 5 inside the band for the difficulty: **easy 10–20, medium 25–45,
+hard 50–100**. More points within a band mean more steps, more edge cases, or a tighter
+efficiency requirement.
+
+The course and URL slug come from the folder names, and slugs are unique across all courses.
+CI loads the whole bank and rejects malformed problems: missing files, unknown courses, topics
+from another course, points outside the band, a language from the wrong course, duplicate
+slugs or test names, no hidden tests, and checks whose brackets don't balance. CI also **grades
+every problem in the real sandbox**. The reference solution must pass every test, and the
+starter code must run but fail at least one, so no problem can be solved by just pressing Run.
+
+### Points and the leaderboard
+
+The first time someone solves a problem, a row goes into `solves`, with one primary key per user
+and problem. It is written in the same transaction that saves the result, with
+`ON CONFLICT DO NOTHING`. A retried job, a second correct answer, or two finishes racing on
+different connections still add the points once. Playground runs never score.
+
+A score is the sum of the solved problems' points, computed by query and never stored, so
+changing a problem's points corrects every score at once. Ties go to whoever reached the score
+first, then to the username. `GET /api/leaderboard?course=&page=` returns the overall board or
+one course's, 50 people per page. A signed-in viewer also gets their own row, even when it is
+off the page.
+
+Usernames appear on the board by default, and the sign-up page says so. "On leaderboard" at the
+top of the page hides yours (`PATCH /api/me/settings`). Hidden people never appear on anyone
+else's board, but they can still see where they would rank.
 
 To add a problem, copy an existing folder, edit the four files, and run the problem tests
 (see [Tests](#tests)). The next `docker compose up --build` syncs it into the database.
@@ -145,6 +198,51 @@ doesn't expose the host.
 **Layer 2 — inside Racket**: the harness runs student code in `racket/sandbox`, which denies
 file writes, network access and starting processes at the language level. This matters because
 the teaching languages are _not_ a security boundary: BSL accepts `(require racket/base)`.
+
+**C and C++** (`sandbox-c/`) run native code, so there is no language-level layer; the
+container is the boundary, and the grader is designed for a program that reads anything it can
+reach. The container spec is the Racket one plus a single extra tmpfs, `/build` (64 MB, owned by
+the sandbox user), where compiled programs may run; `/tmp` stays `noexec`. Limits come from
+measurements: a typical C++20 compile with sanitizers peaks near 150 MB and 1 s (0.65 s with
+the precompiled headers), so the container gets 1 GB and 60 s while each test process gets
+256 MB and 2 s of CPU of its own.
+
+A trusted supervisor (`sandbox-c/supervisor/supervisor.py`) runs as PID 1:
+
+- It makes itself non-dumpable, so a student process can't read its memory, and keeps the
+  expected outputs and the nonce only there. Tests never see what they're compared with.
+- It compiles the student's file alone first (that output is safe to show), refusing `#include`s
+  from outside the build folder and system headers, and refusing a `main` (that's what the
+  Playground is for).
+- Each test runs in its own process, with its own CPU, memory, file-size and output limits. A
+  per-run secret marker, printed only after the test and the leak check finish, shows the test
+  ran to the end: an early `exit(0)` or `_exit` fails instead of skipping the leak check.
+- The test driver is two translation units: the student's file with the tests, and a `main`
+  the student's macros can't reach. `main` runs the leak check and then prints one half of the
+  secret for "finished, no leaks" or the other for "finished, leaked", so a lost or silenced
+  leak report still fails the test.
+- A submission may not define sanitizer hooks (`__lsan_is_turned_off`,
+  `__asan_default_options`, ...), C library functions such as `free`, or the global
+  `operator new` and `delete`: each would take memory out of the checker's sight.
+- The `#include` check runs with exactly the flags of the compile it guards (precompiled
+  headers and `support.h` first), so a conditional include can't slip past it.
+- After each test, every other process in the container is killed. After the public tests, the
+  build folder and `/tmp` are wiped, and only then is the hidden tests' driver written. Nothing
+  from the hidden step (compiler output, stdout, stderr) is ever returned: just pass or fail.
+
+`packages/runner/test/integration/c-*.test.ts` attacks it for real: loops in the program and
+in the compiler, memory and fork bombs, network, writes outside the allowed mounts, output
+floods, forged result lines, early exits, reading `/proc/1`, background processes waiting for
+the hidden tests, leftover files, and `#include` of files outside the build folder. A review
+that attacked the grader itself added more: sanitizer hooks, a closed stderr, macros aimed at
+the leak check, replaced `free` and `operator new`, includes switched on by the precompiled
+headers or `support.h`, `/dev/shm`, and timing. The reported duration stops when the public
+tests do, so it says nothing about the hidden ones.
+
+One limit is inherent to running sanitizers inside the program: a submission written to attack
+the grader can read its own completion secret and exit early, skipping the leak check. It still
+needs the right output for every hidden test, so at most a leaky but otherwise correct solution
+gets through; it can't learn or pass anything else.
 
 **Other details:**
 
@@ -195,6 +293,7 @@ development, run your own on localhost:
 ```sh
 npm install
 docker build -t racket-practice-sandbox:dev sandbox   # the sandbox image
+docker build -t racket-practice-sandbox-c:dev sandbox-c   # the C and C++ sandbox image
 docker run -d --name rp-redis -p 127.0.0.1:6379:6379 redis:8-alpine
 docker run -d --name rp-postgres -p 127.0.0.1:5432:5432 \
   -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=racket_practice postgres:18-alpine
@@ -237,7 +336,10 @@ npm test
 - **Store tests** run every query against a real Postgres: syncing the bank, solutions never
   leaving the server, claiming and finishing submissions, finding stuck ones, malformed ids,
   the CHECK constraints, accounts and sessions (expired ones refused), history and solved
-  problems, and that one user can never read another's submissions.
+  problems, and that one user can never read another's submissions. The solve and leaderboard
+  tests cover double solves, retried and concurrent finishes, tie-breaking, paging, hidden
+  users and per-course scores. A migration test builds a database with the old migrations and
+  old-style data, upgrades it, and checks that every solved mark survives the backfill.
 - **Worker pool tests** run the real BullMQ worker against a real Redis: the concurrency cap,
   retries for our failures but never for a student's, the per-job deadline, graceful shutdown
   and the stuck-submission reaper.
@@ -267,6 +369,9 @@ problems/     the problems themselves, one folder each
 sandbox/
   Dockerfile  Racket + htdp-lib image, non-root
   harness/    the trusted grading harness (runner.rkt)
+sandbox-c/
+  Dockerfile  gcc/g++ 14 with sanitizers, precompiled C++ headers, non-root
+  supervisor/ the trusted C and C++ grader (supervisor.py) and its unit tests
 docs/         screenshots and design notes
 ```
 

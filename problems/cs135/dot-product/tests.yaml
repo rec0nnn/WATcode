@@ -1,0 +1,22 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (dot (list 1 2 3) (list 4 -5 6)) 12)'
+  - name: 'two empty lists'
+    kind: public
+    check: '(check-expect (dot empty empty) 0)'
+  - name: 'one pair'
+    kind: hidden
+    check: '(check-expect (dot (list 7) (list 3)) 21)'
+  - name: 'all zeros on one side'
+    kind: hidden
+    check: '(check-expect (dot (list 0 0 0) (list 5 6 7)) 0)'
+  - name: 'negatives on both sides'
+    kind: hidden
+    check: '(check-expect (dot (list -2 -3) (list -4 5)) -7)'
+  - name: 'fractions'
+    kind: hidden
+    check: '(check-expect (dot (list 1/2 4) (list 6 0.25)) 4)'
+  - name: 'a longer order'
+    kind: hidden
+    check: '(check-expect (dot (list 1 1 1 1 1) (list 1 2 3 4 5)) 15)'

@@ -1,0 +1,19 @@
+tests:
+  - name: 'already done'
+    kind: public
+    check: '(check-expect (repeat-until odd? add1 3) 3)'
+  - name: 'one step'
+    kind: public
+    check: '(check-expect (repeat-until even? add1 7) 8)'
+  - name: 'count down'
+    kind: hidden
+    check: '(check-expect (repeat-until zero? sub1 5) 0)'
+  - name: 'empty a list'
+    kind: hidden
+    check: '(check-expect (repeat-until empty? rest (list 1 2 3)) empty)'
+  - name: 'square until large'
+    kind: hidden
+    check: '(check-expect (repeat-until (local [(define (big? n) (> n 1000))] big?) sqr 2) 65536)'
+  - name: 'an empty list is already done'
+    kind: hidden
+    check: '(check-expect (repeat-until empty? rest empty) empty)'

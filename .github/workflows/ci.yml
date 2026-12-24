@@ -63,9 +63,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      - name: Build sandbox image
-        run: docker build -t racket-practice-sandbox:dev sandbox
-      - name: Sandbox limit tests
+      - name: Build sandbox images
+        # The C image's build runs the supervisor's unit tests and a C and C++ self-check.
+        run: |
+          docker build -t racket-practice-sandbox:dev sandbox
+          docker build -t racket-practice-sandbox-c:dev sandbox-c
+      - name: Sandbox limit and hostile-submission tests (Racket, C and C++)
         run: npm run test:integration --workspace=@rp/runner
       - name: Every problem's solution passes and its starter does not
         run: npm run test:integration --workspace=@rp/problems

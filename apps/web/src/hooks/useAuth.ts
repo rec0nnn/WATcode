@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Credentials } from '@rp/shared';
-import { getMe, signIn, signOut } from '../api.ts';
+import type { Credentials, Settings } from '@rp/shared';
+import { getMe, signIn, signOut, updateSettings } from '../api.ts';
 
 export const ME_KEY = ['me'];
 
@@ -32,9 +32,17 @@ export function useAuth() {
     },
   });
 
+  const settingsMutation = useMutation({
+    mutationFn: (settings: Settings) => updateSettings(settings),
+    onSuccess: ({ user }) => {
+      client.setQueryData(ME_KEY, { user });
+    },
+  });
+
   return {
     user: me.data?.user,
     signIn: signInMutation,
     signOut: signOutMutation,
+    updateSettings: settingsMutation,
   };
 }

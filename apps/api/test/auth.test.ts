@@ -21,7 +21,7 @@ describe('accounts and sessions', () => {
     });
     expect(res.statusCode).toBe(201);
     // Usernames are stored in lower case.
-    expect(res.json()).toEqual({ user: { username: 'ada_l' } });
+    expect(res.json()).toEqual({ user: { username: 'ada_l', showOnLeaderboard: true } });
     const cookie = res.cookies.find((c) => c.name === SESSION_COOKIE);
     expect(cookie).toMatchObject({ httpOnly: true, sameSite: 'Lax', path: '/' });
     expect(cookie?.value).toMatch(/^[\w-]{43}$/); // 32 random bytes, base64url
@@ -69,13 +69,15 @@ describe('accounts and sessions', () => {
 
     const ok = await post('/api/auth/login', { username: 'Linus', password: 'penguins rule' });
     expect(ok.statusCode).toBe(200);
-    expect(ok.json()).toEqual({ user: { username: 'linus' } });
+    expect(ok.json()).toEqual({ user: { username: 'linus', showOnLeaderboard: true } });
   });
 
   it('knows who is signed in, and forgets them after sign-out', async () => {
     expect((await me()).json()).toEqual({ user: null });
     const cookie = await t.signUp('ken');
-    expect((await me(cookie)).json()).toEqual({ user: { username: 'ken' } });
+    expect((await me(cookie)).json()).toEqual({
+      user: { username: 'ken', showOnLeaderboard: true },
+    });
 
     const out = await post('/api/auth/logout', undefined, { cookie });
     expect(out.statusCode).toBe(204);

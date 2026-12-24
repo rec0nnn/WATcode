@@ -42,9 +42,34 @@ describe('processRun', () => {
       language: 'bsl',
       code: '1',
       tests: [],
+      support: null,
+      profile: 'checked',
     });
     expect(fake.rows.get('a')).toMatchObject({ state: 'done', result: okResult });
   });
+
+  it.each([
+    ['cs136', 'checked'],
+    ['cs246', 'checked'],
+    ['cs240', 'fast'],
+    ['cs341', 'fast'],
+    [null, 'checked'],
+  ] as const)(
+    'builds %s runs with the %s profile, passing the support code',
+    async (course, profile) => {
+      const support = '#pragma once\nint twice(int n);\n';
+      const {
+        fake,
+        runSandbox,
+        deps: d,
+      } = deps(fakeWorkerStore({ course, language: 'cpp', support }));
+      fake.add('a');
+      await processRun('a', d);
+      expect(runSandbox).toHaveBeenCalledWith(
+        expect.objectContaining({ language: 'cpp', profile, support }),
+      );
+    },
+  );
 
   it('skips a submission that is already finished, without running it', async () => {
     const { fake, runSandbox, deps: d } = deps();

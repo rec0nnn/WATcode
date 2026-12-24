@@ -62,6 +62,7 @@ services:
       # dockerode reads DOCKER_HOST: the worker talks to the filtering proxy, never the socket.
       DOCKER_HOST: tcp://docker-proxy:2375
       SANDBOX_IMAGE: racket-practice-sandbox:latest
+      SANDBOX_C_IMAGE: racket-practice-sandbox-c:latest
       WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
       LOG_LEVEL: ${LOG_LEVEL:-info}
     depends_on:
@@ -71,12 +72,14 @@ services:
         condition: service_started
       sandbox:
         condition: service_completed_successfully
+      sandbox-c:
+        condition: service_completed_successfully
       migrate:
         condition: service_completed_successfully
     networks: [backend, docker]
-    # On shutdown the worker finishes the runs it has (at most 15 s each) before exiting.
-    # Docker's default 10 s would kill it mid-run.
-    stop_grace_period: 30s
+    # On shutdown the worker finishes the runs it has (at most 15 s for Racket, 60 s for C and
+    # C++) before exiting. Docker's default 10 s would kill it mid-run.
+    stop_grace_period: 75s
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
@@ -111,6 +114,22 @@ services:
       - >-
         echo '{"nonce":"N","language":"bsl","code":"(check-expect 1 1)","tests":[]}'
         | racket /opt/harness/runner.rkt | grep -q '"passed":true'
+    restart: 'no'
+
+  # The same for C and C++: builds the image (its build already runs the supervisor's unit
+  # tests and a C and C++ self-check) and compiles and runs one tiny program.
+  sandbox-c:
+    build: ./sandbox-c
+    image: racket-practice-sandbox-c:latest
+    network_mode: none
+    entrypoint: ['sh', '-c']
+    command:
+      - >-
+        echo '{"nonce":"N","language":"c","profile":"checked","code":"int main(void) { return 0; }",
+        "support":null,"tests":[],"limits":{"timeMs":2000,"memoryMb":256,"outputBytes":65536,
+        "compileMs":10000,"totalMs":30000}}'
+        | WATCODE_BUILD_ROOT=/tmp/check python3 /opt/supervisor/supervisor.py
+        | grep -q '"status": "ok"'
     restart: 'no'
 
   # Filters the Docker API so the worker can only manage containers: no images, volumes,

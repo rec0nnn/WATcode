@@ -1,0 +1,61 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'std::cout << balanced_stretches({3, -3, 0, 2, -2}) << "\n";'
+    expected: '6'
+  - name: one hour
+    kind: public
+    call: 'std::cout << balanced_stretches({4}) << " " << balanced_stretches({0}) << "\n";'
+    expected: '0 1'
+  - name: back and forth
+    kind: hidden
+    call: 'std::cout << balanced_stretches({5, -5, 5, -5}) << "\n";'
+    expected: '4'
+  - name: the whole log balances
+    kind: hidden
+    call: 'std::cout << balanced_stretches({2, 7, -4, -5}) << "\n";'
+    expected: '1'
+  - name: totals past two billion
+    kind: hidden
+    call: 'std::cout << balanced_stretches({1000000000, 1000000000, 1000000000, 1000000000, 294967296}) << "\n";'
+    expected: '0'
+  - name: a million small changes
+    kind: hidden
+    call: |
+      unsigned long long seed = 240;
+      std::vector<int> v(1000000);
+      for (int &x : v) {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        x = static_cast<int>((seed >> 33) % 7) - 3;
+      }
+      std::cout << balanced_stretches(v) << "\n";
+    expected: '166587378'
+  - name: a million quiet hours
+    kind: hidden
+    call: 'std::cout << balanced_stretches(std::vector<int>(1000000, 0)) << "\n";'
+    expected: '500000500000'
+  - name: a million large changes
+    kind: hidden
+    call: |
+      unsigned long long seed = 135;
+      std::vector<int> v(1000000);
+      for (int &x : v) {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        x = static_cast<int>((seed >> 33) % 2000000001) - 1000000000;
+      }
+      std::cout << balanced_stretches(v) << "\n";
+    expected: '0'
+  - name: a million alternating extremes
+    kind: hidden
+    call: |
+      std::vector<int> v(1000000);
+      for (int i = 0; i < 1000000; i++) v[i] = (i % 2 == 0) ? 1000000000 : -1000000000;
+      std::cout << balanced_stretches(v) << "\n";
+    expected: '250000000000'
+  - name: a million totals that wrap 32 bits
+    kind: hidden
+    call: |
+      std::vector<int> v(1000000, 1000000000);
+      for (int i = 0; i < 1000000; i += 5) v[i] = 294967296 - 1000000000;
+      std::cout << balanced_stretches(v) << "\n";
+    expected: '0'

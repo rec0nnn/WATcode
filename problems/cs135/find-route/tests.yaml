@@ -1,0 +1,31 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: "(check-expect (find-route 'A 'D (list (list 'A (list 'B 'C)) (list 'B (list 'A 'E)) (list 'C (list 'D)) (list 'D empty) (list 'E (list 'B)))) (list 'A 'C 'D))"
+  - name: 'start is the end'
+    kind: public
+    check: "(check-expect (find-route 'A 'A (list (list 'A (list 'B)) (list 'B (list 'A)))) (list 'A))"
+  - name: 'one edge'
+    kind: hidden
+    check: "(check-expect (find-route 'A 'B (list (list 'A (list 'B)) (list 'B empty))) (list 'A 'B))"
+  - name: 'no route'
+    kind: hidden
+    check: "(check-expect (find-route 'A 'C (list (list 'A (list 'B)) (list 'B (list 'A)) (list 'C empty))) false)"
+  - name: 'no route around a cycle'
+    kind: hidden
+    check: "(check-expect (find-route 'A 'D (list (list 'A (list 'B)) (list 'B (list 'C)) (list 'C (list 'A)) (list 'D (list 'A)))) false)"
+  - name: 'earlier edge wins'
+    kind: hidden
+    check: "(check-expect (find-route 'A 'D (list (list 'A (list 'C 'B)) (list 'B (list 'D)) (list 'C (list 'D)) (list 'D empty))) (list 'A 'C 'D))"
+  - name: 'dead end, then a detour'
+    kind: hidden
+    check: "(check-expect (find-route 'A 'D (list (list 'A (list 'B 'C)) (list 'B (list 'E)) (list 'C (list 'F)) (list 'D empty) (list 'E empty) (list 'F (list 'D)))) (list 'A 'C 'F 'D))"
+  - name: 'a self-loop'
+    kind: hidden
+    check: "(check-expect (find-route 'A 'B (list (list 'A (list 'A 'B)) (list 'B empty))) (list 'A 'B))"
+  - name: 'through a cycle'
+    kind: hidden
+    check: "(check-expect (find-route 'A 'D (list (list 'A (list 'B)) (list 'B (list 'C)) (list 'C (list 'B 'D)) (list 'D empty))) (list 'A 'B 'C 'D))"
+  - name: 'longer route listed first'
+    kind: hidden
+    check: "(check-expect (find-route 'S 'T (list (list 'S (list 'P 'T)) (list 'P (list 'Q)) (list 'Q (list 'T)) (list 'T empty))) (list 'S 'P 'Q 'T))"

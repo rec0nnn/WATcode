@@ -1,0 +1,975 @@
+# The plan for cs240: 150 problems. Rows that exist as folders must match their front
+# matter. Change a row when an idea turns out weak or overlaps another, and keep the topic and
+# difficulty targets (npm run problems:coverage; the unit tests check this file).
+problems:
+  # asymptotic-analysis 8: 3/4/1
+  - slug: count-loop-steps
+    title: 'Count the inner steps'
+    topics: [asymptotic-analysis]
+    difficulty: easy
+    points: 10
+    idea: 'Return exactly how many times the body of a given triple loop runs for n, as a closed form, for n up to 2 * 10^6 (the cubic count then just fits in 64 bits).'
+    plan: true
+  - slug: dominant-term
+    title: 'Which grows faster'
+    topics: [asymptotic-analysis]
+    difficulty: easy
+    points: 15
+    idea: 'Given two functions as coefficient lists of n^a log^b n terms, report which dominates.'
+  - slug: amortized-counter
+    title: 'Binary counter cost'
+    topics: [asymptotic-analysis]
+    difficulty: easy
+    points: 20
+    idea: 'Return the total bit flips of incrementing a binary counter from 0 to n, for n up to 10^18.'
+  - slug: doubling-cost
+    title: 'Doubling array cost'
+    topics: [asymptotic-analysis]
+    difficulty: medium
+    points: 25
+    idea: 'Return the total element copies made by a dynamic array that doubles when full after n pushes.'
+    plan: true
+  - slug: two-sum-bound
+    title: 'Meet the bound'
+    topics: [asymptotic-analysis, hashing]
+    difficulty: medium
+    points: 30
+    idea: 'Count pairs summing to a target among 10^6 numbers within an O(n) bound; quadratic times out.'
+  - slug: nested-halving
+    title: 'Halving loops'
+    topics: [asymptotic-analysis]
+    difficulty: medium
+    points: 30
+    idea: 'Return the exact step count of a loop that halves j inside a loop over i, for n up to 10^12.'
+  - slug: stack-amortized
+    title: 'Multipop stack'
+    topics: [asymptotic-analysis]
+    difficulty: medium
+    points: 35
+    idea: 'Simulate push and multipop operations and report the total work, confirming it stays linear.'
+  - slug: sum-of-floors
+    title: 'Divisor sum fast'
+    topics: [asymptotic-analysis]
+    difficulty: hard
+    points: 55
+    idea: 'Compute the sum of floor(n/i) for i from 1 to n, n up to 10^12, in O(sqrt n).'
+    plan: true
+  # priority-queues 14: 4/6/4
+  - slug: heap-check
+    title: 'Is it a heap?'
+    topics: [priority-queues]
+    difficulty: easy
+    points: 10
+    idea: 'Decide whether an array satisfies the max-heap property.'
+    plan: true
+  - slug: heap-insert
+    title: 'Heap insert'
+    topics: [priority-queues]
+    difficulty: easy
+    points: 15
+    idea: 'Insert into an array-based max-heap with bubble-up, printing the array.'
+    plan: true
+  - slug: heap-delete-max
+    title: 'Remove the maximum'
+    topics: [priority-queues]
+    difficulty: easy
+    points: 15
+    idea: 'Delete the maximum from an array-based heap with bubble-down.'
+  - slug: heap-children
+    title: 'Heap navigation'
+    topics: [priority-queues]
+    difficulty: easy
+    points: 20
+    idea: 'Return the parent, children and depth of an index in an array heap.'
+  - slug: heapify-bottom-up
+    title: 'Bottom-up heapify'
+    topics: [priority-queues]
+    difficulty: medium
+    points: 30
+    idea: 'Turn an array into a max-heap in O(n) and report how many swaps it made.'
+    plan: true
+  - slug: heapsort-steps
+    title: 'Heapsort'
+    topics: [priority-queues]
+    difficulty: medium
+    points: 35
+    idea: 'Sort an array with in-place heapsort.'
+    plan: true
+  - slug: kth-largest-stream
+    title: 'K-th largest in a stream'
+    topics: [priority-queues]
+    difficulty: medium
+    points: 30
+    idea: 'Print the k-th largest seen so far after each number of a stream.'
+  - slug: merge-sorted-files
+    title: 'Merge sorted runs'
+    topics: [priority-queues]
+    difficulty: medium
+    points: 35
+    idea: 'Merge k sorted arrays with a min-heap in O(n log k).'
+  - slug: min-max-heap-ops
+    title: 'Change a priority'
+    topics: [priority-queues]
+    difficulty: medium
+    points: 40
+    idea: 'Support increase-key on an indexed heap where items move as keys change.'
+  - slug: task-scheduling-heap
+    title: 'Machine scheduling'
+    topics: [priority-queues]
+    difficulty: medium
+    points: 35
+    idea: "Assign jobs to the machine that frees up first and print each job's finish time."
+  - slug: median-stream
+    title: 'Running median'
+    topics: [priority-queues]
+    difficulty: hard
+    points: 55
+    idea: 'Print the median after each number using two heaps.'
+    plan: true
+  - slug: meldable-heap
+    title: 'Merge two heaps'
+    topics: [priority-queues]
+    difficulty: hard
+    points: 60
+    idea: 'Implement merging of two leftist heaps and the operations built on it.'
+    plan: true
+  - slug: d-ary-heap
+    title: 'Heap with d children'
+    topics: [priority-queues]
+    difficulty: hard
+    points: 55
+    idea: 'Implement insert and delete-max for a d-ary heap given d.'
+  - slug: top-k-pairs
+    title: 'Smallest pair sums'
+    topics: [priority-queues]
+    difficulty: hard
+    points: 65
+    idea: 'Print the k smallest sums a[i] + b[j] of two sorted arrays using a heap.'
+  # sorting-selection 20: 7/9/4
+  - slug: partition-lomuto
+    title: 'Partition step'
+    topics: [sorting-selection]
+    difficulty: easy
+    points: 10
+    idea: 'Partition an array around its last element and print the result and pivot index.'
+    plan: true
+  - slug: counting-sort-small
+    title: 'Counting sort'
+    topics: [sorting-selection]
+    difficulty: easy
+    points: 15
+    idea: 'Sort integers in a known small range with counting sort.'
+    plan: true
+  - slug: merge-step
+    title: 'Merge step'
+    topics: [sorting-selection]
+    difficulty: easy
+    points: 10
+    idea: 'Merge two adjacent sorted halves of an array.'
+    plan: true
+  - slug: stable-check
+    title: 'Is the sort stable?'
+    topics: [sorting-selection]
+    difficulty: easy
+    points: 15
+    idea: 'Given records before and after sorting by key, decide whether the sort was stable.'
+  - slug: insertion-sort-inversions
+    title: 'Count inversions slowly'
+    topics: [sorting-selection]
+    difficulty: easy
+    points: 15
+    idea: 'Count inversions of a small array by brute force.'
+  - slug: radix-digit
+    title: 'One radix pass'
+    topics: [sorting-selection]
+    difficulty: easy
+    points: 20
+    idea: 'Perform one stable counting pass on a chosen digit.'
+  - slug: three-way-partition-240
+    title: 'Many equal keys'
+    topics: [sorting-selection]
+    difficulty: easy
+    points: 20
+    idea: 'Partition an array into less, equal and greater than a pivot in one pass.'
+  - slug: quickselect
+    title: 'Quickselect'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 30
+    idea: 'Find the k-th smallest of 10^6 numbers in expected linear time.'
+    plan: true
+  - slug: mergesort-count
+    title: 'Count inversions fast'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 35
+    idea: 'Count inversions of 10^6 numbers in O(n log n) with mergesort.'
+    plan: true
+  - slug: radix-sort-lsd
+    title: 'LSD radix sort'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 30
+    idea: 'Sort 32-bit unsigned integers with LSD radix sort, base 256.'
+    plan: true
+  - slug: bucket-sort-floats
+    title: 'Bucket sort'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 30
+    idea: 'Sort fixed-point decimals in [0, 1) with bucket sort.'
+  - slug: quicksort-median3
+    title: 'Median of three'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 35
+    idea: 'Implement quicksort with median-of-three pivots and report the comparisons.'
+  - slug: sort-strings-msd
+    title: 'MSD string sort'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 40
+    idea: 'Sort strings with MSD radix sort.'
+  - slug: kth-smallest-matrix
+    title: 'K-th in a sorted grid'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 40
+    idea: 'Find the k-th smallest value of a grid whose rows and columns are sorted.'
+  - slug: nuts-and-bolts
+    title: 'Match nuts and bolts'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 35
+    idea: 'Match two arrays that can only be compared across each other, by partitioning.'
+  - slug: sort-by-frequency
+    title: 'Sort by frequency'
+    topics: [sorting-selection]
+    difficulty: medium
+    points: 30
+    idea: 'Sort values by how often they occur, then by value, in O(n log n).'
+  - slug: median-of-medians
+    title: 'Worst-case selection'
+    topics: [sorting-selection]
+    difficulty: hard
+    points: 60
+    idea: 'Select the k-th smallest in worst-case linear time with median of medians.'
+    plan: true
+  - slug: external-sort-sim
+    title: 'Sort in passes'
+    topics: [sorting-selection]
+    difficulty: hard
+    points: 55
+    idea: 'Sort with limited memory by forming sorted runs and merging them, reporting the passes.'
+    plan: true
+  - slug: introsort-depth
+    title: 'Quicksort with a depth limit'
+    topics: [sorting-selection]
+    difficulty: hard
+    points: 55
+    idea: 'Switch from quicksort to heapsort when recursion goes too deep, on adversarial input.'
+  - slug: weighted-median
+    title: 'Weighted median'
+    topics: [sorting-selection]
+    difficulty: hard
+    points: 60
+    idea: 'Find the weighted median of 10^6 weighted values in expected linear time.'
+  # bst-avl 18: 5/8/5
+  - slug: bst-search-240
+    title: 'Search path'
+    topics: [bst-avl]
+    difficulty: easy
+    points: 10
+    idea: 'Print the keys visited when searching a BST.'
+    plan: true
+  - slug: bst-floor
+    title: 'Floor in a BST'
+    topics: [bst-avl]
+    difficulty: easy
+    points: 15
+    idea: 'Return the largest key at most x in a BST, or none.'
+    plan: true
+  - slug: avl-height-check
+    title: 'Is it balanced?'
+    topics: [bst-avl]
+    difficulty: easy
+    points: 15
+    idea: 'Decide whether a binary tree meets the AVL height condition.'
+  - slug: rotate-right
+    title: 'Single rotation'
+    topics: [bst-avl]
+    difficulty: easy
+    points: 20
+    idea: 'Perform a right rotation at a node and print the tree in preorder.'
+  - slug: bst-successor
+    title: 'In-order successor'
+    topics: [bst-avl]
+    difficulty: easy
+    points: 20
+    idea: 'Return the next larger key in a BST with parent pointers.'
+  - slug: avl-insert
+    title: 'AVL insert'
+    topics: [bst-avl]
+    difficulty: medium
+    points: 35
+    idea: 'Insert keys into an AVL tree, rebalancing, and print the final preorder.'
+    plan: true
+  - slug: double-rotation
+    title: 'Double rotation'
+    topics: [bst-avl]
+    difficulty: medium
+    points: 30
+    idea: 'Fix a left-right imbalance with a double rotation.'
+    plan: true
+  - slug: bst-range-report
+    title: 'Keys in a range'
+    topics: [bst-avl]
+    difficulty: medium
+    points: 30
+    idea: 'Print all keys in [a, b] in O(height + output).'
+    plan: true
+  - slug: bst-rank
+    title: 'Rank of a key'
+    topics: [bst-avl]
+    difficulty: medium
+    points: 35
+    idea: 'Return how many keys are smaller than x using subtree sizes.'
+  - slug: avl-balance-factors
+    title: 'Balance factors'
+    topics: [bst-avl]
+    difficulty: medium
+    points: 30
+    idea: "Print every node's balance factor after a sequence of inserts."
+  - slug: bst-from-preorder
+    title: 'Rebuild a BST'
+    topics: [bst-avl]
+    difficulty: medium
+    points: 35
+    idea: 'Rebuild a BST from its preorder sequence in O(n).'
+  - slug: bst-lca
+    title: 'Lowest common ancestor'
+    topics: [bst-avl]
+    difficulty: medium
+    points: 30
+    idea: 'Find the lowest common ancestor of two keys in a BST.'
+  - slug: avl-count-rotations
+    title: 'Count rotations'
+    topics: [bst-avl]
+    difficulty: medium
+    points: 40
+    idea: 'Insert keys into an AVL tree and count single and double rotations.'
+  - slug: avl-delete
+    title: 'AVL delete'
+    topics: [bst-avl]
+    difficulty: hard
+    points: 60
+    idea: 'Delete keys from an AVL tree, rebalancing up to the root.'
+    plan: true
+  - slug: avl-split
+    title: 'Split a tree'
+    topics: [bst-avl]
+    difficulty: hard
+    points: 65
+    idea: 'Split an AVL tree into keys below and above x.'
+    plan: true
+  - slug: order-statistic-tree
+    title: 'Order statistics'
+    topics: [bst-avl]
+    difficulty: hard
+    points: 55
+    idea: 'Support insert, delete and select k-th on a balanced tree with sizes.'
+  - slug: avl-height-bound
+    title: 'Fewest nodes'
+    topics: [bst-avl]
+    difficulty: hard
+    points: 50
+    idea: 'Return the fewest nodes an AVL tree of height h can have, for h up to 90.'
+  - slug: bst-merge
+    title: 'Merge two BSTs'
+    topics: [bst-avl]
+    difficulty: hard
+    points: 60
+    idea: 'Merge two BSTs into a balanced BST in linear time.'
+  # skip-lists 10: 3/5/2
+  - slug: skip-search-path
+    title: 'Search a skip list'
+    topics: [skip-lists]
+    difficulty: easy
+    points: 15
+    idea: 'Given towers with fixed heights, print the nodes visited when searching for a key.'
+    plan: true
+  - slug: skip-levels
+    title: 'Count the levels'
+    topics: [skip-lists]
+    difficulty: easy
+    points: 10
+    idea: "Return each level's size for keys with given tower heights."
+  - slug: skip-predecessors
+    title: 'Drop points'
+    topics: [skip-lists]
+    difficulty: easy
+    points: 20
+    idea: 'Return the predecessor at each level for a key.'
+  - slug: skip-insert
+    title: 'Skip list insert'
+    topics: [skip-lists]
+    difficulty: medium
+    points: 30
+    idea: 'Insert keys with given tower heights and print each level.'
+    plan: true
+  - slug: skip-delete
+    title: 'Skip list delete'
+    topics: [skip-lists]
+    difficulty: medium
+    points: 30
+    idea: 'Delete keys from a skip list and print the levels.'
+    plan: true
+  - slug: skip-range
+    title: 'Range in a skip list'
+    topics: [skip-lists]
+    difficulty: medium
+    points: 35
+    idea: "Report keys in [a, b] using the skip list's levels."
+  - slug: skip-cost
+    title: 'Search cost'
+    topics: [skip-lists]
+    difficulty: medium
+    points: 35
+    idea: 'Return the number of comparisons for each search in a skip list.'
+  - slug: skip-rank
+    title: 'Rank in a skip list'
+    topics: [skip-lists]
+    difficulty: medium
+    points: 40
+    idea: 'Store widths on skip list links to find the rank of a key.'
+  - slug: skip-merge
+    title: 'Merge skip lists'
+    topics: [skip-lists]
+    difficulty: hard
+    points: 55
+    idea: 'Merge two skip lists with given heights into one.'
+    plan: true
+  - slug: skip-kth
+    title: 'K-th key'
+    topics: [skip-lists]
+    difficulty: hard
+    points: 60
+    idea: 'Return the k-th key in O(log n) expected using link widths.'
+  # tries 14: 5/6/3
+  - slug: trie-insert-count
+    title: 'Count trie nodes'
+    topics: [tries]
+    difficulty: easy
+    points: 10
+    idea: 'Count the nodes a standard trie needs for a set of words.'
+    plan: true
+  - slug: trie-search
+    title: 'Search a trie'
+    topics: [tries]
+    difficulty: easy
+    points: 15
+    idea: 'Decide whether words are in a trie built from a dictionary.'
+    plan: true
+  - slug: trie-prefix-count
+    title: 'Words with a prefix'
+    topics: [tries]
+    difficulty: easy
+    points: 15
+    idea: 'Count dictionary words starting with each query prefix.'
+  - slug: binary-trie
+    title: 'Bit-string trie'
+    topics: [tries]
+    difficulty: easy
+    points: 15
+    idea: 'Store bit strings in a binary trie and test membership.'
+  - slug: trie-longest-common
+    title: 'Longest common prefix'
+    topics: [tries]
+    difficulty: easy
+    points: 20
+    idea: 'Return the longest prefix shared by all words via a trie.'
+  - slug: trie-delete
+    title: 'Delete from a trie'
+    topics: [tries]
+    difficulty: medium
+    points: 30
+    idea: 'Delete words from a trie, pruning nodes no longer needed.'
+    plan: true
+  - slug: autocomplete
+    title: 'Autocomplete'
+    topics: [tries]
+    difficulty: medium
+    points: 35
+    idea: 'Print the first three words in order for each typed prefix.'
+    plan: true
+  - slug: compressed-trie-size
+    title: 'Compressed trie'
+    topics: [tries]
+    difficulty: medium
+    points: 35
+    idea: 'Count the nodes of a compressed trie for a word set.'
+  - slug: trie-sort
+    title: 'Sort with a trie'
+    topics: [tries]
+    difficulty: medium
+    points: 30
+    idea: 'Print words in sorted order by walking a trie.'
+  - slug: xor-max-pair
+    title: 'Largest XOR pair'
+    topics: [tries]
+    difficulty: medium
+    points: 40
+    idea: 'Find the largest XOR of two numbers among 10^5 using a binary trie.'
+  - slug: word-break-trie
+    title: 'Break into words'
+    topics: [tries]
+    difficulty: medium
+    points: 40
+    idea: 'Decide whether a string splits into dictionary words using a trie.'
+  - slug: pruned-trie-search
+    title: 'Pruned trie'
+    topics: [tries]
+    difficulty: hard
+    points: 55
+    idea: 'Build a pruned trie and report the depth of each leaf.'
+    plan: true
+  - slug: suffix-trie-count
+    title: 'Distinct substrings'
+    topics: [tries]
+    difficulty: hard
+    points: 60
+    idea: 'Count distinct substrings of a short string with a suffix trie.'
+  - slug: compressed-trie-insert
+    title: 'Insert into a compressed trie'
+    topics: [tries]
+    difficulty: hard
+    points: 65
+    idea: 'Insert words into a compressed trie, splitting edges, and print the structure.'
+  # hashing 16: 6/7/3
+  - slug: hash-mod
+    title: 'Division hash'
+    topics: [hashing]
+    difficulty: easy
+    points: 10
+    idea: 'Return the slot of each key under h(k) = k mod m.'
+    plan: true
+  - slug: chaining-insert
+    title: 'Hashing with chaining'
+    topics: [hashing]
+    difficulty: easy
+    points: 15
+    idea: 'Insert keys into a table with chaining and print each chain.'
+    plan: true
+  - slug: linear-probe
+    title: 'Linear probing'
+    topics: [hashing]
+    difficulty: easy
+    points: 15
+    idea: 'Insert keys with linear probing and print the table.'
+  - slug: load-factor
+    title: 'Load factor'
+    topics: [hashing]
+    difficulty: easy
+    points: 10
+    idea: 'Report the load factor after each insert and when the table would grow.'
+  - slug: two-sum-hash
+    title: 'Pair with a sum fast'
+    topics: [hashing]
+    difficulty: easy
+    points: 20
+    idea: 'Decide whether two of 10^6 numbers add to a target in O(n) expected.'
+  - slug: first-repeat
+    title: 'First repeated value'
+    topics: [hashing]
+    difficulty: easy
+    points: 20
+    idea: 'Return the first value that appears twice in a stream of 10^6.'
+  - slug: double-hashing
+    title: 'Double hashing'
+    topics: [hashing]
+    difficulty: medium
+    points: 30
+    idea: 'Insert keys with double hashing and print the probe sequences.'
+    plan: true
+  - slug: probe-delete
+    title: 'Delete with tombstones'
+    topics: [hashing]
+    difficulty: medium
+    points: 35
+    idea: 'Support delete in open addressing with tombstones so searches still work.'
+    plan: true
+  - slug: rehash-grow
+    title: 'Rehash on growth'
+    topics: [hashing]
+    difficulty: medium
+    points: 30
+    idea: 'Double the table and rehash when the load factor passes a limit.'
+    plan: true
+  - slug: cuckoo-insert
+    title: 'Cuckoo hashing'
+    topics: [hashing]
+    difficulty: medium
+    points: 40
+    idea: 'Insert keys into two-table cuckoo hashing, reporting evictions or a cycle.'
+  - slug: quadratic-probe
+    title: 'Quadratic probing'
+    topics: [hashing]
+    difficulty: medium
+    points: 30
+    idea: 'Insert keys with quadratic probing and report failures.'
+  - slug: longest-distinct-run
+    title: 'Longest run without repeats'
+    topics: [hashing]
+    difficulty: medium
+    points: 35
+    idea: 'Find the longest stretch of 10^6 values with no repeats in O(n).'
+  - slug: count-distinct-windows
+    title: 'Distinct in each window'
+    topics: [hashing]
+    difficulty: medium
+    points: 35
+    idea: 'Print the number of distinct values in every window of size k.'
+  - slug: hash-join
+    title: 'Join two tables'
+    topics: [hashing]
+    difficulty: hard
+    points: 55
+    idea: 'Join two lists of records on a key with a hash table and print matches.'
+  - slug: rolling-dup-substr
+    title: 'Repeated substring'
+    topics: [hashing]
+    difficulty: hard
+    points: 60
+    idea: 'Find the longest substring that occurs twice using hashing and binary search.'
+  - slug: subarray-zero-sum
+    title: 'Zero-sum stretches'
+    topics: [hashing]
+    difficulty: hard
+    points: 50
+    idea: 'Count contiguous stretches of 10^6 integers that sum to zero.'
+    plan: true
+  # range-search 14: 4/5/5
+  - slug: points-in-box-scan
+    title: 'Points in a box'
+    topics: [range-search]
+    difficulty: easy
+    points: 10
+    idea: 'Count points inside query rectangles by scanning.'
+    plan: true
+  - slug: quadtree-depth
+    title: 'Quadtree depth'
+    topics: [range-search]
+    difficulty: easy
+    points: 15
+    idea: 'Build a quadtree over points in a square and return its depth.'
+    plan: true
+  - slug: kd-split
+    title: 'kd-tree splits'
+    topics: [range-search]
+    difficulty: easy
+    points: 15
+    idea: 'Build a 2D kd-tree by alternating median splits and print the splitting points.'
+  - slug: range-1d
+    title: '1D range counting'
+    topics: [range-search]
+    difficulty: easy
+    points: 20
+    idea: 'Answer 10^5 counts of values in [a, b] with sorting and binary search.'
+  - slug: quadtree-range
+    title: 'Quadtree range query'
+    topics: [range-search]
+    difficulty: medium
+    points: 35
+    idea: 'Report points in a rectangle using a quadtree.'
+    plan: true
+  - slug: kd-range
+    title: 'kd-tree range query'
+    topics: [range-search]
+    difficulty: medium
+    points: 35
+    idea: 'Report points in a rectangle using a 2D kd-tree.'
+    plan: true
+  - slug: range-tree-count
+    title: 'Range tree counting'
+    topics: [range-search]
+    difficulty: medium
+    points: 40
+    idea: 'Count points in rectangles with a 2D range tree.'
+    plan: true
+  - slug: nearest-kd
+    title: 'Nearest neighbour'
+    topics: [range-search]
+    difficulty: medium
+    points: 40
+    idea: 'Find the nearest point to each query with a kd-tree.'
+  - slug: grid-bucket
+    title: 'Grid buckets'
+    topics: [range-search]
+    difficulty: medium
+    points: 30
+    idea: 'Answer range queries by bucketing points into a uniform grid.'
+  - slug: kd-delete
+    title: 'Delete from a kd-tree'
+    topics: [range-search]
+    difficulty: hard
+    points: 55
+    idea: 'Delete points from a kd-tree and keep queries correct.'
+    plan: true
+  - slug: range-tree-report
+    title: 'Range tree reporting'
+    topics: [range-search]
+    difficulty: hard
+    points: 60
+    idea: 'Report points in 3-sided and 4-sided queries with a range tree.'
+  - slug: quadtree-compress
+    title: 'Region quadtree'
+    topics: [range-search]
+    difficulty: hard
+    points: 55
+    idea: 'Compress a black and white image into a region quadtree and count its leaves.'
+  - slug: dominance-count
+    title: 'Dominance counting'
+    topics: [range-search]
+    difficulty: hard
+    points: 60
+    idea: 'Count, for each point, the points it dominates, in O(n log n).'
+  - slug: kd-k-nearest
+    title: 'K nearest points'
+    topics: [range-search]
+    difficulty: hard
+    points: 65
+    idea: 'Return the k nearest points to each query with a kd-tree and a bounded heap.'
+  # string-matching 16: 5/7/4
+  - slug: naive-match
+    title: 'Naive matching'
+    topics: [string-matching]
+    difficulty: easy
+    points: 10
+    idea: 'Print every position where a pattern occurs, by brute force.'
+    plan: true
+  - slug: karp-rabin-hash
+    title: 'Rolling hash'
+    topics: [string-matching]
+    difficulty: easy
+    points: 15
+    idea: 'Compute rolling hashes of every window of a text.'
+  - slug: failure-array
+    title: 'KMP failure array'
+    topics: [string-matching]
+    difficulty: easy
+    points: 15
+    idea: 'Compute the KMP failure function of a pattern.'
+    plan: true
+  - slug: last-occurrence
+    title: 'Last occurrence table'
+    topics: [string-matching]
+    difficulty: easy
+    points: 15
+    idea: 'Build the Boyer-Moore last-occurrence table of a pattern.'
+  - slug: border-length
+    title: 'Longest border'
+    topics: [string-matching]
+    difficulty: easy
+    points: 20
+    idea: 'Return the longest proper prefix that is also a suffix.'
+  - slug: kmp-search
+    title: 'KMP search'
+    topics: [string-matching]
+    difficulty: medium
+    points: 35
+    idea: 'Find all occurrences of a pattern in a long text in O(n + m).'
+    plan: true
+  - slug: karp-rabin-search
+    title: 'Karp-Rabin search'
+    topics: [string-matching]
+    difficulty: medium
+    points: 30
+    idea: 'Find all occurrences with Karp-Rabin, verifying hash matches.'
+    plan: true
+  - slug: boyer-moore-bad-char
+    title: 'Boyer-Moore search'
+    topics: [string-matching]
+    difficulty: medium
+    points: 35
+    idea: 'Search with the bad-character rule and report comparisons.'
+    plan: true
+  - slug: z-array
+    title: 'Z-array'
+    topics: [string-matching]
+    difficulty: medium
+    points: 35
+    idea: 'Compute the Z-array of a string in linear time.'
+  - slug: period-of-string
+    title: 'Smallest period'
+    topics: [string-matching]
+    difficulty: medium
+    points: 30
+    idea: 'Return the smallest period of a string using the failure function.'
+  - slug: count-pattern-overlap
+    title: 'Overlapping matches'
+    topics: [string-matching]
+    difficulty: medium
+    points: 30
+    idea: 'Count overlapping occurrences of a pattern in a million-character text.'
+  - slug: rotation-check
+    title: 'Is it a rotation?'
+    topics: [string-matching]
+    difficulty: medium
+    points: 25
+    idea: 'Decide whether one string is a rotation of another in linear time.'
+  - slug: suffix-array-naive
+    title: 'Suffix array'
+    topics: [string-matching]
+    difficulty: hard
+    points: 55
+    idea: 'Build the suffix array of a string by sorting suffixes.'
+    plan: true
+  - slug: lcp-array
+    title: 'Longest common prefixes'
+    topics: [string-matching]
+    difficulty: hard
+    points: 60
+    idea: "Build the LCP array from a suffix array with Kasai's algorithm."
+  - slug: multi-pattern
+    title: 'Many patterns'
+    topics: [string-matching]
+    difficulty: hard
+    points: 65
+    idea: 'Count occurrences of several patterns in a text faster than searching each separately.'
+  - slug: good-suffix
+    title: 'Good suffix rule'
+    topics: [string-matching]
+    difficulty: hard
+    points: 60
+    idea: 'Build the Boyer-Moore good-suffix table and search with both rules.'
+  # compression 14: 6/5/3
+  - slug: run-length-encode
+    title: 'Run-length encoding of bits'
+    topics: [compression]
+    difficulty: easy
+    points: 10
+    idea: 'Run-length encode a bit string, starting with the first bit.'
+    plan: true
+  - slug: run-length-decode
+    title: 'Decode runs'
+    topics: [compression]
+    difficulty: easy
+    points: 10
+    idea: 'Decode a run-length encoded bit string.'
+    plan: true
+  - slug: move-to-front
+    title: 'Move to front'
+    topics: [compression]
+    difficulty: easy
+    points: 15
+    idea: 'Encode a string with move-to-front over a given alphabet.'
+  - slug: mtf-decode
+    title: 'Undo move to front'
+    topics: [compression]
+    difficulty: easy
+    points: 15
+    idea: 'Decode a move-to-front sequence.'
+  - slug: huffman-cost
+    title: 'Huffman cost'
+    topics: [compression]
+    difficulty: easy
+    points: 20
+    idea: 'Return the total encoded length of a Huffman code for given frequencies.'
+  - slug: bwt-encode
+    title: 'Burrows-Wheeler transform'
+    topics: [compression]
+    difficulty: easy
+    points: 20
+    idea: 'Compute the BWT of a string ending in a unique terminator.'
+  - slug: huffman-codes
+    title: 'Huffman codes'
+    topics: [compression]
+    difficulty: medium
+    points: 35
+    idea: "Build a Huffman tree with fixed tie-breaking and print each character's code."
+    plan: true
+  - slug: lzw-encode
+    title: 'LZW encode'
+    topics: [compression]
+    difficulty: medium
+    points: 35
+    idea: 'Encode a string with LZW starting from a given dictionary.'
+    plan: true
+  - slug: lzw-decode
+    title: 'LZW decode'
+    topics: [compression]
+    difficulty: medium
+    points: 40
+    idea: 'Decode LZW codes, including the code-not-yet-in-dictionary case.'
+    plan: true
+  - slug: bwt-decode
+    title: 'Invert the BWT'
+    topics: [compression]
+    difficulty: medium
+    points: 35
+    idea: 'Recover the original string from its Burrows-Wheeler transform.'
+  - slug: elias-gamma
+    title: 'Elias gamma code'
+    topics: [compression]
+    difficulty: medium
+    points: 30
+    idea: 'Encode and decode integers with the Elias gamma code.'
+  - slug: huffman-decode
+    title: 'Decode a Huffman stream'
+    topics: [compression]
+    difficulty: hard
+    points: 50
+    idea: 'Decode a bit stream with a given Huffman tree and report trailing bits.'
+    plan: true
+  - slug: bwt-mtf-rle
+    title: 'Compression pipeline'
+    topics: [compression]
+    difficulty: hard
+    points: 60
+    idea: 'Chain BWT, move-to-front and run-length encoding, and invert the whole pipeline.'
+  - slug: lzw-dictionary-reset
+    title: 'LZW with a full dictionary'
+    topics: [compression]
+    difficulty: hard
+    points: 55
+    idea: 'Encode with LZW where the dictionary resets when it reaches a size limit.'
+  # external-memory 6: 2/3/1
+  - slug: btree-search-blocks
+    title: 'B-tree search cost'
+    topics: [external-memory]
+    difficulty: easy
+    points: 15
+    idea: 'Count the blocks read to find keys in a given B-tree.'
+    plan: true
+  - slug: btree-min-keys
+    title: 'B-tree capacity'
+    topics: [external-memory]
+    difficulty: easy
+    points: 20
+    idea: 'Return the fewest and most keys a B-tree of order m and height h can hold.'
+  - slug: btree-insert-split
+    title: 'B-tree insert'
+    topics: [external-memory]
+    difficulty: medium
+    points: 35
+    idea: 'Insert keys into a B-tree of order m, splitting nodes, and print the levels.'
+    plan: true
+  - slug: multiway-merge-reads
+    title: 'Multiway merge'
+    topics: [external-memory]
+    difficulty: medium
+    points: 35
+    idea: 'Merge sorted runs with d-way merging and count block reads.'
+  - slug: btree-delete
+    title: 'B-tree delete'
+    topics: [external-memory]
+    difficulty: medium
+    points: 40
+    idea: 'Delete keys from a B-tree, borrowing and merging, and print the levels.'
+  - slug: external-sort-passes
+    title: 'External sort passes'
+    topics: [external-memory]
+    difficulty: hard
+    points: 55
+    idea: "Simulate an external mergesort with M memory and B blocks and report each pass's reads and writes."
+    plan: true

@@ -1,0 +1,45 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'std::cout << first_false_clause({{1, -2}, {2, 3}, {-1, -3}}, {false, true, false, true}) << "\n";'
+    expected: '2'
+  - name: no clauses
+    kind: public
+    call: 'std::cout << first_false_clause({}, {false, true}) << "\n";'
+    expected: '-1'
+  - name: an empty clause
+    kind: hidden
+    call: 'std::cout << first_false_clause({{1}, {}, {2}}, {false, true, false}) << "\n";'
+    expected: '1'
+  - name: a clause and its negation
+    kind: hidden
+    call: 'std::cout << first_false_clause({{3, -3}, {-1, 2, -2}}, {false, false, false, false}) << "\n";'
+    expected: '-1'
+  - name: one true literal is enough
+    kind: hidden
+    call: 'std::cout << first_false_clause({{1, 2}, {-1, 2}, {1, -2}}, {false, true, true}) << "\n";'
+    expected: '-1'
+  - name: a repeated literal
+    kind: hidden
+    call: 'std::cout << first_false_clause({{2, 1}, {-2, -2, 1}, {-1}}, {false, false, true}) << "\n";'
+    expected: '1'
+  - name: one false clause in many
+    kind: hidden
+    call: |
+      const int n = 100000;
+      std::vector<Clause> formula;
+      for (int c = 0; c < 200000; c++) formula.push_back({-(c % n + 1), -((c + 1) % n + 1), c % n + 1});
+      formula[150000] = {-5, -7, -9};
+      formula[180000] = {-2};
+      std::cout << first_false_clause(formula, std::vector<bool>(n + 1, true)) << "\n";
+    expected: '150000'
+  - name: a large satisfied formula
+    kind: hidden
+    call: |
+      const int n = 100000;
+      std::vector<bool> value(n + 1);
+      for (int k = 1; k <= n; k++) value[k] = k % 3 == 0;
+      std::vector<Clause> formula;
+      for (int c = 0; c < 200000; c++) formula.push_back({3 * (c % 33333 + 1), c % n + 1, -(c % n + 1)});
+      std::cout << first_false_clause(formula, value) << "\n";
+    expected: '-1'

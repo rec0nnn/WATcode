@@ -1,0 +1,29 @@
+tests:
+  - name: five pushes
+    kind: public
+    call: 'struct intvec v = intvec_empty(); for (int i = 1; i <= 5; i++) intvec_push(&v, i * i); print_intvec(&v); intvec_destroy(&v);'
+    expected: '5/8: 1 4 9 16 25'
+  - name: one push
+    kind: public
+    call: 'struct intvec v = intvec_empty(); intvec_push(&v, -2); print_intvec(&v); intvec_destroy(&v);'
+    expected: '1/4: -2'
+  - name: exactly full
+    kind: hidden
+    call: 'struct intvec v = intvec_empty(); for (int i = 0; i < 4; i++) intvec_push(&v, 7); print_intvec(&v); intvec_destroy(&v);'
+    expected: '4/4: 7 7 7 7'
+  - name: capacity after each push
+    kind: hidden
+    call: 'struct intvec v = intvec_empty(); for (int i = 0; i < 17; i++) { intvec_push(&v, i); printf("%d ", v.cap); } printf("\n"); intvec_destroy(&v);'
+    expected: '4 4 4 4 8 8 8 8 16 16 16 16 16 16 16 16 32'
+  - name: destroy empties it for reuse
+    kind: hidden
+    call: 'struct intvec v = intvec_empty(); intvec_push(&v, 1); intvec_push(&v, 2); intvec_destroy(&v); printf("%d %d %d\n", v.data == NULL, v.len, v.cap); intvec_push(&v, 3); print_intvec(&v); intvec_destroy(&v);'
+    expected: "1 0 0\n1/4: 3"
+  - name: many pushes keep every value
+    kind: hidden
+    call: 'struct intvec v = intvec_empty(); for (int i = 0; i < 10000; i++) intvec_push(&v, i % 1000); long long sum = 0; for (int i = 0; i < v.len; i++) sum += v.data[i]; printf("%d %d %lld %d\n", v.len, v.cap, sum, v.data[9999]); intvec_destroy(&v);'
+    expected: '10000 16384 4995000 999'
+  - name: destroying an empty vector
+    kind: hidden
+    call: 'struct intvec v = intvec_empty(); intvec_destroy(&v); print_intvec(&v);'
+    expected: '0/0:'

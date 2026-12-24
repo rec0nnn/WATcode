@@ -1,0 +1,31 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: "(check-expect (round-winner 'blue 'orange) 'first)"
+  - name: 'a tie'
+    kind: public
+    check: "(check-expect (round-winner 'green 'green) 'tie)"
+  - name: 'the next colour'
+    kind: hidden
+    check: "(check-expect (round-winner 'red 'orange) 'first)"
+  - name: 'two colours ahead'
+    kind: hidden
+    check: "(check-expect (round-winner 'orange 'green) 'first)"
+  - name: 'loses to the one before'
+    kind: hidden
+    check: "(check-expect (round-winner 'orange 'red) 'second)"
+  - name: 'loses to two before'
+    kind: hidden
+    check: "(check-expect (round-winner 'yellow 'red) 'second)"
+  - name: 'wraps for the winner'
+    kind: hidden
+    check: "(check-expect (round-winner 'blue 'red) 'first)"
+  - name: 'wraps two steps'
+    kind: hidden
+    check: "(check-expect (round-winner 'green 'red) 'first)"
+  - name: 'wraps for the loser'
+    kind: hidden
+    check: "(check-expect (round-winner 'red 'blue) 'second)"
+  - name: 'a tie on blue'
+    kind: hidden
+    check: "(check-expect (round-winner 'blue 'blue) 'tie)"

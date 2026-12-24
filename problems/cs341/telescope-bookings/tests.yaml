@@ -1,0 +1,43 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'std::cout << most_bookings({{9, 12}, {10, 11}, {11, 14}, {13, 15}, {14, 16}, {12, 13}}) << "\n";'
+    expected: '3'
+  - name: no bookings
+    kind: public
+    call: 'std::cout << most_bookings({}) << "\n";'
+    expected: '0'
+  - name: a long early booking
+    kind: hidden
+    call: 'std::cout << most_bookings({{0, 10}, {1, 2}, {3, 4}, {5, 6}}) << "\n";'
+    expected: '3'
+  - name: back to back
+    kind: hidden
+    call: 'std::cout << most_bookings({{2, 3}, {1, 2}, {3, 4}, {0, 1}}) << "\n";'
+    expected: '4'
+  - name: the same booking four times
+    kind: hidden
+    call: 'std::cout << most_bookings({{5, 8}, {5, 8}, {5, 8}, {5, 8}}) << "\n";'
+    expected: '1'
+  - name: the shortest is a trap
+    kind: hidden
+    call: 'std::cout << most_bookings({{0, 5}, {4, 7}, {6, 11}}) << "\n";'
+    expected: '2'
+  - name: many overlapping pairs
+    kind: hidden
+    call: |
+      std::vector<Booking> bs;
+      for (int i = 0; i < 200000; i++) {
+        const int s = static_cast<int>(static_cast<long long>(i) * 7919 % 200000);
+        bs.push_back({s, s + 2});
+      }
+      std::cout << most_bookings(bs) << "\n";
+    expected: '100000'
+  - name: a full day of slots
+    kind: hidden
+    call: |
+      std::vector<Booking> bs;
+      for (int k = 199999; k >= 0; k--) bs.push_back({k * 5000, k * 5000 + 5000});
+      bs.push_back({0, 1000000000});
+      std::cout << most_bookings(bs) << "\n";
+    expected: '200000'

@@ -1,0 +1,25 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (tag-counts (list "sky" "dog" "sky" "cat" "dog" "ant")) (list (list "dog" 2) (list "sky" 2) (list "ant" 1) (list "cat" 1)))'
+  - name: 'no tags'
+    kind: public
+    check: '(check-expect (tag-counts empty) empty)'
+  - name: 'one tag'
+    kind: hidden
+    check: '(check-expect (tag-counts (list "sun")) (list (list "sun" 1)))'
+  - name: 'all the same'
+    kind: hidden
+    check: '(check-expect (tag-counts (list "cat" "cat" "cat")) (list (list "cat" 3)))'
+  - name: 'all different'
+    kind: hidden
+    check: '(check-expect (tag-counts (list "pear" "fig" "kiwi")) (list (list "fig" 1) (list "kiwi" 1) (list "pear" 1)))'
+  - name: 'most frequent comes last'
+    kind: hidden
+    check: '(check-expect (tag-counts (list "b" "a" "c" "c" "c" "a")) (list (list "c" 3) (list "a" 2) (list "b" 1)))'
+  - name: 'a four-way tie'
+    kind: hidden
+    check: '(check-expect (tag-counts (list "m" "z" "a" "z" "m" "q" "b" "q" "a")) (list (list "a" 2) (list "m" 2) (list "q" 2) (list "z" 2) (list "b" 1)))'
+  - name: 'one tag is a prefix of another'
+    kind: hidden
+    check: '(check-expect (tag-counts (list "car" "ca" "cart" "ca")) (list (list "ca" 2) (list "car" 1) (list "cart" 1)))'

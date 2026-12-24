@@ -1,0 +1,29 @@
+tests:
+  - name: run of three in the middle
+    kind: public
+    call: 'int a[] = {4, 4, 7, 7, 7, 2}; printf("%d\n", longest_run(a, 6));'
+    expected: '3'
+  - name: empty array
+    kind: public
+    call: 'printf("%d\n", longest_run(NULL, 0));'
+    expected: '0'
+  - name: single element
+    kind: hidden
+    call: 'int a[] = {9}; printf("%d\n", longest_run(a, 1));'
+    expected: '1'
+  - name: equal values apart do not join
+    kind: hidden
+    call: 'int a[] = {1, 2, 1, 2, 1}; printf("%d\n", longest_run(a, 5));'
+    expected: '1'
+  - name: run at the end
+    kind: hidden
+    call: 'int a[] = {3, 1, 5, 5, 5, 5}; printf("%d\n", longest_run(a, 6));'
+    expected: '4'
+  - name: whole array
+    kind: hidden
+    call: 'int a[] = {-2, -2, -2}; printf("%d\n", longest_run(a, 3));'
+    expected: '3'
+  - name: only part of the array counts
+    kind: hidden
+    call: 'int a[] = {6, 8, 8, 8, 8}; printf("%d\n", longest_run(a, 3));'
+    expected: '2'

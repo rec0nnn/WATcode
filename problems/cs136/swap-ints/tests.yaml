@@ -1,0 +1,29 @@
+tests:
+  - name: swaps two values
+    kind: public
+    call: 'int x = 3; int y = 8; swap_ints(&x, &y); printf("%d %d\n", x, y);'
+    expected: '8 3'
+  - name: equal values
+    kind: public
+    call: 'int x = 5; int y = 5; swap_ints(&x, &y); printf("%d %d\n", x, y);'
+    expected: '5 5'
+  - name: negative and zero
+    kind: hidden
+    call: 'int x = -4; int y = 0; swap_ints(&x, &y); printf("%d %d\n", x, y);'
+    expected: '0 -4'
+  - name: swapping twice restores
+    kind: hidden
+    call: 'int x = 12; int y = -7; swap_ints(&x, &y); swap_ints(&x, &y); printf("%d %d\n", x, y);'
+    expected: '12 -7'
+  - name: same pointer twice
+    kind: hidden
+    call: 'int x = 9; swap_ints(&x, &x); printf("%d\n", x);'
+    expected: '9'
+  - name: the extremes of int
+    kind: hidden
+    call: 'int x = 2147483647; int y = -2147483647 - 1; swap_ints(&x, &y); printf("%d %d\n", x, y);'
+    expected: '-2147483648 2147483647'
+  - name: elements of an array
+    kind: hidden
+    call: 'int a[] = {1, 2, 3, 4}; swap_ints(&a[0], &a[3]); printf("%d %d %d %d\n", a[0], a[1], a[2], a[3]);'
+    expected: '4 2 3 1'

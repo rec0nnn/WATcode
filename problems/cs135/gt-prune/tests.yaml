@@ -1,0 +1,25 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (drop-small (make-region "Lakeland" 5 (list (make-region "North" 1 (list (make-region "Pine" 40 empty))) (make-region "South" 8 (list (make-region "Elm" 3 empty))))) 10) (make-region "Lakeland" 5 (list (make-region "North" 1 (list (make-region "Pine" 40 empty))) (make-region "South" 8 empty))))'
+  - name: 'no sub-regions'
+    kind: public
+    check: '(check-expect (drop-small (make-region "Solo" 2 empty) 10) (make-region "Solo" 2 empty))'
+  - name: 'a small root stays'
+    kind: hidden
+    check: '(check-expect (drop-small (make-region "Tiny" 1 (list (make-region "A" 2 empty))) 10) (make-region "Tiny" 1 empty))'
+  - name: 'limit zero keeps everything'
+    kind: hidden
+    check: '(check-expect (drop-small (make-region "R" 0 (list (make-region "A" 0 empty) (make-region "B" 3 (list (make-region "C" 0 empty))))) 0) (make-region "R" 0 (list (make-region "A" 0 empty) (make-region "B" 3 (list (make-region "C" 0 empty))))))'
+  - name: 'dropped deep down'
+    kind: hidden
+    check: '(check-expect (drop-small (make-region "R" 0 (list (make-region "A" 50 (list (make-region "B" 30 (list (make-region "C" 4 (list (make-region "D" 1 empty))))))))) 5) (make-region "R" 0 (list (make-region "A" 50 (list (make-region "B" 30 (list (make-region "C" 4 empty))))))))'
+  - name: 'empty in between'
+    kind: hidden
+    check: '(check-expect (drop-small (make-region "R" 3 (list (make-region "A" 0 (list (make-region "B" 0 (list (make-region "C" 20 empty))))) (make-region "D" 6 empty))) 10) (make-region "R" 3 (list (make-region "A" 0 (list (make-region "B" 0 (list (make-region "C" 20 empty))))))))'
+  - name: 'several siblings dropped'
+    kind: hidden
+    check: '(check-expect (drop-small (make-region "R" 0 (list (make-region "a" 1 empty) (make-region "b" 12 empty) (make-region "c" 2 empty) (make-region "d" 10 (list (make-region "e" 9 empty))))) 10) (make-region "R" 0 (list (make-region "b" 12 empty) (make-region "d" 10 empty))))'
+  - name: 'everything dropped'
+    kind: hidden
+    check: '(check-expect (drop-small (make-region "R" 100 (list (make-region "a" 4 (list (make-region "b" 4 empty))) (make-region "c" 9 empty))) 10) (make-region "R" 100 empty))'

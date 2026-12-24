@@ -1,0 +1,33 @@
+tests:
+  - name: a copy is independent
+    kind: public
+    call: 'IntList a; a.push_back(1); a.push_back(2); a.push_back(3); IntList b = a; b.set(0, 9); a.print(); b.print();'
+    expected: "[1 2 3]\n[9 2 3]"
+  - name: copying an empty list
+    kind: public
+    call: 'IntList a; IntList b = a; b.push_back(4); a.print(); b.print();'
+    expected: "[]\n[4]"
+  - name: the copy keeps the order
+    kind: hidden
+    call: 'IntList a; for (int i = 1; i <= 5; i++) a.push_back(i * 10); IntList b{a}; b.print(); std::cout << b.size() << "\n";'
+    expected: "[10 20 30 40 50]\n5"
+  - name: changing the original leaves the copy alone
+    kind: hidden
+    call: 'IntList a; a.push_back(7); a.push_back(8); IntList b = a; a.set(1, 0); a.push_back(5); a.print(); b.print();'
+    expected: "[7 0 5]\n[7 8]"
+  - name: assignment replaces the old values
+    kind: hidden
+    call: 'IntList a; a.push_back(1); a.push_back(2); IntList b; for (int i = 0; i < 4; i++) b.push_back(-i); b = a; b.set(1, 6); a.print(); b.print(); std::cout << b.size() << "\n";'
+    expected: "[1 2]\n[1 6]\n2"
+  - name: assigning an empty list
+    kind: hidden
+    call: 'IntList a; IntList b; b.push_back(3); b = a; b.print(); std::cout << b.size() << "\n";'
+    expected: "[]\n0"
+  - name: self-assignment
+    kind: hidden
+    call: 'IntList a; a.push_back(4); a.push_back(2); IntList &same = a; a = same; a.print();'
+    expected: '[4 2]'
+  - name: chained assignment
+    kind: hidden
+    call: 'IntList a; a.push_back(3); IntList b; IntList c; c.push_back(1); c = b = a; b.set(0, 8); a.print(); b.print(); c.print();'
+    expected: "[3]\n[8]\n[3]"

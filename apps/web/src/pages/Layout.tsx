@@ -3,23 +3,25 @@ import { Link, NavLink, Outlet, useMatch, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth.ts';
 
 export function Layout() {
-  // "Problems" stays highlighted on a problem's own page, not just on the list.
-  const onProblem = useMatch('/problems/*') !== null;
-  const { user, signOut } = useAuth();
+  // "Courses" stays highlighted on a course's own page.
+  const onCourse = useMatch('/courses/*') !== null;
+  const { user, signOut, updateSettings } = useAuth();
   const navigate = useNavigate();
   return (
     <div className="app">
       <header className="topbar">
         <Link to="/" className="brand">
           <span className="logo" aria-hidden="true">
-            (λ)
+            {'</>'}
           </span>{' '}
-          Racket Practice
+          WATcode
         </Link>
         <nav aria-label="Main">
-          <NavLink to="/" end className={({ isActive }) => (isActive || onProblem ? 'active' : '')}>
-            Problems
+          <NavLink to="/" end className={({ isActive }) => (isActive || onCourse ? 'active' : '')}>
+            Courses
           </NavLink>
+          <NavLink to="/problems">Problems</NavLink>
+          <NavLink to="/leaderboard">Leaderboard</NavLink>
           <NavLink to="/playground">Playground</NavLink>
         </nav>
         <div className="account">
@@ -28,6 +30,20 @@ export function Layout() {
               <span className="muted">
                 Signed in as <strong>{user.username}</strong>
               </span>
+              <label
+                className="leaderboard-toggle muted"
+                title="Whether your username and points appear on the public leaderboard"
+              >
+                <input
+                  type="checkbox"
+                  checked={updateSettings.variables?.showOnLeaderboard ?? user.showOnLeaderboard}
+                  disabled={updateSettings.isPending}
+                  onChange={(e) => {
+                    updateSettings.mutate({ showOnLeaderboard: e.target.checked });
+                  }}
+                />{' '}
+                On leaderboard
+              </label>
               <button
                 type="button"
                 className="link"
@@ -63,6 +79,10 @@ export function Layout() {
       >
         <Outlet />
       </Suspense>
+      <footer className="footer muted">
+        WATcode is an independent student project. It is not affiliated with or endorsed by the
+        University of Waterloo.
+      </footer>
     </div>
   );
 }

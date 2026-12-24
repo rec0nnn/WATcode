@@ -1,0 +1,73 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'std::cout << max_flow(4, {{0, 1, 3}, {0, 2, 2}, {1, 2, 5}, {1, 3, 2}, {2, 3, 3}}, 0, 3) << "\n";'
+    expected: '5'
+  - name: the sink cannot be reached
+    kind: public
+    call: 'std::cout << max_flow(3, {{0, 1, 4}, {2, 1, 4}}, 0, 2) << "\n";'
+    expected: '0'
+  - name: the first path must be undone
+    kind: hidden
+    call: 'std::cout << max_flow(8, {{0, 1, 1}, {1, 2, 1}, {2, 3, 1}, {1, 4, 1}, {4, 5, 1}, {5, 3, 1}, {0, 6, 1}, {6, 7, 1}, {7, 2, 1}}, 0, 3) << "\n";'
+    expected: '2'
+  - name: parallel pipes
+    kind: hidden
+    call: 'std::cout << max_flow(3, {{0, 1, 3}, {0, 1, 4}, {1, 2, 10}}, 0, 2) << "\n";'
+    expected: '7'
+  - name: opposite pipes and an empty one
+    kind: hidden
+    call: 'std::cout << max_flow(4, {{0, 1, 5}, {1, 0, 2}, {1, 3, 4}, {0, 2, 0}, {2, 3, 9}}, 0, 3) << "\n";'
+    expected: '4'
+  - name: the source is not vertex 0
+    kind: hidden
+    call: 'std::cout << max_flow(4, {{3, 1, 6}, {1, 0, 4}, {3, 2, 1}, {2, 0, 8}, {1, 2, 3}}, 3, 0) << "\n";'
+    expected: '7'
+  - name: more than an int
+    kind: hidden
+    call: |
+      std::vector<Pipe> pipes;
+      for (int i = 0; i < 3; i++) {
+        pipes.push_back({0, 1, 1000000000});
+        pipes.push_back({1, 2, 1000000000});
+      }
+      std::cout << max_flow(3, pipes, 0, 2) << "\n";
+    expected: '3000000000'
+  - name: a large random network
+    kind: hidden
+    call: |
+      unsigned long long seed = 4141;
+      auto next = [&seed]() {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        return seed >> 33;
+      };
+      const int n = 500;
+      std::vector<Pipe> pipes;
+      for (int i = 0; i < 5000; i++) {
+        const int a = static_cast<int>(next() % n), b = static_cast<int>(next() % n);
+        if (a != b) pipes.push_back({a, b, static_cast<long long>(next() % 1000000001)});
+      }
+      std::cout << max_flow(n, pipes, 0, n - 1) << "\n";
+    expected: '2645675628'
+  - name: a large layered network
+    kind: hidden
+    call: |
+      unsigned long long seed = 99;
+      auto next = [&seed]() {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        return seed >> 33;
+      };
+      // Vertex 0, then 10 layers of 49 vertices, then vertex 491; pipes go between layers.
+      const int n = 492, width = 49;
+      std::vector<Pipe> pipes;
+      for (int v = 1; v <= width; v++) pipes.push_back({0, v, 50});
+      for (int v = n - 1 - width; v < n - 1; v++) pipes.push_back({v, n - 1, 50});
+      while (pipes.size() < 5000) {
+        const int layer = static_cast<int>(next() % 10);
+        const int a = 1 + layer * width + static_cast<int>(next() % width);
+        const int target = layer == 9 ? layer - 1 - static_cast<int>(next() % 2) : layer + 1;
+        const int b = 1 + target * width + static_cast<int>(next() % width);
+        pipes.push_back({a, b, static_cast<long long>(1 + next() % 3)});
+      }
+      std::cout << max_flow(n, pipes, 0, n - 1) << "\n";
+    expected: '702'

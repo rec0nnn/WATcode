@@ -1,0 +1,25 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: "(check-expect (two-steps 'A (list (list 'A (list 'B 'C)) (list 'B (list 'D 'A)) (list 'C (list 'D 'E)) (list 'D empty) (list 'E empty))) (list 'D 'A 'E))"
+  - name: 'not in the graph'
+    kind: public
+    check: "(check-expect (two-steps 'Z (list (list 'A (list 'B)) (list 'B empty))) empty)"
+  - name: 'back to itself'
+    kind: hidden
+    check: "(check-expect (two-steps 'B (list (list 'A (list 'B 'C)) (list 'B (list 'D 'A)) (list 'C (list 'D 'E)) (list 'D empty) (list 'E empty))) (list 'B 'C))"
+  - name: 'no edges out'
+    kind: hidden
+    check: "(check-expect (two-steps 'D (list (list 'A (list 'B 'C)) (list 'B (list 'D 'A)) (list 'C (list 'D 'E)) (list 'D empty) (list 'E empty))) empty)"
+  - name: 'one step is not two'
+    kind: hidden
+    check: "(check-expect (two-steps 'A (list (list 'A (list 'B)) (list 'B empty))) empty)"
+  - name: 'shared targets'
+    kind: hidden
+    check: "(check-expect (two-steps 'P (list (list 'P (list 'Q 'R 'S)) (list 'Q (list 'T)) (list 'R (list 'T 'U)) (list 'S (list 'U 'T)) (list 'T empty) (list 'U empty))) (list 'T 'U))"
+  - name: 'a self-loop'
+    kind: hidden
+    check: "(check-expect (two-steps 'X (list (list 'X (list 'X 'Y)) (list 'Y (list 'Z)) (list 'Z empty))) (list 'X 'Y 'Z))"
+  - name: 'a cycle of two'
+    kind: hidden
+    check: "(check-expect (two-steps 'M (list (list 'M (list 'N)) (list 'N (list 'M)))) (list 'M))"

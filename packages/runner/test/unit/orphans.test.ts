@@ -1,7 +1,7 @@
 import type Docker from 'dockerode';
 import { describe, expect, it } from 'vitest';
 import { SANDBOX_LABEL } from '../../src/container-spec.ts';
-import { DEFAULT_LIMITS } from '../../src/limits.ts';
+import { C_LIMITS, DEFAULT_LIMITS } from '../../src/limits.ts';
 import { orphanAgeMs, removeOrphanSandboxes } from '../../src/sandbox.ts';
 
 /** Just enough of dockerode for the sweep: a list of containers and a record of removals. */
@@ -46,5 +46,7 @@ describe('removeOrphanSandboxes', () => {
 
   it('never treats a run that can still be in progress as an orphan', () => {
     expect(orphanAgeMs()).toBeGreaterThan(DEFAULT_LIMITS.wallClockMs);
+    // C and C++ runs live longest; the sweep must never take one that is still running.
+    expect(orphanAgeMs()).toBeGreaterThan(C_LIMITS.wallClockMs);
   });
 });

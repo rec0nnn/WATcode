@@ -1,0 +1,25 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (quicksort-strings (list "pear" "apple" "fig" "apple")) (list "apple" "apple" "fig" "pear"))'
+  - name: 'empty list'
+    kind: public
+    check: '(check-expect (quicksort-strings empty) empty)'
+  - name: 'one string'
+    kind: hidden
+    check: '(check-expect (quicksort-strings (list "kiwi")) (list "kiwi"))'
+  - name: 'already sorted'
+    kind: hidden
+    check: '(check-expect (quicksort-strings (list "a" "b" "c" "d")) (list "a" "b" "c" "d"))'
+  - name: 'reversed'
+    kind: hidden
+    check: '(check-expect (quicksort-strings (list "plum" "lime" "date" "bean")) (list "bean" "date" "lime" "plum"))'
+  - name: 'all the same'
+    kind: hidden
+    check: '(check-expect (quicksort-strings (list "yo" "yo" "yo")) (list "yo" "yo" "yo"))'
+  - name: 'capitals first'
+    kind: hidden
+    check: '(check-expect (quicksort-strings (list "b" "B" "a")) (list "B" "a" "b"))'
+  - name: 'prefixes and the empty string'
+    kind: hidden
+    check: '(check-expect (quicksort-strings (list "car" "" "card" "ca" "car")) (list "" "ca" "car" "car" "card"))'

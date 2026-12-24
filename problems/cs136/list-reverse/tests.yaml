@@ -1,0 +1,29 @@
+tests:
+  - name: four nodes
+    kind: public
+    call: 'struct node *l = list_reverse(list_of((int[]){1, 2, 3, 4}, 4)); print_list(l); free_list(l);'
+    expected: '4 3 2 1'
+  - name: empty list
+    kind: public
+    call: 'print_list(list_reverse(NULL));'
+    expected: 'empty'
+  - name: a single node
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){7}, 1); struct node *r = list_reverse(l); printf("%s ", r == l ? "same" : "different"); print_list(r); free_list(r);'
+    expected: 'same 7'
+  - name: two nodes
+    kind: hidden
+    call: 'struct node *l = list_reverse(list_of((int[]){5, -5}, 2)); print_list(l); free_list(l);'
+    expected: '-5 5'
+  - name: a longer list with repeats
+    kind: hidden
+    call: 'struct node *l = list_reverse(list_of((int[]){3, 1, 4, 1, 5, 9, 2, 6}, 8)); print_list(l); free_list(l);'
+    expected: '6 2 9 5 1 4 1 3'
+  - name: relinks the same nodes
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){10, 20, 30}, 3); struct node *first = l; struct node *last = l->next->next; struct node *r = list_reverse(l); printf("%d %d\n", r == last, r->next->next == first && first->next == NULL); free_list(r);'
+    expected: '1 1'
+  - name: reversing twice restores
+    kind: hidden
+    call: 'struct node *l = list_reverse(list_reverse(list_of((int[]){8, 6, 4, 2, 0}, 5))); print_list(l); free_list(l);'
+    expected: '8 6 4 2 0'

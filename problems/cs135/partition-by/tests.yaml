@@ -1,0 +1,22 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: '(check-expect (partition-by even? (list 1 2 3 4 5)) (list (list 2 4) (list 1 3 5)))'
+  - name: 'empty list'
+    kind: public
+    check: '(check-expect (partition-by even? empty) (list empty empty))'
+  - name: 'one item that passes'
+    kind: hidden
+    check: '(check-expect (partition-by positive? (list 3)) (list (list 3) empty))'
+  - name: 'everything passes'
+    kind: hidden
+    check: '(check-expect (partition-by positive? (list 4 1 7)) (list (list 4 1 7) empty))'
+  - name: 'nothing passes'
+    kind: hidden
+    check: '(check-expect (partition-by negative? (list 4 1 7)) (list empty (list 4 1 7)))'
+  - name: 'strings with a lambda'
+    kind: hidden
+    check: '(check-expect (partition-by (lambda (s) (> (string-length s) 2)) (list "ox" "cat" "a" "bird" "be")) (list (list "cat" "bird") (list "ox" "a" "be")))'
+  - name: 'duplicates are kept'
+    kind: hidden
+    check: '(check-expect (partition-by odd? (list 5 2 5 2 3)) (list (list 5 5 3) (list 2 2)))'

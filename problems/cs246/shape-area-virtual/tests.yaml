@@ -1,0 +1,29 @@
+tests:
+  - name: each shape reports itself
+    kind: public
+    call: 'const Square s{3}; const Circle c{2}; report(s); report(c);'
+    expected: "square 9\ncircle 12.5664"
+  - name: total of a mixed vector
+    kind: public
+    call: 'std::vector<std::unique_ptr<Shape>> v; v.push_back(std::make_unique<Square>(3)); v.push_back(std::make_unique<Circle>(2)); std::cout << total_area(v) << "\n";'
+    expected: '21.5664'
+  - name: a unit circle
+    kind: hidden
+    call: 'const Circle c{1}; report(c);'
+    expected: 'circle 3.14159'
+  - name: an empty vector
+    kind: hidden
+    call: 'std::vector<std::unique_ptr<Shape>> v; std::cout << total_area(v) << "\n";'
+    expected: '0'
+  - name: through a base pointer
+    kind: hidden
+    call: 'std::unique_ptr<Shape> p = std::make_unique<Circle>(10); report(*p); p = std::make_unique<Square>(0.5); report(*p);'
+    expected: "circle 314.159\nsquare 0.25"
+  - name: many shapes
+    kind: hidden
+    call: 'std::vector<std::unique_ptr<Shape>> v; for (int i = 1; i <= 4; i++) { v.push_back(std::make_unique<Square>(i)); v.push_back(std::make_unique<Circle>(3)); } std::cout << total_area(v) << "\n";'
+    expected: '143.097'
+  - name: zero-sized shapes
+    kind: hidden
+    call: 'std::vector<std::unique_ptr<Shape>> v; v.push_back(std::make_unique<Circle>(0)); v.push_back(std::make_unique<Square>(0)); std::cout << total_area(v) << "\n";'
+    expected: '0'

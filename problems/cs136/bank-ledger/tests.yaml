@@ -1,0 +1,36 @@
+tests:
+  - name: a refused withdrawal
+    kind: public
+    call: 'run_ledger();'
+    stdin: "deposit 50\nwithdraw 80\nwithdraw 20\nbalance\n"
+    expected: "refused 80\nbalance 30\nfinal 30"
+  - name: no commands
+    kind: public
+    call: 'run_ledger();'
+    stdin: ''
+    expected: 'final 0'
+  - name: withdraw from an empty account
+    kind: hidden
+    call: 'run_ledger();'
+    stdin: "withdraw 1\nbalance\n"
+    expected: "refused 1\nbalance 0\nfinal 0"
+  - name: withdraw the whole balance
+    kind: hidden
+    call: 'run_ledger();'
+    stdin: "deposit 75\nwithdraw 75\nbalance\nwithdraw 1\n"
+    expected: "balance 0\nrefused 1\nfinal 0"
+  - name: balance several times
+    kind: hidden
+    call: 'run_ledger();'
+    stdin: "balance\ndeposit 10\nbalance\ndeposit 5\nwithdraw 3\nbalance\n"
+    expected: "balance 0\nbalance 10\nbalance 12\nfinal 12"
+  - name: past what an int holds
+    kind: hidden
+    call: 'run_ledger();'
+    stdin: "deposit 1000000000\ndeposit 1000000000\ndeposit 1000000000\nbalance\nwithdraw 999999999\n"
+    expected: "balance 3000000000\nfinal 2000000001"
+  - name: any whitespace between parts
+    kind: hidden
+    call: 'run_ledger();'
+    stdin: "  deposit\t40 withdraw\n\n15   balance withdraw 30"
+    expected: "balance 25\nrefused 30\nfinal 25"

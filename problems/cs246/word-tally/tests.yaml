@@ -1,0 +1,36 @@
+tests:
+  - name: case and punctuation
+    kind: public
+    call: 'word_tally();'
+    stdin: 'The cat saw the other cat.'
+    expected: "cat 2\nother 1\nsaw 1\nthe 2"
+  - name: no words
+    kind: public
+    call: 'word_tally();'
+    stdin: "  123 ... \n"
+    expected: ''
+  - name: empty input
+    kind: hidden
+    call: 'word_tally();'
+    stdin: ''
+    expected: ''
+  - name: digits split words
+    kind: hidden
+    call: 'word_tally();'
+    stdin: 'route66west ROUTE west'
+    expected: "route 2\nwest 2"
+  - name: a word at the very end
+    kind: hidden
+    call: 'word_tally();'
+    stdin: 'b a b'
+    expected: "a 1\nb 2"
+  - name: lines and tabs
+    kind: hidden
+    call: 'word_tally();'
+    stdin: "Zebra\tapple\nZEBRA\n\nmango,apple;zebra"
+    expected: "apple 2\nmango 1\nzebra 3"
+  - name: apostrophes and hyphens separate
+    kind: hidden
+    call: 'word_tally();'
+    stdin: "don't re-use"
+    expected: "don 1\nre 1\nt 1\nuse 1"

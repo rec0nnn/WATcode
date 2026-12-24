@@ -1,0 +1,50 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'print_ints(bfs_distances(6, undirected(6, {{0, 1}, {0, 2}, {1, 3}, {2, 3}, {3, 4}}), 0));'
+    expected: '0 1 1 2 3 -1'
+  - name: a single vertex
+    kind: public
+    call: 'print_ints(bfs_distances(1, undirected(1, {}), 0));'
+    expected: '0'
+  - name: a cycle has a short way round
+    kind: hidden
+    call: 'print_ints(bfs_distances(6, undirected(6, {{0, 1}, {1, 2}, {2, 3}, {3, 4}, {4, 5}, {5, 0}}), 0));'
+    expected: '0 1 2 3 2 1'
+  - name: a source in a second component
+    kind: hidden
+    call: 'print_ints(bfs_distances(5, undirected(5, {{0, 1}, {2, 3}, {3, 4}}), 3));'
+    expected: '-1 -1 1 0 1'
+  - name: repeated edges and a chord
+    kind: hidden
+    call: 'print_ints(bfs_distances(5, undirected(5, {{4, 3}, {3, 2}, {2, 1}, {1, 0}, {4, 3}, {4, 1}}), 4));'
+    expected: '2 1 2 1 0'
+  - name: a long path
+    kind: hidden
+    call: |
+      const int n = 200000;
+      std::vector<std::pair<int, int>> edges;
+      for (int i = 0; i + 1 < n; i++) edges.push_back({i, i + 1});
+      const std::vector<int> d = bfs_distances(n, undirected(n, edges), 30000);
+      std::cout << d[0] << " " << d[30000] << " " << d[n - 1] << "\n";
+    expected: '30000 0 169999'
+  - name: a large grid
+    kind: hidden
+    call: |
+      const int side = 400, n = side * side;
+      std::vector<std::pair<int, int>> edges;
+      for (int r = 0; r < side; r++) {
+        for (int c = 0; c < side; c++) {
+          if (c + 1 < side) edges.push_back({r * side + c, r * side + c + 1});
+          if (r + 1 < side) edges.push_back({r * side + c, (r + 1) * side + c});
+        }
+      }
+      const std::vector<int> d = bfs_distances(n, undirected(n, edges), 0);
+      int far = 0;
+      long long total = 0;
+      for (const int x : d) {
+        far = x > far ? x : far;
+        total += x;
+      }
+      std::cout << d[n - 1] << " " << far << " " << total << "\n";
+    expected: '798 798 63840000'

@@ -10,7 +10,13 @@ import { Worker, type ConnectionOptions } from 'bullmq';
 import type { Logger } from 'pino';
 import type { WorkerStore } from '@rp/db';
 import type { SandboxJob } from '@rp/runner';
-import { RUN_JOB_OPTIONS, RUN_QUEUE, type RunJobData, type RunResult } from '@rp/shared';
+import {
+  buildProfile,
+  RUN_JOB_OPTIONS,
+  RUN_QUEUE,
+  type RunJobData,
+  type RunResult,
+} from '@rp/shared';
 
 export interface RunWorkerDeps {
   connection: ConnectionOptions;
@@ -73,6 +79,10 @@ export async function processRun(
       language: submission.language,
       code: submission.code,
       tests: submission.tests,
+      support: submission.support,
+      // C and C++ are built the way the problem's course builds them; Playground runs are
+      // always checked. The Racket harness ignores both.
+      profile: buildProfile(submission.course),
     }),
     deps.jobTimeoutMs,
   );

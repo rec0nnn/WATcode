@@ -1,14 +1,22 @@
 import { useCallback, useEffect, useState } from 'react';
-import { LANGUAGE_LABELS, LANGUAGE_LEVELS, type LanguageLevel } from '@rp/shared';
+import {
+  LANGUAGE_LABELS,
+  LANGUAGE_LEVELS,
+  languageFamily,
+  RACKET_LEVELS,
+  type LanguageFamily,
+  type LanguageLevel,
+} from '@rp/shared';
 import { CodeEditor } from '../components/CodeEditor.tsx';
 import { RunPanel } from '../components/RunPanel.tsx';
 import { SignInPrompt } from '../components/SignInPrompt.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import { useRun } from '../hooks/useRun.ts';
 import { useTitle } from '../hooks/useTitle.ts';
-import { loadDraft, saveDraft } from '../lib/storage.ts';
+import { loadDraft, loadSetting, saveDraft, saveSetting } from '../lib/storage.ts';
 
-const STARTER = `;; The playground: run any program in any teaching language.
+const STARTERS: Record<LanguageFamily, string> = {
+  racket: `;; The playground: run any program in any teaching language.
 ;; Press "Run" (or Ctrl+Enter) to run it.
 
 (define (greet name)
@@ -17,23 +25,75 @@ const STARTER = `;; The playground: run any program in any teaching language.
 (greet "world")
 
 (check-expect (greet "Racket") "Hello, Racket!")
-`;
+`,
+  c: `// The playground: a whole C99 program, built with the same memory checks as CS 136.
+// Press "Run" (or Ctrl+Enter) to compile and run it.
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(void) {
+  int *squares = malloc(5 * sizeof *squares);
+  for (int i = 0; i < 5; i++) {
+    squares[i] = i * i;
+    printf("%d ", squares[i]);
+  }
+  printf("\\n");
+  free(squares);  // delete this line to see a leak reported
+  return 0;
+}
+`,
+  cpp: `// The playground: a whole C++20 program, built with the same memory checks as CS 246.
+// Press "Run" (or Ctrl+Enter) to compile and run it.
+#include <iostream>
+#include <map>
+#include <string>
+
+int main() {
+  std::map<std::string, int> ages{{"Ada", 36}, {"Alan", 41}};
+  for (const auto &[name, age] : ages) {
+    std::cout << name << " is " << age << "\\n";
+  }
+}
+`,
+};
+
+/** Each family keeps its own draft. Racket's key predates C and C++, so it stays as it was. */
+const draftKey = (family: LanguageFamily) =>
+  family === 'racket' ? 'playground' : `playground:${family}`;
+
+const isLanguage = (value: string | null): value is LanguageLevel =>
+  LANGUAGE_LEVELS.includes(value as LanguageLevel);
 
 export function PlaygroundPage() {
   useTitle('Playground');
-  const [code, setCode] = useState(() => loadDraft('playground') ?? STARTER);
-  const [language, setLanguage] = useState<LanguageLevel>('bsl');
+  const [language, setLanguage] = useState<LanguageLevel>(() => {
+    const saved = loadSetting('playground-language');
+    return isLanguage(saved) ? saved : 'bsl';
+  });
+  const family = languageFamily(language);
+  const [code, setCode] = useState(() => loadDraft(draftKey(family)) ?? STARTERS[family]);
   const { phase, run, running } = useRun();
   const { user } = useAuth();
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      saveDraft('playground', code);
+      saveDraft(draftKey(family), code);
     }, 400);
     return () => {
       clearTimeout(timer);
     };
-  }, [code]);
+  }, [code, family]);
+
+  const choose = (next: LanguageLevel) => {
+    const nextFamily = languageFamily(next);
+    if (nextFamily !== family) {
+      // Switching between Racket, C and C++ swaps in that language's own program.
+      saveDraft(draftKey(family), code);
+      setCode(loadDraft(draftKey(nextFamily)) ?? STARTERS[nextFamily]);
+    }
+    setLanguage(next);
+    saveSetting('playground-language', next);
+  };
 
   const submit = useCallback(() => {
     if (user) void run({ language, code });
@@ -48,14 +108,20 @@ export function PlaygroundPage() {
             <select
               value={language}
               onChange={(e) => {
-                setLanguage(e.target.value as LanguageLevel);
+                choose(e.target.value as LanguageLevel);
               }}
             >
-              {LANGUAGE_LEVELS.map((l) => (
-                <option key={l} value={l}>
-                  {LANGUAGE_LABELS[l]}
-                </option>
-              ))}
+              <optgroup label="Racket">
+                {RACKET_LEVELS.map((l) => (
+                  <option key={l} value={l}>
+                    {LANGUAGE_LABELS[l]}
+                  </option>
+                ))}
+              </optgroup>
+              <optgroup label="C and C++">
+                <option value="c">{LANGUAGE_LABELS.c}</option>
+                <option value="cpp">{LANGUAGE_LABELS.cpp}</option>
+              </optgroup>
             </select>
           </label>
           {user === null ? (
@@ -72,7 +138,15 @@ export function PlaygroundPage() {
             </button>
           )}
         </div>
-        <CodeEditor value={code} onChange={setCode} onRun={submit} label="Playground program" />
+        {/* Keyed by family, so the editor switches grammar and editing rules cleanly. */}
+        <CodeEditor
+          key={family}
+          value={code}
+          onChange={setCode}
+          onRun={submit}
+          label="Playground program"
+          family={family}
+        />
       </section>
       <RunPanel phase={phase} graded={false} />
     </main>

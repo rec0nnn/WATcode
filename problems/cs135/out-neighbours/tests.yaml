@@ -1,0 +1,22 @@
+tests:
+  - name: 'example'
+    kind: public
+    check: "(check-expect (neighbours 'A (list (list 'A (list 'B 'C)) (list 'B empty) (list 'C (list 'A)))) (list 'B 'C))"
+  - name: 'empty graph'
+    kind: public
+    check: "(check-expect (neighbours 'A empty) empty)"
+  - name: 'a node with no edges'
+    kind: hidden
+    check: "(check-expect (neighbours 'B (list (list 'A (list 'B 'C)) (list 'B empty) (list 'C (list 'A)))) empty)"
+  - name: 'the last entry'
+    kind: hidden
+    check: "(check-expect (neighbours 'C (list (list 'A (list 'B 'C)) (list 'B empty) (list 'C (list 'A)))) (list 'A))"
+  - name: 'a node not in the graph'
+    kind: hidden
+    check: "(check-expect (neighbours 'D (list (list 'A (list 'B 'C)) (list 'B empty) (list 'C (list 'A)))) empty)"
+  - name: 'a self-loop'
+    kind: hidden
+    check: "(check-expect (neighbours 'X (list (list 'Y (list 'X)) (list 'X (list 'X 'Y)))) (list 'X 'Y))"
+  - name: 'order is kept'
+    kind: hidden
+    check: "(check-expect (neighbours 'P (list (list 'P (list 'S 'Q 'R)) (list 'Q empty) (list 'R empty) (list 'S empty))) (list 'S 'Q 'R))"

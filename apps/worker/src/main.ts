@@ -12,7 +12,7 @@ import Docker from 'dockerode';
 import { Queue } from 'bullmq';
 import { pino } from 'pino';
 import { createDb, createStore } from '@rp/db';
-import { DEFAULT_LIMITS, orphanAgeMs, removeOrphanSandboxes, runInSandbox } from '@rp/runner';
+import { MAX_WALL_CLOCK_MS, orphanAgeMs, removeOrphanSandboxes, runInSandbox } from '@rp/runner';
 import { RUN_QUEUE, type RunJobData } from '@rp/shared';
 import { loadConfig } from './config.ts';
 import { every, reapStuckSubmissions } from './maintenance.ts';
@@ -33,18 +33,27 @@ const connection = { url: config.REDIS_URL };
 await docker.ping();
 
 // A job that ends at the wall clock has a little time to report; anything far past that is hung.
-const jobTimeoutMs = DEFAULT_LIMITS.wallClockMs + 30_000;
+// C and C++ runs have the longest wall clock, so every job gets that much.
+const jobTimeoutMs = MAX_WALL_CLOCK_MS + 30_000;
 
 const worker = createRunWorker({
   connection,
   store,
-  runSandbox: (job) => runInSandbox(job, { docker, image: config.SANDBOX_IMAGE }),
+  runSandbox: (job) =>
+    runInSandbox(job, { docker, image: config.SANDBOX_IMAGE, cImage: config.SANDBOX_C_IMAGE }),
   concurrency: config.WORKER_CONCURRENCY,
   jobTimeoutMs,
   log,
 });
 worker.on('ready', () => {
-  log.info({ concurrency: config.WORKER_CONCURRENCY, image: config.SANDBOX_IMAGE }, 'ready');
+  log.info(
+    {
+      concurrency: config.WORKER_CONCURRENCY,
+      image: config.SANDBOX_IMAGE,
+      cImage: config.SANDBOX_C_IMAGE,
+    },
+    'ready',
+  );
 });
 
 // Read-only use of the queue: the reaper asks it whether a submission still has a live job.

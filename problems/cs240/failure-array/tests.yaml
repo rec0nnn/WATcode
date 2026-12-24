@@ -1,0 +1,55 @@
+tests:
+  - name: the example
+    kind: public
+    call: 'print_ints(failure_array("abacabab"));'
+    expected: '0 0 1 0 1 2 3 2'
+  - name: one letter
+    kind: public
+    call: 'print_ints(failure_array("z"));'
+    expected: '0'
+  - name: no letter repeats
+    kind: hidden
+    call: 'print_ints(failure_array("abcd"));'
+    expected: '0 0 0 0'
+  - name: all one letter
+    kind: hidden
+    call: 'print_ints(failure_array("aaaa"));'
+    expected: '0 1 2 3'
+  - name: one fallback
+    kind: hidden
+    call: 'print_ints(failure_array("aabaaab"));'
+    expected: '0 1 0 1 2 2 3'
+  - name: two fallbacks in a row
+    kind: hidden
+    call: 'print_ints(failure_array("aabaabaaa"));'
+    expected: '0 1 0 1 2 3 4 5 2'
+  - name: a million of one letter
+    kind: hidden
+    call: |
+      const std::vector<int> f = failure_array(std::string(1000000, 'a'));
+      std::cout << f.size() << " " << f[999999] << "\n";
+    expected: '1000000 999999'
+  - name: a long periodic pattern
+    kind: hidden
+    call: |
+      std::string p;
+      for (int i = 0; i < 1000000; i++) p += (i % 1000 == 999) ? 'b' : 'a';
+      const std::vector<int> f = failure_array(p);
+      long long total = 0;
+      for (int v : f) total += v;
+      std::cout << total << " " << f[1998] << " " << f[999999] << "\n";
+    expected: '499001498001 999 999000'
+  - name: a long random pattern
+    kind: hidden
+    call: |
+      unsigned long long seed = 240;
+      std::string p(1000000, 'a');
+      for (char &c : p) {
+        seed = seed * 6364136223846793005ULL + 1442695040888963407ULL;
+        c = static_cast<char>('a' + (seed >> 33) % 2);
+      }
+      const std::vector<int> f = failure_array(p);
+      long long total = 0;
+      for (int v : f) total += v;
+      std::cout << total << "\n";
+    expected: '1561038'

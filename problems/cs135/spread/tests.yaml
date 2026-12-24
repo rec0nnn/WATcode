@@ -1,0 +1,19 @@
+tests:
+  - name: 'one element'
+    kind: public
+    check: '(check-expect (spread (list 5)) 0)'
+  - name: 'example'
+    kind: public
+    check: '(check-expect (spread (list 4 9 1 7)) 8)'
+  - name: 'negative numbers'
+    kind: hidden
+    check: '(check-expect (spread (list -3 -10 -4)) 7)'
+  - name: 'both signs'
+    kind: hidden
+    check: '(check-expect (spread (list -5 5)) 10)'
+  - name: 'all equal'
+    kind: hidden
+    check: '(check-expect (spread (list 2 2 2)) 0)'
+  - name: 'one negative number'
+    kind: hidden
+    check: '(check-expect (spread (list -7)) 0)'
