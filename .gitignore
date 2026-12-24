@@ -29,8 +29,9 @@ Thumbs.db
 __pycache__/
 *.pyc
 
-# Personal Claude Code settings
-.claude/settings.local.json
 
-# Claude Code project notes (kept local)
+# Files Claude Code runs on (instructions, skills, agents, settings and the build brief) stay
+# on this machine and are never committed.
 CLAUDE.md
+.claude/
+docs/watcode-prompt.md
