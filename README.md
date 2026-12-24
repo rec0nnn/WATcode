@@ -9,7 +9,7 @@ WATcode is an independent student project. It is not affiliated with or endorsed
 University of Waterloo. (It started as "Racket Practice", which is why the compose project,
 database and packages keep that name.)
 
-![A CS 136 problem page: the statement and examples on the left, a C solution, its passing tests and the points it earned on the right](docs/screenshots/watcode/c-first-solve.jpg)
+![A CS 136 problem page: the statement and examples on the left, a C solution, its passing tests and the points it earned on the right](docs/screenshots/problem-page.png)
 
 > **Status:** 106 of 300 planned problems. CS 135 is complete at 60; CS 136 and CS 246 have 13
 > each, CS 240 and CS 341 have 10 each. Course pages, points, overall and per-course leaderboards
@@ -42,6 +42,8 @@ own page, where problems can be filtered by one or more topics; **Problems** sea
 at once. Both can be filtered by difficulty and (when signed in) solved status, searched by title,
 and sorted by title, topic, difficulty or points. The filters live in the URL, so a filtered list
 can be bookmarked or shared.
+
+![The CS 135 course page: topic chips, search, difficulty and status filters, a sortable table, and a progress card](docs/screenshots/course-page.png)
 
 ## Architecture
 
@@ -204,7 +206,7 @@ first, then to the username. `GET /api/leaderboard?course=&page=` returns the ov
 one course's, 50 people per page. A signed-in viewer also gets their own row, even when it is
 off the page.
 
-![The leaderboard: overall and per-course tabs, with the signed-in user's own row highlighted](docs/screenshots/watcode/leaderboard-overall.jpg)
+![The leaderboard: overall and per-course tabs, with the signed-in user's own row highlighted](docs/screenshots/leaderboard-page.png)
 
 Usernames appear on the board by default, and the sign-up page says so. "On leaderboard" at the
 top of the page hides yours (`PATCH /api/me/settings`). Hidden people never appear on anyone
