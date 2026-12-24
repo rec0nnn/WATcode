@@ -27,7 +27,9 @@ Also judge, for each problem:
 
 - Is the statement clear, short, with one worked example and its constraints stated?
 - Do the difficulty and points match the effort (easy 5-10 min, medium 15-30, hard 40-90)?
-- Is it original-looking (not a known course or LeetCode exercise), and does it fit its topics?
+- Does it fit its course's topics? Resembling a well-known LeetCode or online exercise is fine;
+  flag it only if it looks taken from UW course material (assignments, exams, notes) or if its
+  statement looks pasted from another site.
 
 Only write inside your scratch folder. Never edit the repository, never commit.
 
