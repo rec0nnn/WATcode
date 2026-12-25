@@ -18,6 +18,8 @@ export interface AppDeps {
   maxPendingRuns: number;
   /** See MAX_PENDING_RUNS_PER_USER in config.ts. */
   maxPendingRunsPerUser: number;
+  /** See MAX_SIGNUPS_PER_HOUR in config.ts. */
+  maxSignupsPerHour: number;
   /** Send the session cookie only over HTTPS. On for any real deployment. */
   cookieSecure: boolean;
   /** Proxy hops to trust for the client's IP (rate limiting); see TRUST_PROXY in config.ts. */
@@ -47,7 +49,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.removeContentTypeParser('text/plain');
 
   void app.register(cookie);
-  // Limits are opted into per route (sign-in and sign-up, for now).
+  // Limits are applied by the routes that need them (sign-in and sign-up, in routes/auth.ts).
   void app.register(rateLimit, { global: false });
 
   app.decorateRequest('user', null);

@@ -17,6 +17,11 @@ const schema = z.object({
    */
   MAX_PENDING_RUNS_PER_USER: z.coerce.number().int().min(1).default(3),
   /**
+   * New accounts allowed per hour from one IP address. A class shares its campus address, so
+   * raise this before a lab where everyone signs up at once.
+   */
+  MAX_SIGNUPS_PER_HOUR: z.coerce.number().int().min(1).default(60),
+  /**
    * Send the session cookie only over HTTPS. Browsers accept secure cookies on
    * http://localhost, but not on a plain-HTTP LAN address, so this is opt-in for now; the
    * deployment guide turns it on.

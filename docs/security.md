@@ -100,8 +100,10 @@ gets through; it can't learn or pass anything else.
 - **CSRF:** the cookie isn't sent on cross-site POSTs, the API refuses state-changing requests
   whose `Origin` (or `Sec-Fetch-Site`) is another site, and it accepts only JSON bodies, which an
   HTML form on another site can't send.
-- **Brute force:** sign-in is limited to 10 attempts a minute per IP, and sign-up to 10 an hour.
-  nginx overwrites `X-Forwarded-For` and the API trusts exactly one proxy hop, so the limits can't
+- **Brute force:** each IP address gets 10 failed sign-ins a minute for one account, and 60 across
+  all accounts. Only failures count, and only against that address, so a class sharing a campus
+  address isn't blocked and nobody can be locked out from elsewhere. New accounts are limited to
+  `MAX_SIGNUPS_PER_HOUR` per address (60 by default). An IPv6 /64 network counts as one address. nginx overwrites `X-Forwarded-For` and the API trusts exactly one proxy hop, so the limits can't
   be dodged by sending a fake IP header.
 - **No username enumeration:** a wrong password and an unknown username get the same message,
   and an unknown username is still checked against a dummy hash, so they take the same time.

@@ -182,6 +182,7 @@ export function testApp(overrides: Partial<AppDeps> = {}) {
     store: db.store,
     maxPendingRuns: 10,
     maxPendingRunsPerUser: 10,
+    maxSignupsPerHour: 100,
     cookieSecure: false,
     ...overrides,
   });
