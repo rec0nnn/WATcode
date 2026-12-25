@@ -59,3 +59,7 @@ tests:
     kind: hidden
     call: "long long sum = 0; for (int k = 0; k < 4096; k++) { int h[6]; for (int i = 0; i < 6; i++) h[i] = k >> (2 * i) & 3; sum += largest_poster(h, 6); } printf(\"%lld\\n\", sum);"
     expected: '21173'
+  - name: the wall is unchanged
+    kind: hidden
+    call: 'int h[] = {3, 1, 4, 1, 5}; long long area = largest_poster(h, 5); printf("%lld:", area); for (int i = 0; i < 5; i++) printf(" %d", h[i]); printf("\n");'
+    expected: '5: 3 1 4 1 5'

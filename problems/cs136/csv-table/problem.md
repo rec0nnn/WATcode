@@ -36,5 +36,9 @@ malformed: `csv_parse` returns `NULL`.
 
 The table, its arrays and every string in it are allocated with `malloc`, and `csv_free` frees them
 all; `csv_free(NULL)` does nothing. The tests check for memory leaks in every case, malformed text
-included. The text can have any size, and so can its rows and fields. Don't change it, and don't keep
-pointers into it. You may assume allocation never fails.
+included. Don't change the text, and don't keep pointers into it. You may assume allocation never
+fails.
+
+The text has up to 200000 characters, and there is no other limit on the number of rows or on the
+size of a row or a field. `csv_parse` must take time proportional to the length of the text. An array
+that is reallocated for every single element added to it uses too much time and memory for that.
