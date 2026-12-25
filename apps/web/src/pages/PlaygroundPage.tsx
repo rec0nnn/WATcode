@@ -13,7 +13,7 @@ import { SignInPrompt } from '../components/SignInPrompt.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import { useRun } from '../hooks/useRun.ts';
 import { useTitle } from '../hooks/useTitle.ts';
-import { loadDraft, loadSetting, saveDraft, saveSetting } from '../lib/storage.ts';
+import { loadDraft, loadSetting, saveDraft, saveSetting, type DraftOwner } from '../lib/storage.ts';
 
 const STARTERS: Record<LanguageFamily, string> = {
   racket: `;; The playground: run any program in any teaching language.
@@ -66,30 +66,45 @@ const isLanguage = (value: string | null): value is LanguageLevel =>
 
 export function PlaygroundPage() {
   useTitle('Playground');
+  const { user, loading } = useAuth();
+  // Drafts belong to an account, so wait to hear whose to open.
+  if (loading) {
+    return (
+      <p className="pending page-pending">
+        <span className="spinner" aria-hidden="true" /> Loading…
+      </p>
+    );
+  }
+  const owner = user?.username ?? null;
+  // Keyed by account, so signing in or out starts with the right code.
+  return <Playground key={owner ?? ''} owner={owner} />;
+}
+
+function Playground({ owner }: { owner: DraftOwner }) {
   const [language, setLanguage] = useState<LanguageLevel>(() => {
     const saved = loadSetting('playground-language');
     return isLanguage(saved) ? saved : 'bsl';
   });
   const family = languageFamily(language);
-  const [code, setCode] = useState(() => loadDraft(draftKey(family)) ?? STARTERS[family]);
+  const [code, setCode] = useState(() => loadDraft(owner, draftKey(family)) ?? STARTERS[family]);
   const { phase, run, running } = useRun();
   const { user } = useAuth();
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      saveDraft(draftKey(family), code);
+      saveDraft(owner, draftKey(family), code);
     }, 400);
     return () => {
       clearTimeout(timer);
     };
-  }, [code, family]);
+  }, [code, family, owner]);
 
   const choose = (next: LanguageLevel) => {
     const nextFamily = languageFamily(next);
     if (nextFamily !== family) {
       // Switching between Racket, C and C++ swaps in that language's own program.
-      saveDraft(draftKey(family), code);
-      setCode(loadDraft(draftKey(nextFamily)) ?? STARTERS[nextFamily]);
+      saveDraft(owner, draftKey(family), code);
+      setCode(loadDraft(owner, draftKey(nextFamily)) ?? STARTERS[nextFamily]);
     }
     setLanguage(next);
     saveSetting('playground-language', next);

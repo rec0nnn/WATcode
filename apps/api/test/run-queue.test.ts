@@ -1,0 +1,74 @@
+/**
+ * The BullMQ queue when Redis is unreachable: it must fail quickly, never hang. The last test
+ * needs a real Redis (TEST_REDIS_URL, see apps/worker/test/pool.test.ts).
+ */
+import { randomUUID } from 'node:crypto';
+import { createServer, type AddressInfo, type Server, type Socket } from 'node:net';
+import { Queue } from 'bullmq';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createBullRunQueue, QueueUnavailableError } from '../src/run-queue.ts';
+
+const listen = (server: Server) =>
+  new Promise<number>((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      resolve((server.address() as AddressInfo).port);
+    });
+  });
+
+describe('createBullRunQueue without Redis', () => {
+  let cleanup: (() => unknown)[] = [];
+  afterEach(async () => {
+    for (const fn of cleanup.reverse()) await fn();
+    cleanup = [];
+    vi.restoreAllMocks();
+  });
+
+  function queueOn(port: number) {
+    // BullMQ prints connection errors, which are the point here.
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const queue = createBullRunQueue(`redis://127.0.0.1:${port}`, `test-${randomUUID()}`, 200);
+    cleanup.push(() => queue.close());
+    return queue;
+  }
+
+  it('fails quickly when nothing is listening', async () => {
+    const server = createServer();
+    const port = await listen(server);
+    await new Promise((resolve) => server.close(resolve));
+
+    const queue = queueOn(port);
+    await expect(queue.pending()).rejects.toBeInstanceOf(QueueUnavailableError);
+    await expect(queue.enqueue('a')).rejects.toBeInstanceOf(QueueUnavailableError);
+  }, 3_000);
+
+  it('fails quickly when Redis accepts connections but never answers', async () => {
+    const sockets: Socket[] = [];
+    const server = createServer((socket) => sockets.push(socket));
+    const port = await listen(server);
+    cleanup.push(() => {
+      for (const socket of sockets) socket.destroy();
+      server.close();
+    });
+
+    await expect(queueOn(port).pending()).rejects.toBeInstanceOf(QueueUnavailableError);
+  }, 3_000);
+});
+
+const url = process.env.TEST_REDIS_URL;
+
+describe.skipIf(!url)('createBullRunQueue (real Redis)', () => {
+  it('queues a submission once, and counts it as pending', async () => {
+    const name = `test-${randomUUID()}`;
+    const queue = createBullRunQueue(url ?? '', name);
+    try {
+      await queue.enqueue('a');
+      await queue.enqueue('a');
+      expect(await queue.pending()).toBe(1);
+    } finally {
+      await queue.close();
+      const raw = new Queue(name, { connection: { url: url ?? '' } });
+      await raw.obliterate({ force: true });
+      await raw.close();
+    }
+  });
+});

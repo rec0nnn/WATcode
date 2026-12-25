@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MAX_CODE_BYTES } from '@rp/shared';
-import type { RunQueue } from '../src/run-queue.ts';
+import { QueueUnavailableError, type RunQueue } from '../src/run-queue.ts';
 import { DOUBLE, testApp } from './fakes.ts';
 
 describe('runs API', () => {
@@ -207,6 +207,37 @@ describe('error handling', () => {
     expect(res.body).not.toContain('secret-host');
     expect([...t.db.submissions.values()].map((s) => s.view.state)).toEqual(['failed']);
     await t.app.close();
+  });
+
+  describe('when Redis is unreachable', () => {
+    const down = () => Promise.reject(new QueueUnavailableError(new Error('secret-host refused')));
+    const runWith = async (runQueue: RunQueue) => {
+      const t = testApp({ runQueue });
+      const cookie = await t.signUp();
+      const res = await t.app.inject({
+        method: 'POST',
+        url: '/api/runs',
+        headers: { cookie },
+        payload: { language: 'bsl', code: '1' },
+      });
+      await t.app.close();
+      expect(res.statusCode).toBe(503);
+      expect(res.headers['retry-after']).toBe('30');
+      expect(res.json<{ error: string }>().error).toMatch(/grader is unavailable/);
+      expect(res.body).not.toContain('secret-host');
+      return [...t.db.submissions.values()].map((s) => s.view.state);
+    };
+
+    it('says so and stores nothing', async () => {
+      const close = () => Promise.resolve();
+      expect(await runWith({ pending: down, enqueue: down, close })).toEqual([]);
+    });
+
+    it('fails the submission if Redis goes away just before it is queued', async () => {
+      const close = () => Promise.resolve();
+      const pending = () => Promise.resolve(0);
+      expect(await runWith({ pending, enqueue: down, close })).toEqual(['failed']);
+    });
   });
 
   it('keeps the message for client errors such as malformed JSON', async () => {

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Credentials, Settings } from '@rp/shared';
 import { getMe, signIn, signOut, updateSettings } from '../api.ts';
+import { adoptDrafts } from '../lib/storage.ts';
 
 export const ME_KEY = ['me'];
 
@@ -10,12 +11,21 @@ export const ME_KEY = ['me'];
  */
 export function useAuth() {
   const client = useQueryClient();
-  const me = useQuery({ queryKey: ME_KEY, queryFn: ({ signal }) => getMe(signal) });
+  const me = useQuery({
+    queryKey: ME_KEY,
+    queryFn: async ({ signal }) => {
+      const response = await getMe(signal);
+      // Before anything renders with this user, so the editor finds the drafts already moved.
+      if (response.user) adoptDrafts(response.user.username);
+      return response;
+    },
+  });
 
   const signInMutation = useMutation({
     mutationFn: ({ mode, credentials }: { mode: 'login' | 'register'; credentials: Credentials }) =>
       signIn(mode, credentials),
     onSuccess: ({ user }) => {
+      adoptDrafts(user.username);
       client.setQueryData(ME_KEY, { user });
     },
   });
@@ -41,6 +51,8 @@ export function useAuth() {
 
   return {
     user: me.data?.user,
+    /** Still finding out who is signed in. False once known, or if the API can't say. */
+    loading: me.isPending,
     signIn: signInMutation,
     signOut: signOutMutation,
     updateSettings: settingsMutation,

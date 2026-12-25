@@ -78,7 +78,8 @@ services:
         condition: service_completed_successfully
     networks: [backend, docker]
     # On shutdown the worker finishes the runs it has (at most 15 s for Racket, 60 s for C and
-    # C++) before exiting. Docker's default 10 s would kill it mid-run.
+    # C++) before exiting, and gives up after 70 s (SHUTDOWN_DEADLINE_MS in apps/worker). Keep
+    # this longer than that. Docker's default 10 s would kill it mid-run.
     stop_grace_period: 75s
     read_only: true
     cap_drop: [ALL]

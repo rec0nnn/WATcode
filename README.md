@@ -29,7 +29,8 @@ Open <http://localhost:8080> and create an account (just a username and password
 Pick a problem, write a solution and press **Run** (or Ctrl+Enter). Each problem keeps your
 past submissions, and **Open** puts an old one back in the editor. The **Playground** runs any
 program in any teaching language, without a problem. Drafts are saved in the browser, so a
-refresh never loses work. Problems can be read without an account; running code needs one.
+refresh never loses work, and each account that uses the browser has its own. Problems can be read
+without an account; running code needs one.
 
 The editor indents like DrRacket: pressing Enter puts the cursor where the Racket style guide
 expects it (bodies of `define`/`lambda`/`local` indented 2, `cond` clauses and function
@@ -91,8 +92,9 @@ staring at a spinner, or leave containers running:
 | Our side fails (Docker, a DB blip)  | The job is retried up to 3 times with backoff, then the run is marked failed. A student's own failure (timeout, crash) is a result and is never retried                        |
 | A Docker call hangs                 | A per-job deadline (wall clock + 30 s) fails the job, freeing the slot for a retry                                                                                             |
 | A worker is killed mid-run          | Its job lock lapses after 30 s and another worker runs it again. A job that stalls twice is failed, in case it is what kills workers                                           |
-| A worker is stopped (deploy, scale) | It stops taking jobs and finishes the ones it has; compose allows 30 s, twice the longest run                                                                                  |
+| A worker is stopped (deploy, scale) | It stops taking jobs and finishes the ones it has; compose allows 75 s, and the longest run is 60 s                                                                            |
 | A container is abandoned            | Every minute, each worker removes sandbox containers older than any live run could be. Age, not ownership, so replicas never remove each other's live runs                     |
+| Redis is down                       | The API answers `503` within 3 s instead of hanging, and stores nothing. It reconnects by itself, and jobs already queued are kept                                             |
 | Redis loses a job                   | Every minute, a reaper fails submissions stuck in `queued`/`running` for 5+ minutes whose job is gone or dead. Postgres and the queue are checked against each other           |
 
 Each row is tested: the pool tests run the real BullMQ worker against a real Redis
