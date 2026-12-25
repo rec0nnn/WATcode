@@ -1,0 +1,49 @@
+tests:
+  - name: 'the worked example'
+    kind: public
+    call: "int a[] = {1, 4, 4, 9}; int b[] = {2, 4, 10}; printf(\"%d\\n\", kth_of_two(a, 4, b, 3, 5));"
+    expected: '4'
+  - name: 'the first and the last'
+    kind: public
+    call: "int a[] = {3, 8}; int b[] = {1, 5, 6}; printf(\"%d %d\\n\", kth_of_two(a, 2, b, 3, 1), kth_of_two(a, 2, b, 3, 5));"
+    expected: '1 8'
+  - name: 'one array is empty'
+    kind: hidden
+    call: "int a[] = {-4, 0, 6}; printf(\"%d %d %d\\n\", kth_of_two(a, 3, NULL, 0, 2), kth_of_two(NULL, 0, a, 3, 1), kth_of_two(NULL, 0, a, 3, 3));"
+    expected: '0 -4 6'
+  - name: 'one element each'
+    kind: hidden
+    call: "int a[] = {7}; int b[] = {2}; printf(\"%d %d\\n\", kth_of_two(a, 1, b, 1, 1), kth_of_two(a, 1, b, 1, 2));"
+    expected: '2 7'
+  - name: 'every k'
+    kind: hidden
+    call: "int a[] = {1, 3, 3, 8, 12}; int b[] = {2, 3, 9, 9}; printf(\"%d %d %d %d %d %d %d %d %d\\n\", kth_of_two(a, 5, b, 4, 1), kth_of_two(a, 5, b, 4, 2), kth_of_two(a, 5, b, 4, 3), kth_of_two(a, 5, b, 4, 4), kth_of_two(a, 5, b, 4, 5), kth_of_two(a, 5, b, 4, 6), kth_of_two(a, 5, b, 4, 7), kth_of_two(a, 5, b, 4, 8), kth_of_two(a, 5, b, 4, 9));"
+    expected: '1 2 3 3 3 8 9 9 12'
+  - name: 'all of one before the other'
+    kind: hidden
+    call: "int a[] = {1, 2, 3}; int b[] = {10, 11, 12, 13}; printf(\"%d %d %d %d %d %d %d\\n\", kth_of_two(a, 3, b, 4, 1), kth_of_two(a, 3, b, 4, 2), kth_of_two(a, 3, b, 4, 3), kth_of_two(a, 3, b, 4, 4), kth_of_two(a, 3, b, 4, 5), kth_of_two(a, 3, b, 4, 6), kth_of_two(a, 3, b, 4, 7));"
+    expected: '1 2 3 10 11 12 13'
+  - name: 'all of the second before the first'
+    kind: hidden
+    call: "int a[] = {20, 21}; int b[] = {-5, -4, -3, -2, -1}; printf(\"%d %d %d %d %d %d %d\\n\", kth_of_two(a, 2, b, 5, 1), kth_of_two(a, 2, b, 5, 2), kth_of_two(a, 2, b, 5, 3), kth_of_two(a, 2, b, 5, 4), kth_of_two(a, 2, b, 5, 5), kth_of_two(a, 2, b, 5, 6), kth_of_two(a, 2, b, 5, 7));"
+    expected: '-5 -4 -3 -2 -1 20 21'
+  - name: 'very different lengths'
+    kind: hidden
+    call: "int a[] = {5}; int b[] = {0, 2, 4, 6, 8, 10, 12, 14, 16, 18}; printf(\"%d %d %d %d %d %d %d %d %d %d %d\\n\", kth_of_two(a, 1, b, 10, 1), kth_of_two(a, 1, b, 10, 2), kth_of_two(a, 1, b, 10, 3), kth_of_two(a, 1, b, 10, 4), kth_of_two(a, 1, b, 10, 5), kth_of_two(a, 1, b, 10, 6), kth_of_two(a, 1, b, 10, 7), kth_of_two(a, 1, b, 10, 8), kth_of_two(a, 1, b, 10, 9), kth_of_two(a, 1, b, 10, 10), kth_of_two(a, 1, b, 10, 11));"
+    expected: '0 2 4 5 6 8 10 12 14 16 18'
+  - name: 'all equal'
+    kind: hidden
+    call: "int a[] = {4, 4, 4}; int b[] = {4, 4}; printf(\"%d %d %d\\n\", kth_of_two(a, 3, b, 2, 1), kth_of_two(a, 3, b, 2, 3), kth_of_two(a, 3, b, 2, 5));"
+    expected: '4 4 4'
+  - name: 'the extremes of int'
+    kind: hidden
+    call: "int min = -2147483647 - 1; int a[] = {min, 0}; int b[] = {min, 2147483647}; printf(\"%d %d %d %d\\n\", kth_of_two(a, 2, b, 2, 1), kth_of_two(a, 2, b, 2, 2), kth_of_two(a, 2, b, 2, 3), kth_of_two(a, 2, b, 2, 4));"
+    expected: '-2147483648 -2147483648 0 2147483647'
+  - name: 'many calls on large arrays'
+    kind: hidden
+    call: "int n = 500000, m = 400000; int *a = malloc((size_t)n * sizeof *a), *b = malloc((size_t)m * sizeof *b); for (int i = 0; i < n; i++) a[i] = 3 * i; for (int i = 0; i < m; i++) b[i] = 5 * i + 1; long long sum = 0; for (int q = 0; q < 50000; q++) sum += kth_of_two(a, n, b, m, 1 + (int)((long long)q * 7919 % (n + m))); printf(\"%lld\\n\", sum); free(a); free(b);"
+    expected: '43047445113'
+  - name: 'many calls with a short array'
+    kind: hidden
+    call: "int n = 600000; int *a = malloc((size_t)n * sizeof *a); for (int i = 0; i < n; i++) a[i] = i / 1000; int b[] = {7, 300, 300, 599}; long long sum = 0; for (int q = 0; q < 50000; q++) sum += kth_of_two(b, 4, a, n, 1 + (int)((long long)q * 12007 % (n + 4))); printf(\"%lld\\n\", sum); free(a);"
+    expected: '14969794'

@@ -1,0 +1,45 @@
+tests:
+  - name: 'the largest disc has to cross'
+    kind: public
+    call: "printf(\"%lld\\n\", hanoi_between(3, \"BBA\", \"AAB\"));"
+    expected: '5'
+  - name: 'a whole tower'
+    kind: public
+    call: "printf(\"%lld\\n\", hanoi_between(3, \"AAA\", \"CCC\"));"
+    expected: '7'
+  - name: 'no discs'
+    kind: hidden
+    call: "printf(\"%lld\\n\", hanoi_between(0, \"\", \"\"));"
+    expected: '0'
+  - name: 'one disc'
+    kind: hidden
+    call: "printf(\"%lld %lld\\n\", hanoi_between(1, \"A\", \"B\"), hanoi_between(1, \"C\", \"C\"));"
+    expected: '1 0'
+  - name: 'already there'
+    kind: hidden
+    call: "printf(\"%lld\\n\", hanoi_between(5, \"ABCAB\", \"ABCAB\"));"
+    expected: '0'
+  - name: 'only the smallest disc moves'
+    kind: hidden
+    call: "printf(\"%lld\\n\", hanoi_between(5, \"ABCAB\", \"CBCAB\"));"
+    expected: '1'
+  - name: 'large discs already in place'
+    kind: hidden
+    call: "printf(\"%lld\\n\", hanoi_between(6, \"AAACBC\", \"BBBCBC\"));"
+    expected: '7'
+  - name: 'every pair of arrangements of four discs'
+    kind: hidden
+    call: "long long sum = 0; for (int i = 0; i < 81; i++) for (int j = 0; j < 81; j++) { char f[5] = \"AAAA\", t[5] = \"AAAA\"; int x = i, y = j; for (int d = 0; d < 4; d++) { f[d] = (char)('A' + x % 3); t[d] = (char)('A' + y % 3); x /= 3; y /= 3; } sum += hanoi_between(4, f, t); } printf(\"%lld\\n\", sum);"
+    expected: '53160'
+  - name: 'sixty discs from peg to peg'
+    kind: hidden
+    call: "printf(\"%lld\\n\", hanoi_between(60, \"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB\", \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"));"
+    expected: '1152921504606846975'
+  - name: 'sixty discs crossing over'
+    kind: hidden
+    call: "printf(\"%lld\\n\", hanoi_between(60, \"BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBA\", \"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAB\"));"
+    expected: '576460752303423489'
+  - name: 'sixty scattered discs'
+    kind: hidden
+    call: "printf(\"%lld\\n\", hanoi_between(60, \"CBCABBABCAACBAAACCAAACBCBBBCAACBCACAACBCBABBBACCCBCCBACCCCAC\", \"CAACBCCCACACBBCAABACCBABBBCABBBAABBBBAABABBCBBCCCACBBABBCACB\")); printf(\"%lld\\n\", hanoi_between(60, \"CAABACCBACBCACBBCBAABACBBACACCBAAAABCCACCBBBCCACBCAACBABBCCC\", \"BCACBBCACBACACCBABABBBBBAAAAACBAABABCBBCAAACCCAAAABCAACBBACA\")); printf(\"%lld\\n\", hanoi_between(60, \"ACAAABCBCBBCBACABCCCCACAAACBACACBBBBCABBCCCABBCAAABACBAABBCB\", \"AAACCABACAABCACABCBCBCBCCCBACCBBCAAAAAAABCACBCBAABCABCABAACB\"));"
+    expected: "772873649343149749\n900501941605988471\n180557198331222359"

@@ -86,12 +86,12 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Return the value of a Roman numeral given as a string of valid characters.'
-  - slug: hanoi-moves
-    title: 'Towers of Hanoi'
+  - slug: hanoi-between
+    title: 'Hanoi from anywhere'
     topics: [c-basics]
     difficulty: hard
-    points: 50
-    idea: 'Print the moves that solve the towers puzzle for n discs, one per line.'
+    points: 80
+    idea: 'Return the fewest moves between any two arrangements of up to 60 discs, where the largest may move twice.'
     plan: true
   # imperative-c 16: 6/7/3
   - slug: input-stats
@@ -176,19 +176,19 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Read numbers from 0 to 999 and print the most frequent one, the smallest on ties.'
-  - slug: calculator-rpn
-    title: 'Postfix calculator'
+  - slug: calculator-infix
+    title: 'Infix calculator'
     topics: [imperative-c]
     difficulty: hard
-    points: 55
-    idea: 'Read a postfix expression of integers and operators and print its value or an error.'
+    points: 80
+    idea: 'Evaluate a line of infix arithmetic with precedence, brackets and negation, or report an error.'
     plan: true
-  - slug: run-commands
-    title: 'Robot on a grid'
+  - slug: tiny-machine
+    title: 'A tiny machine'
     topics: [imperative-c]
     difficulty: hard
-    points: 50
-    idea: 'Read movement commands for a robot on a bounded grid and print where it ends and how often it hit a wall.'
+    points: 65
+    idea: 'Read a program for a register machine with labels, jumps and nested calls, then run it.'
     plan: true
   - slug: column-totals
     title: 'Spreadsheet column totals'
@@ -241,12 +241,12 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Track the deepest recursion of a function using a static depth counter, reset per call.'
-  - slug: bits-reverse
-    title: 'Reverse the bits'
+  - slug: toy-malloc
+    title: 'Your own malloc'
     topics: [memory-model]
     difficulty: hard
-    points: 50
-    idea: 'Return an unsigned int with its bits in reverse order.'
+    points: 90
+    idea: 'Hand out blocks of one stretch of memory with 16-byte headers, splitting and joining free blocks.'
     plan: true
   # pointers 14: 5/6/3
   - slug: swap-ints
@@ -378,12 +378,12 @@ problems:
     difficulty: medium
     points: 40
     idea: 'Implement a bit-set interface for integers 0 to 63: add, remove, contains, size and union.'
-  - slug: date-module
-    title: 'Date module'
+  - slug: range-set
+    title: 'Set of ranges'
     topics: [modularization]
     difficulty: hard
-    points: 55
-    idea: 'Implement a date interface with validation, adding days and comparing, keeping fields private.'
+    points: 80
+    idea: 'Implement a set of ints kept as maximal ranges, adding and removing whole ranges up to the limits of int.'
     plan: true
   - slug: bank-module
     title: 'Account registry'
@@ -494,12 +494,12 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Return the second-smallest distinct value, or report there is none.'
-  - slug: dutch-flag
-    title: 'Three-way partition'
+  - slug: first-missing
+    title: 'Smallest missing number'
     topics: [arrays]
     difficulty: hard
-    points: 55
-    idea: 'Partition an array around a pivot into less, equal and greater groups in one pass in place.'
+    points: 70
+    idea: 'Find the smallest positive integer not in an array in linear time and constant space.'
     plan: true
   - slug: majority-element
     title: 'Majority element'
@@ -520,7 +520,7 @@ problems:
     difficulty: hard
     points: 65
     idea: 'Return the largest sum of a non-empty contiguous subarray in linear time.'
-  # efficiency 12: 2/5/5
+  # efficiency 12: 2/6/4
   - slug: binary-search-c
     title: 'Binary search'
     topics: [efficiency]
@@ -567,13 +567,19 @@ problems:
     difficulty: medium
     points: 40
     idea: 'Return the integer square root of a large unsigned value by binary search, without floating point.'
+  - slug: kth-smallest-two
+    title: 'K-th of two arrays'
+    topics: [efficiency]
+    difficulty: hard
+    points: 75
+    idea: 'Find the k-th smallest element of two sorted arrays together in O(log n).'
+    plan: true
   - slug: sieve-count
     title: 'Count primes'
     topics: [efficiency]
-    difficulty: hard
-    points: 50
+    difficulty: medium
+    points: 40
     idea: 'Count the primes below n up to ten million with a sieve.'
-    plan: true
   - slug: rotated-search
     title: 'Search a rotated array'
     topics: [efficiency]
@@ -592,12 +598,6 @@ problems:
     difficulty: hard
     points: 55
     idea: 'Return the index of any element not smaller than its neighbours in O(log n).'
-  - slug: kth-smallest-two
-    title: 'Median of two arrays'
-    topics: [efficiency]
-    difficulty: hard
-    points: 70
-    idea: 'Find the k-th smallest element of the union of two sorted arrays in O(log n).'
   # strings 14: 5/6/3
   - slug: str-length
     title: 'String length'
@@ -669,12 +669,12 @@ problems:
     difficulty: medium
     points: 35
     idea: "Write an int's decimal digits into a buffer, including negatives and INT_MIN."
-  - slug: str-find
-    title: 'Find a substring'
+  - slug: glob-match
+    title: 'Wildcards'
     topics: [strings]
     difficulty: hard
-    points: 50
-    idea: 'Return the index of the first occurrence of one string in another, or -1.'
+    points: 70
+    idea: 'Match a whole string against a pattern with ? and * without exponential backtracking.'
     plan: true
   - slug: compress-str
     title: 'Compress repeats'
@@ -753,12 +753,12 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Return a new string made of n copies of a string.'
-  - slug: string-builder
-    title: 'String builder'
+  - slug: csv-split
+    title: 'Split a CSV line'
     topics: [dynamic-memory]
     difficulty: hard
-    points: 55
-    idea: 'Implement append, append-int and finish for a string builder that grows by doubling.'
+    points: 70
+    idea: 'Split a line with quoted fields into a new array of new strings, freeing everything if it is malformed.'
     plan: true
   - slug: merge-owned
     title: 'Ownership hand-off'
@@ -843,12 +843,12 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Remove later duplicates from an unsorted list, freeing them.'
-  - slug: list-merge
-    title: 'Zip sorted chains together'
+  - slug: list-sort
+    title: 'Sort a chain of nodes'
     topics: [linked-lists]
     difficulty: hard
-    points: 50
-    idea: 'Merge two sorted lists by relinking their nodes, without allocating.'
+    points: 70
+    idea: 'Sort a linked list stably in O(n log n) by relinking its nodes, without an array.'
     plan: true
   - slug: list-split-alternate
     title: 'Deal into two'
@@ -921,7 +921,7 @@ problems:
     points: 65
     idea: 'Delete a key from a BST, freeing the removed node.'
     plan: true
-  # adts 8: 2/4/2
+  # adts 8: 2/5/1
   - slug: stack-array
     title: 'Array stack'
     topics: [adts]
@@ -961,16 +961,16 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Apply a function pointer to every element of an int array in place.'
-  - slug: generic-stack
-    title: 'Stack of anything'
-    topics: [adts]
-    difficulty: hard
-    points: 55
-    idea: 'Implement a growable stack of void pointers that never frees what it stores.'
-    plan: true
   - slug: hash-dict
     title: 'Hash dictionary'
     topics: [adts]
     difficulty: hard
-    points: 65
-    idea: 'Implement a string-keyed dictionary with chaining, insert, lookup and destroy.'
+    points: 80
+    idea: 'Implement a string-keyed dictionary with chaining that owns its keys and grows, with set, get, remove and destroy.'
+    plan: true
+  - slug: generic-stack
+    title: 'Stack of anything'
+    topics: [adts]
+    difficulty: medium
+    points: 40
+    idea: 'Implement a growable stack of void pointers that never frees what it stores.'

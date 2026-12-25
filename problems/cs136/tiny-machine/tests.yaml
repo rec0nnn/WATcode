@@ -1,0 +1,71 @@
+tests:
+  - name: 'counting down'
+    kind: public
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "set n 3\nlabel again\nprint n\nsub n 1\nless 0 n again\nprint 100\n"
+    expected: "3\n2\n1\n100\nend"
+  - name: 'a call to a label further on'
+    kind: public
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "set a 5\ncall double\ncall double\nprint a\nreturn\nlabel double\nadd a a\nreturn\n"
+    expected: "20\nend"
+  - name: 'an empty program'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: ''
+    expected: 'end'
+  - name: 'registers start at zero'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "print a\nprint z\nadd q 4\nprint q\n"
+    expected: "0\n0\n4\nend"
+  - name: 'all the arithmetic'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "set a 7\nset b -3\nmul a b\nprint a\nsub a -1\nprint a\nadd a b\nprint a\nsub b b\nprint b\n"
+    expected: "-21\n-20\n-23\n0\nend"
+  - name: 'jumping forward over instructions'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "jump end\nprint 1\nlabel end\nprint 2\n"
+    expected: "2\nend"
+  - name: 'less is not less or equal'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "less 2 2 no\nprint 1\nlabel no\nless -5 a yes\nprint 2\nlabel yes\nprint 3\n"
+    expected: "1\n3\nend"
+  - name: 'a return with no call'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "print 1\nreturn\nprint 2\n"
+    expected: "1\nend"
+  - name: 'calls inside calls'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "call f\nprint 4\nreturn\nlabel f\nprint 1\ncall g\nprint 3\nreturn\nlabel g\nprint 2\nreturn\n"
+    expected: "1\n2\n3\n4\nend"
+  - name: 'a factorial that calls itself'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "set n 6\ncall fact\nprint r\nreturn\nlabel fact\nless 1 n deeper\nset r 1\nreturn\nlabel deeper\nsub n 1\ncall fact\nadd n 1\nmul r n\nreturn\n"
+    expected: "720\nend"
+  - name: 'one thousand nested calls'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "set n 1000\ncall f\nprint c\nreturn\nlabel f\nadd c 1\nsub n 1\nless n 1 done\ncall f\nlabel done\nadd c 1\nreturn\n"
+    expected: "2000\nend"
+  - name: 'labels named like instructions and registers'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "jump a\nlabel print\nprint 2\nreturn\nlabel a\nprint 1\njump print\n"
+    expected: "1\n2\nend"
+  - name: 'running off the end inside a call'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "call last\nprint 1\nlabel last\nprint 2"
+    expected: "2\nend"
+  - name: 'many instructions'
+    kind: hidden
+    call: "run_program(); printf(\"end\\n\");"
+    stdin: "label again\nadd i 1\nadd s i\nless i 20000 again\nprint s\n"
+    expected: "200010000\nend"

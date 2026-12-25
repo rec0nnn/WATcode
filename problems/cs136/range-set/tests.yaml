@@ -1,0 +1,53 @@
+tests:
+  - name: 'the worked example'
+    kind: public
+    call: "struct range_set *s = rs_create(); rs_add(s, 1, 10); rs_add(s, 20, 30); rs_remove(s, 5, 6); print_set(s); rs_add(s, 5, 19); print_set(s); printf(\"%d %lld\\n\", rs_contains(s, 12), rs_count(s)); rs_destroy(s);"
+    expected: "[1..4] [7..10] [20..30]\n[1..30]\n1 30"
+  - name: 'an empty set'
+    kind: public
+    call: "struct range_set *s = rs_create(); print_set(s); rs_remove(s, 1, 5); printf(\"%d %lld %d\\n\", rs_contains(s, 0), rs_count(s), rs_ranges(s)); rs_destroy(s);"
+    expected: "empty\n0 0 0"
+  - name: 'added out of order'
+    kind: hidden
+    call: 'struct range_set *s = rs_create(); rs_add(s, 50, 60); rs_add(s, -5, -1); rs_add(s, 10, 10); print_set(s); rs_destroy(s);'
+    expected: '[-5..-1] [10..10] [50..60]'
+  - name: 'neighbours become one range'
+    kind: hidden
+    call: 'struct range_set *s = rs_create(); rs_add(s, 1, 4); rs_add(s, 5, 9); rs_add(s, -3, 0); print_set(s); rs_add(s, 11, 12); rs_add(s, 10, 10); print_set(s); rs_destroy(s);'
+    expected: "[-3..9]\n[-3..12]"
+  - name: 'added inside another range'
+    kind: hidden
+    call: 'struct range_set *s = rs_create(); rs_add(s, 1, 100); rs_add(s, 40, 50); rs_add(s, 1, 1); rs_add(s, 100, 100); print_set(s); rs_destroy(s);'
+    expected: '[1..100]'
+  - name: 'covers several ranges'
+    kind: hidden
+    call: 'struct range_set *s = rs_create(); for (int i = 0; i < 5; i++) rs_add(s, 10 * i, 10 * i + 3); rs_add(s, 12, 31); print_set(s); rs_add(s, -100, 100); print_set(s); rs_destroy(s);'
+    expected: "[0..3] [10..33] [40..43]\n[-100..100]"
+  - name: 'removed from the middle and the ends'
+    kind: hidden
+    call: 'struct range_set *s = rs_create(); rs_add(s, 1, 20); rs_remove(s, 8, 12); print_set(s); rs_remove(s, 1, 2); rs_remove(s, 20, 25); print_set(s); rs_remove(s, 5, 14); print_set(s); rs_destroy(s);'
+    expected: "[1..7] [13..20]\n[3..7] [13..19]\n[3..4] [15..19]"
+  - name: 'removes whole ranges'
+    kind: hidden
+    call: 'struct range_set *s = rs_create(); for (int i = 0; i < 5; i++) rs_add(s, 10 * i, 10 * i + 3); rs_remove(s, 8, 35); print_set(s); rs_remove(s, 4, 39); print_set(s); rs_remove(s, 0, 43); print_set(s); rs_destroy(s);'
+    expected: "[0..3] [40..43]\n[0..3] [40..43]\nempty"
+  - name: 'every int there is'
+    kind: hidden
+    call: "struct range_set *s = rs_create(); int min = -2147483647 - 1, max = 2147483647; rs_add(s, min, max); print_set(s); printf(\"%lld\\n\", rs_count(s)); rs_remove(s, 0, 0); print_set(s); rs_remove(s, min, min); rs_remove(s, max, max); print_set(s); rs_destroy(s);"
+    expected: "[-2147483648..2147483647]\n4294967296\n[-2147483648..-1] [1..2147483647]\n[-2147483647..-1] [1..2147483646]"
+  - name: 'next to the largest and smallest int'
+    kind: hidden
+    call: "struct range_set *s = rs_create(); int min = -2147483647 - 1, max = 2147483647; rs_add(s, max, max); rs_add(s, min, min); print_set(s); rs_add(s, 5, 6); rs_add(s, max - 3, max - 1); rs_add(s, min + 1, min + 2); print_set(s); printf(\"%d %d %d\\n\", rs_contains(s, max), rs_contains(s, min), rs_contains(s, max - 4)); rs_destroy(s);"
+    expected: "[-2147483648..-2147483648] [2147483647..2147483647]\n[-2147483648..-2147483646] [5..6] [2147483644..2147483647]\n1 1 0"
+  - name: 'two sets at once'
+    kind: hidden
+    call: 'struct range_set *s = rs_create(); struct range_set *t = rs_create(); rs_add(s, 1, 5); rs_add(t, 3, 9); rs_remove(s, 2, 2); print_set(s); print_set(t); rs_destroy(t); rs_destroy(s);'
+    expected: "[1..1] [3..5]\n[3..9]"
+  - name: 'thousands of ranges'
+    kind: hidden
+    call: "struct range_set *s = rs_create(); for (int i = 0; i < 3000; i++) rs_add(s, 4 * i, 4 * i + 1); printf(\"%d %lld \", rs_ranges(s), rs_count(s)); int lo = 0, hi = 0; rs_get(s, 2999, &lo, &hi); printf(\"%d %d \", lo, hi); rs_add(s, 0, 12000); printf(\"%d\\n\", rs_ranges(s)); rs_destroy(s);"
+    expected: '3000 6000 11996 11997 1'
+  - name: 'random steps against a plain array'
+    kind: hidden
+    call: "struct range_set *s = rs_create(); char in[202] = {0}; unsigned r = 11u; int bad = 0; for (int step = 0; step < 2000; step++) { r = r * 1103515245u + 12345u; int lo = 1 + (int)(r >> 16) % 200; r = r * 1103515245u + 12345u; int hi = lo + (int)(r >> 16) % 25; if (hi > 200) hi = 200; r = r * 1103515245u + 12345u; int add = (int)(r >> 16) % 2; if (add) rs_add(s, lo - 100, hi - 100); else rs_remove(s, lo - 100, hi - 100); for (int i = lo; i <= hi; i++) in[i] = (char)add; int count = 0, runs = 0; for (int i = 1; i <= 200; i++) { count += in[i]; runs += in[i] && !in[i - 1]; if (rs_contains(s, i - 100) != in[i]) bad++; } if (rs_count(s) != count || rs_ranges(s) != runs) bad++; } printf(\"%d\\n\", bad); rs_destroy(s);"
+    expected: '0'

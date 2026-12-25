@@ -1,0 +1,53 @@
+tests:
+  - name: 'the worked example'
+    kind: public
+    call: "struct dict *d = dict_create(); int v = -1; dict_set(d, \"apple\", 3); dict_set(d, \"pear\", 5); dict_set(d, \"apple\", 4); int a = dict_get(d, \"apple\", &v); int b = dict_remove(d, \"pear\"); printf(\"%d %d %d %d\\n\", a, v, b, dict_size(d)); dict_destroy(d);"
+    expected: '1 4 1 1'
+  - name: 'a key that is not there'
+    kind: public
+    call: "struct dict *d = dict_create(); int v = -1; dict_set(d, \"x\", 1); int a = dict_get(d, \"y\", &v); int b = dict_remove(d, \"y\"); printf(\"%d %d %d %d\\n\", a, v, b, dict_size(d)); dict_destroy(d);"
+    expected: '0 -1 0 1'
+  - name: 'an empty dictionary'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; int a = dict_get(d, \"\", &v); int b = dict_remove(d, \"\"); printf(\"%d %d %d %d\\n\", a, b, v, dict_size(d)); dict_destroy(d);"
+    expected: '0 0 -1 0'
+  - name: 'the empty string is a key'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; dict_set(d, \"\", 9); dict_set(d, \" \", 8); int a = dict_get(d, \"\", &v); printf(\"%d %d %d\\n\", a, v, dict_size(d)); dict_destroy(d);"
+    expected: '1 9 2'
+  - name: 'keys are copied'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; char key[] = \"abc\"; dict_set(d, key, 1); key[0] = 'z'; dict_set(d, key, 2); key[1] = 'q'; int a = 0, b = 0; dict_get(d, \"abc\", &a); dict_get(d, \"zbc\", &b); printf(\"%d %d %d %d\\n\", a, b, dict_get(d, key, &v), dict_size(d)); dict_destroy(d);"
+    expected: '1 2 0 2'
+  - name: 'keys from memory that was freed'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; for (int i = 0; i < 5; i++) { char *key = malloc(2); key[0] = (char)('a' + i); key[1] = '\\0'; dict_set(d, key, i); free(key); } int sum = 0; const char *names[] = {\"a\", \"b\", \"c\", \"d\", \"e\"}; for (int i = 0; i < 5; i++) if (dict_get(d, names[i], &v)) sum = 10 * sum + v; printf(\"%d\\n\", sum); dict_destroy(d);"
+    expected: '1234'
+  - name: 'similar keys'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; const char *k[] = {\"ab\", \"ba\", \"a\", \"aa\", \"aaa\", \"Ab\", \"abc\", \"b\"}; for (int i = 0; i < 8; i++) dict_set(d, k[i], i); int ok = 1; for (int i = 0; i < 8; i++) if (!dict_get(d, k[i], &v) || v != i) ok = 0; printf(\"%d %d\\n\", ok, dict_size(d)); dict_destroy(d);"
+    expected: '1 8'
+  - name: 'any value and any character'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; dict_set(d, \"\\xff\\x80\\n\", 0); dict_set(d, \"min\", -2147483647 - 1); int a = dict_get(d, \"\\xff\\x80\\n\", &v); printf(\"%d %d \", a, v); dict_get(d, \"min\", &v); printf(\"%d\\n\", v); dict_destroy(d);"
+    expected: '1 0 -2147483648'
+  - name: 'removed and set again'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; dict_set(d, \"k\", 1); dict_remove(d, \"k\"); int a = dict_get(d, \"k\", &v); int b = dict_remove(d, \"k\"); dict_set(d, \"k\", 7); dict_get(d, \"k\", &v); printf(\"%d %d %d %d\\n\", a, b, v, dict_size(d)); dict_destroy(d);"
+    expected: '0 0 7 1'
+  - name: 'two dictionaries at once'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; struct dict *e = dict_create(); dict_set(d, \"k\", 1); dict_set(e, \"k\", 2); dict_set(e, \"j\", 3); dict_remove(e, \"k\"); dict_get(d, \"k\", &v); printf(\"%d %d %d\\n\", v, dict_size(d), dict_size(e)); dict_destroy(e); dict_destroy(d);"
+    expected: '1 1 1'
+  - name: 'removing every other key'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; char key[16]; for (int i = 0; i < 2000; i++) { snprintf(key, sizeof key, \"key%d\", i); dict_set(d, key, i); } int bad = 0; for (int i = 0; i < 2000; i += 2) { snprintf(key, sizeof key, \"key%d\", i); if (!dict_remove(d, key)) bad++; } for (int i = 0; i < 2000; i++) { snprintf(key, sizeof key, \"key%d\", i); if (dict_get(d, key, &v) != i % 2 || (i % 2 == 1 && v != i)) bad++; } printf(\"%d %d\\n\", bad, dict_size(d)); dict_destroy(d);"
+    expected: '0 1000'
+  - name: 'a long key'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; char *key = malloc(50001); for (int i = 0; i < 50000; i++) key[i] = 'k'; key[50000] = '\\0'; dict_set(d, key, 1); key[49999] = 'j'; int a = dict_get(d, key, &v); key[49999] = 'k'; int b = dict_get(d, key, &v); printf(\"%d %d %d\\n\", a, b, v); free(key); dict_destroy(d);"
+    expected: '0 1 1'
+  - name: 'fifty thousand keys'
+    kind: hidden
+    call: "struct dict *d = dict_create(); int v = -1; char key[16]; for (int i = 0; i < 50000; i++) { snprintf(key, sizeof key, \"%d\", i * 7); dict_set(d, key, i); } int bad = 0; for (int i = 0; i < 50000; i++) { snprintf(key, sizeof key, \"%d\", i * 7); if (!dict_get(d, key, &v) || v != i) bad++; } printf(\"%d %d\\n\", bad, dict_size(d)); dict_destroy(d);"
+    expected: '0 50000'

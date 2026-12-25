@@ -1,0 +1,104 @@
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+#include "support.h"
+
+#define FIRST_BUCKETS 16
+
+struct entry {
+  char *key;  // owned by the entry
+  int value;
+  struct entry *next;
+};
+
+// A key is always in the chain that starts at buckets[hash(key) % len].
+struct dict {
+  struct entry **buckets;
+  int len;
+  int size;
+};
+
+// Mixes every character into the result. Unsigned arithmetic may wrap around; int may not.
+static unsigned hash(const char *key) {
+  unsigned h = 5381;
+  for (; *key != '\0'; key++) h = h * 33 + (unsigned char)*key;
+  return h;
+}
+
+static struct entry **new_buckets(int len) {
+  struct entry **buckets = malloc((size_t)len * sizeof *buckets);
+  if (buckets == NULL) abort();
+  for (int i = 0; i < len; i++) buckets[i] = NULL;
+  return buckets;
+}
+
+// The link that points at the entry for key, or the NULL link at the end of the chain where it
+// would be. Working with links makes the first entry of a chain no special case.
+static struct entry **find(const struct dict *d, const char *key) {
+  struct entry **link = &d->buckets[hash(key) % (unsigned)d->len];
+  while (*link != NULL && strcmp((*link)->key, key) != 0) link = &(*link)->next;
+  return link;
+}
+
+struct dict *dict_create(void) {
+  struct dict *d = malloc(sizeof *d);
+  if (d == NULL) abort();
+  d->buckets = new_buckets(FIRST_BUCKETS);
+  d->len = FIRST_BUCKETS;
+  d->size = 0;
+  return d;
+}
+
+void dict_destroy(struct dict *d) {
+  for (int i = 0; i < d->len; i++) {
+    struct entry *e = d->buckets[i];
+    while (e != NULL) {
+      struct entry *next = e->next;
+      free(e->key);
+      free(e);
+      e = next;
+    }
+  }
+  free(d->buckets);
+  free(d);
+}
+
+int dict_size(const struct dict *d) {
+  return d->size;
+}
+
+void dict_set(struct dict *d, const char *key, int value) {
+  struct entry *e = *find(d, key);
+  if (e != NULL) {
+    e->value = value;
+    return;
+  }
+  // Correct, but never adds buckets, so the chains get longer and longer.
+  e = malloc(sizeof *e);
+  if (e == NULL) abort();
+  e->key = malloc(strlen(key) + 1);
+  if (e->key == NULL) abort();
+  strcpy(e->key, key);
+  e->value = value;
+  e->next = NULL;
+  *find(d, key) = e;
+  d->size++;
+}
+
+bool dict_get(const struct dict *d, const char *key, int *value) {
+  const struct entry *e = *find(d, key);
+  if (e == NULL) return false;
+  *value = e->value;
+  return true;
+}
+
+bool dict_remove(struct dict *d, const char *key) {
+  struct entry **link = find(d, key);
+  struct entry *e = *link;
+  if (e == NULL) return false;
+  *link = e->next;
+  free(e->key);
+  free(e);
+  d->size--;
+  return true;
+}
