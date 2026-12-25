@@ -7,7 +7,10 @@ struct dict {
   int size;
 };
 
-struct dict *dict_create(void) {
+struct dict *dict_create(unsigned (*hash)(const char *key),
+                         bool (*same)(const char *a, const char *b)) {
+  (void)hash;
+  (void)same;
   struct dict *d = malloc(sizeof *d);
   if (d == NULL) abort();
   d->size = 0;

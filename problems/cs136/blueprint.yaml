@@ -965,8 +965,8 @@ problems:
     title: 'Hash dictionary'
     topics: [adts]
     difficulty: hard
-    points: 80
-    idea: 'Implement a string-keyed dictionary with chaining that owns its keys and grows, with set, get, remove and destroy.'
+    points: 85
+    idea: 'Implement a growing hash table from strings to ints that takes its hash and compare functions from the caller and owns its keys.'
     plan: true
   - slug: generic-stack
     title: 'Stack of anything'

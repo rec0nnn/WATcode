@@ -13,17 +13,12 @@ struct entry {
 
 // A key is always in the chain that starts at buckets[hash(key) % len].
 struct dict {
+  unsigned (*hash)(const char *key);
+  bool (*same)(const char *a, const char *b);
   struct entry **buckets;
   int len;
   int size;
 };
-
-// Mixes every character into the result. Unsigned arithmetic may wrap around; int may not.
-static unsigned hash(const char *key) {
-  unsigned h = 5381;
-  for (; *key != '\0'; key++) h = h * 33 + (unsigned char)*key;
-  return h;
-}
 
 static struct entry **new_buckets(int len) {
   struct entry **buckets = malloc((size_t)len * sizeof *buckets);
@@ -35,8 +30,8 @@ static struct entry **new_buckets(int len) {
 // The link that points at the entry for key, or the NULL link at the end of the chain where it
 // would be. Working with links makes the first entry of a chain no special case.
 static struct entry **find(const struct dict *d, const char *key) {
-  struct entry **link = &d->buckets[hash(key) % (unsigned)d->len];
-  while (*link != NULL && strcmp((*link)->key, key) != 0) link = &(*link)->next;
+  struct entry **link = &d->buckets[d->hash(key) % (unsigned)d->len];
+  while (*link != NULL && !d->same((*link)->key, key)) link = &(*link)->next;
   return link;
 }
 
@@ -48,7 +43,7 @@ static void grow(struct dict *d) {
     struct entry *e = d->buckets[i];
     while (e != NULL) {
       struct entry *next = e->next;
-      struct entry **first = &buckets[hash(e->key) % (unsigned)len];
+      struct entry **first = &buckets[d->hash(e->key) % (unsigned)len];
       e->next = *first;
       *first = e;
       e = next;
@@ -59,9 +54,12 @@ static void grow(struct dict *d) {
   d->len = len;
 }
 
-struct dict *dict_create(void) {
+struct dict *dict_create(unsigned (*hash)(const char *key),
+                         bool (*same)(const char *a, const char *b)) {
   struct dict *d = malloc(sizeof *d);
   if (d == NULL) abort();
+  d->hash = hash;
+  d->same = same;
   d->buckets = new_buckets(FIRST_BUCKETS);
   d->len = FIRST_BUCKETS;
   d->size = 0;
@@ -98,8 +96,10 @@ void dict_set(struct dict *d, const char *key, int value) {
   // Keeps the caller's string instead of a copy, so the key changes when the caller's does.
   e->key = (char *)key;
   e->value = value;
-  e->next = NULL;
-  *find(d, key) = e;
+  // The key isn't in its chain, so it can go in front without looking at the rest.
+  struct entry **first = &d->buckets[d->hash(key) % (unsigned)d->len];
+  e->next = *first;
+  *first = e;
   d->size++;
 }
 

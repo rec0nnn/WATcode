@@ -47,6 +47,7 @@ run_program();
 never inside anything else. A function may be defined after the lines that call it, and may call
 itself; there are never more than 500 calls going on at once.
 
-A program has at most 500 lines and runs at most 100000 of them. Lines may start with spaces. Function
+A program has at most 500 lines, and at most 100000 lines are run, counting a line again each time
+it runs. Lines may start with any number of spaces. Function
 names are 1 to 20 lower-case letters. Every program is valid, every function it calls is defined
 exactly once, and every value fits in an `int`. The program may be empty.
