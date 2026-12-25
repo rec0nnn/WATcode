@@ -48,6 +48,11 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm run typecheck
+      - name: Production compose file is valid
+        run: docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+        env:
+          DOMAIN: example.com
+          POSTGRES_PASSWORD: only-for-this-check
       - run: npm test
       - name: Build web app
         run: npm run build --workspace=@rp/web
