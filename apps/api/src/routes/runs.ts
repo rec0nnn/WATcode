@@ -1,11 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
+import { TooManyRunsError } from '@rp/db';
 import { runRequestSchema } from '@rp/shared';
 import type { AppDeps } from '../app.ts';
 import { currentUser, requireUser } from '../session.ts';
 
 /** Running code, and the signed-in user's own submissions. Every route needs an account. */
-export function runRoutes(app: FastifyInstance, { store, runQueue, maxPendingRuns }: AppDeps) {
+export function runRoutes(
+  app: FastifyInstance,
+  { store, runQueue, maxPendingRuns, maxPendingRunsPerUser }: AppDeps,
+) {
   /** Submit code to run. Returns immediately with an id to poll. */
   app.post('/api/runs', { preHandler: requireUser }, async (request, reply) => {
     const user = currentUser(request);
@@ -36,12 +40,20 @@ export function runRoutes(app: FastifyInstance, { store, runQueue, maxPendingRun
         .send({ error: 'The grader is busy right now. Please try again in a few seconds.' });
     }
 
-    const id = await store.createSubmission({
-      userId: user.id,
-      problemId,
-      language,
-      code: run.code,
-    });
+    let id: string;
+    try {
+      id = await store.createSubmission(
+        { userId: user.id, problemId, language, code: run.code },
+        { maxUnfinished: maxPendingRunsPerUser },
+      );
+    } catch (err) {
+      if (!(err instanceof TooManyRunsError)) throw err;
+      const runs = maxPendingRunsPerUser === 1 ? '1 run' : `${maxPendingRunsPerUser} runs`;
+      return reply
+        .code(429)
+        .header('retry-after', '5')
+        .send({ error: `You already have ${runs} in progress. Wait for one to finish.` });
+    }
     try {
       await runQueue.enqueue(id);
     } catch (err) {

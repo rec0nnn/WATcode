@@ -41,6 +41,28 @@ describe('runs API', () => {
     expect(t.queue.queued).toHaveLength(3);
   });
 
+  it('refuses more runs from a user who has enough unfinished, without affecting others', async () => {
+    const limited = testApp({ maxPendingRunsPerUser: 2 });
+    const send = (as: string) =>
+      limited.app.inject({
+        method: 'POST',
+        url: '/api/runs',
+        payload: { language: 'bsl', code: '1' },
+        headers: { cookie: as },
+      });
+    const greedy = await limited.signUp('greedy');
+    for (let i = 0; i < 2; i++) expect((await send(greedy)).statusCode).toBe(202);
+
+    const res = await send(greedy);
+    expect(res.statusCode).toBe(429);
+    expect(res.headers['retry-after']).toBe('5');
+    expect(res.json<{ error: string }>().error).toMatch(/2 runs/);
+    expect(limited.queue.queued).toHaveLength(2);
+
+    expect((await send(await limited.signUp('patient'))).statusCode).toBe(202);
+    await limited.app.close();
+  });
+
   it('stores a playground run for its user and queues only its id', async () => {
     const res = await post({ language: 'bsl', code: '(+ 1 2)' });
     expect(res.statusCode).toBe(202);

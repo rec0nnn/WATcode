@@ -17,6 +17,7 @@ import {
   solves,
   submissions,
   syncProblems,
+  TooManyRunsError,
   users,
 } from '../src/index.ts';
 
@@ -329,6 +330,58 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       expect(await store.getRunView("' or 1=1 --", userId)).toBeNull();
       expect(await store.getRunView('00000000-0000-4000-8000-000000000000', userId)).toBeNull();
       expect(await store.claimSubmission('00000000-0000-4000-8000-000000000000')).toBeNull();
+    });
+
+    describe('with a limit on unfinished runs per user', () => {
+      const submit = (owner: string, on = store) =>
+        on.createSubmission(
+          { userId: owner, problemId: null, language: 'bsl', code: '1' },
+          { maxUnfinished: 3 },
+        );
+      const newUser = async (name: string) => (await store.createUser(name, 'hash')) ?? '';
+
+      it('refuses one more while that many are queued or running, and stores nothing', async () => {
+        const owner = await newUser('limit-one');
+        const ids = [await submit(owner), await submit(owner), await submit(owner)];
+        await store.claimSubmission(ids[0] ?? '');
+        await expect(submit(owner)).rejects.toBeInstanceOf(TooManyRunsError);
+        const rows = await db.select().from(submissions).where(eq(submissions.userId, owner));
+        expect(rows).toHaveLength(3);
+      });
+
+      it('makes room again as runs finish or fail', async () => {
+        const owner = await newUser('limit-room');
+        const first = await submit(owner);
+        const second = await submit(owner);
+        await submit(owner);
+        const claimed = await store.claimSubmission(first);
+        if (!claimed) throw new Error('claim failed');
+        await store.finishSubmission(claimed, okResult(true));
+        await submit(owner);
+        await expect(submit(owner)).rejects.toBeInstanceOf(TooManyRunsError);
+        await store.markFailed(second);
+        await submit(owner);
+      });
+
+      it("never counts another user's runs", async () => {
+        const [busy, idle] = [await newUser('limit-busy'), await newUser('limit-idle')];
+        for (let i = 0; i < 3; i++) await submit(busy);
+        await expect(submit(idle)).resolves.toMatch(/^[0-9a-f-]{36}$/);
+      });
+
+      it('holds when many arrive at once on separate connections', async () => {
+        const owner = await newUser('limit-race');
+        const pool = createDb(url ?? '', { max: 10 });
+        try {
+          const racing = createStore(pool.db);
+          const results = await Promise.allSettled(
+            Array.from({ length: 20 }, () => submit(owner, racing)),
+          );
+          expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(3);
+        } finally {
+          await pool.close();
+        }
+      });
     });
 
     it('rejects invalid states at the database level', async () => {

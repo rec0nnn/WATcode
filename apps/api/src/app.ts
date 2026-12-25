@@ -16,6 +16,8 @@ export interface AppDeps {
   store: ApiStore & AuthStore;
   /** See MAX_PENDING_RUNS in config.ts. */
   maxPendingRuns: number;
+  /** See MAX_PENDING_RUNS_PER_USER in config.ts. */
+  maxPendingRunsPerUser: number;
   /** Send the session cookie only over HTTPS. On for any real deployment. */
   cookieSecure: boolean;
   /** Proxy hops to trust for the client's IP (rate limiting); see TRUST_PROXY in config.ts. */

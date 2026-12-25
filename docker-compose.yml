@@ -32,6 +32,7 @@ services:
       DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379
       MAX_PENDING_RUNS: ${MAX_PENDING_RUNS:-200}
+      MAX_PENDING_RUNS_PER_USER: ${MAX_PENDING_RUNS_PER_USER:-3}
       # nginx (web) is the one proxy in front of the API.
       TRUST_PROXY: 1
       COOKIE_SECURE: ${COOKIE_SECURE:-false}

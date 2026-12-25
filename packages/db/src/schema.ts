@@ -197,6 +197,10 @@ export const submissions = pgTable(
     index().on(t.problemId, t.createdAt),
     // A user's history for one problem, newest first.
     index().on(t.userId, t.problemId, t.createdAt),
+    // Counted on every new run (the per-user limit). Partial, so it only ever holds live runs.
+    index('submissions_unfinished_index')
+      .on(t.userId)
+      .where(sql`${t.state} in ('queued', 'running')`),
     check('submissions_language_check', oneOf(t.language, LANGUAGE_LEVELS)),
     check('submissions_state_check', oneOf(t.state, RUN_STATES)),
     check('submissions_status_check', oneOf(t.status, RUN_STATUSES)),

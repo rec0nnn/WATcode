@@ -1,0 +1,1 @@
+CREATE INDEX "submissions_unfinished_index" ON "submissions" USING btree ("user_id") WHERE "submissions"."state" in ('queued', 'running');

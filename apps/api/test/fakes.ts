@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ApiStore, AuthStore } from '@rp/db';
+import { TooManyRunsError, type ApiStore, type AuthStore } from '@rp/db';
 import {
   LEADERBOARD_PAGE_SIZE,
   type CourseId,
@@ -54,7 +54,11 @@ export function fakeStore() {
     getProblem: (slug) => Promise.resolve(slug === DOUBLE.slug ? DOUBLE : null),
     findProblemForRun: (slug) =>
       Promise.resolve(slug === DOUBLE.slug ? { id: 1, language: DOUBLE.language } : null),
-    createSubmission: (input) => {
+    createSubmission: (input, { maxUnfinished } = { maxUnfinished: Infinity }) => {
+      const unfinished = [...submissions.values()].filter(
+        (s) => s.userId === input.userId && ['queued', 'running'].includes(s.view.state),
+      );
+      if (unfinished.length >= maxUnfinished) return Promise.reject(new TooManyRunsError());
       const id = randomUUID();
       submissions.set(id, { ...input, createdAt: new Date(), view: { id, state: 'queued' } });
       return Promise.resolve(id);
@@ -177,6 +181,7 @@ export function testApp(overrides: Partial<AppDeps> = {}) {
     runQueue: queue.queue,
     store: db.store,
     maxPendingRuns: 10,
+    maxPendingRunsPerUser: 10,
     cookieSecure: false,
     ...overrides,
   });

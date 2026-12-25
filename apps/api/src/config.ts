@@ -11,6 +11,12 @@ const schema = z.object({
    */
   MAX_PENDING_RUNS: z.coerce.number().int().min(1).default(200),
   /**
+   * New runs are refused (429) while their user has this many waiting or running, so one person
+   * can't fill the queue for everyone. More than 1, since leaving a page or running again
+   * abandons a run without stopping it.
+   */
+  MAX_PENDING_RUNS_PER_USER: z.coerce.number().int().min(1).default(3),
+  /**
    * Send the session cookie only over HTTPS. Browsers accept secure cookies on
    * http://localhost, but not on a plain-HTTP LAN address, so this is opt-in for now; the
    * deployment guide turns it on.

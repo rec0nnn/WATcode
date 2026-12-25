@@ -34,18 +34,33 @@ import {
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** The user already has as many unfinished runs as they may have. Nothing was stored. */
+export class TooManyRunsError extends Error {
+  constructor() {
+    super('the user has too many unfinished runs');
+    this.name = 'TooManyRunsError';
+  }
+}
+
 /** What the HTTP API needs. */
 export interface ApiStore {
   listProblems(): Promise<ProblemSummary[]>;
   getProblem(slug: string): Promise<ProblemDetail | null>;
   /** The problem a run is for: its id and the language it must be run in. */
   findProblemForRun(slug: string): Promise<{ id: number; language: LanguageLevel } | null>;
-  createSubmission(input: {
-    userId: string;
-    problemId: number | null;
-    language: LanguageLevel;
-    code: string;
-  }): Promise<string>;
+  /**
+   * Store a new run, queued. With `maxUnfinished`, throws TooManyRunsError if the user already
+   * has that many queued or running.
+   */
+  createSubmission(
+    input: {
+      userId: string;
+      problemId: number | null;
+      language: LanguageLevel;
+      code: string;
+    },
+    limit?: { maxUnfinished: number },
+  ): Promise<string>;
   /**
    * Every read of a submission takes the reader's user id and only matches their own rows, so
    * someone else's run is "not found", exactly like one that doesn't exist.
@@ -239,10 +254,29 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
       return row ?? null;
     },
 
-    async createSubmission(input) {
-      const [row] = await db.insert(submissions).values(input).returning({ id: submissions.id });
-      if (!row) throw new Error('insert returned no row');
-      return row.id;
+    createSubmission(input, limit) {
+      return db.transaction(async (tx) => {
+        if (limit) {
+          // Lock the user's row, so their simultaneous requests are counted one at a time and
+          // can't all slip in under the limit. Nobody else's requests wait.
+          await tx
+            .select({ id: users.id })
+            .from(users)
+            .where(eq(users.id, input.userId))
+            .for('no key update');
+          const unfinished = await tx.$count(
+            submissions,
+            and(
+              eq(submissions.userId, input.userId),
+              inArray(submissions.state, ['queued', 'running']),
+            ),
+          );
+          if (unfinished >= limit.maxUnfinished) throw new TooManyRunsError();
+        }
+        const [row] = await tx.insert(submissions).values(input).returning({ id: submissions.id });
+        if (!row) throw new Error('insert returned no row');
+        return row.id;
+      });
     },
 
     async getRunView(id, userId) {
