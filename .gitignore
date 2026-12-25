@@ -34,4 +34,4 @@ __pycache__/
 # on this machine and are never committed.
 CLAUDE.md
 .claude/
-docs/watcode-prompt.md
+docs/watcode-prompt*.md
