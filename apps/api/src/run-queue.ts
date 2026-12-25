@@ -1,5 +1,6 @@
 import { Queue } from 'bullmq';
 import { RUN_JOB_OPTIONS, RUN_QUEUE, type RunJobData } from '@rp/shared';
+import { withDeadline } from './deadline.ts';
 
 /**
  * What the HTTP layer needs from the job queue. Routes depend on this interface, not on BullMQ,
@@ -9,6 +10,8 @@ export interface RunQueue {
   enqueue(submissionId: string): Promise<void>;
   /** Jobs not yet finished: waiting, delayed (between retries) or being run right now. */
   pending(): Promise<number>;
+  /** Workers connected to the queue. */
+  workers(): Promise<number>;
   close(): Promise<void>;
 }
 
@@ -43,18 +46,10 @@ export function createBullRunQueue(
    * enableOfflineQueue doesn't: the very first connection, and a connection that hangs.
    */
   async function reachRedis<T>(work: Promise<T>): Promise<T> {
-    let timer: NodeJS.Timeout | undefined;
-    const deadline = new Promise<never>((_, reject) => {
-      timer = setTimeout(() => {
-        reject(new Error(`Redis did not answer within ${timeoutMs} ms`));
-      }, timeoutMs);
-    });
     try {
-      return await Promise.race([work, deadline]);
+      return await withDeadline(work, timeoutMs, 'Redis');
     } catch (err) {
       throw new QueueUnavailableError(err);
-    } finally {
-      clearTimeout(timer);
     }
   }
 
@@ -69,6 +64,7 @@ export function createBullRunQueue(
       );
       return Object.values(counts).reduce((a, b) => a + b, 0);
     },
+    workers: () => reachRedis(queue.getWorkersCount()),
     close: () => queue.close(),
   };
 }

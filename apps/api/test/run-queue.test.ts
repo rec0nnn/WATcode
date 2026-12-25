@@ -4,7 +4,7 @@
  */
 import { randomUUID } from 'node:crypto';
 import { createServer, type AddressInfo, type Server, type Socket } from 'node:net';
-import { Queue } from 'bullmq';
+import { Queue, Worker } from 'bullmq';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBullRunQueue, QueueUnavailableError } from '../src/run-queue.ts';
 
@@ -57,13 +57,24 @@ describe('createBullRunQueue without Redis', () => {
 const url = process.env.TEST_REDIS_URL;
 
 describe.skipIf(!url)('createBullRunQueue (real Redis)', () => {
-  it('queues a submission once, and counts it as pending', async () => {
+  it('queues a submission once, and counts pending runs and live workers', async () => {
     const name = `test-${randomUUID()}`;
     const queue = createBullRunQueue(url ?? '', name);
     try {
       await queue.enqueue('a');
       await queue.enqueue('a');
       expect(await queue.pending()).toBe(1);
+
+      expect(await queue.workers()).toBe(0);
+      const worker = new Worker(name, null, { connection: { url: url ?? '' } });
+      await worker.waitUntilReady();
+      await vi.waitFor(async () => {
+        expect(await queue.workers()).toBe(1);
+      });
+      await worker.close();
+      await vi.waitFor(async () => {
+        expect(await queue.workers()).toBe(0);
+      });
     } finally {
       await queue.close();
       const raw = new Queue(name, { connection: { url: url ?? '' } });

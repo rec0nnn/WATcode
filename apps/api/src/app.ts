@@ -9,6 +9,7 @@ import './session.ts';
 import { authRoutes } from './routes/auth.ts';
 import { leaderboardRoutes } from './routes/leaderboard.ts';
 import { problemRoutes } from './routes/problems.ts';
+import { readyRoutes } from './routes/ready.ts';
 import { runRoutes } from './routes/runs.ts';
 
 export interface AppDeps {
@@ -24,6 +25,8 @@ export interface AppDeps {
   cookieSecure: boolean;
   /** Proxy hops to trust for the client's IP (rate limiting); see TRUST_PROXY in config.ts. */
   trustProxy?: number;
+  /** How long /api/ready waits for each part of the system. */
+  readyTimeoutMs?: number;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -101,6 +104,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     authRoutes(scope, deps);
     leaderboardRoutes(scope, deps);
     problemRoutes(scope, deps);
+    readyRoutes(scope, deps);
     runRoutes(scope, deps);
     done();
   });

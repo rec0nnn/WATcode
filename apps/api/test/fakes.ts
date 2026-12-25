@@ -47,6 +47,7 @@ export function fakeStore() {
   };
 
   const store: ApiStore & AuthStore = {
+    ping: () => Promise.resolve(),
     listProblems: () => {
       const { slug, title, course, topics, difficulty, points, language } = DOUBLE;
       return Promise.resolve([{ slug, title, course, topics, difficulty, points, language }]);
@@ -168,6 +169,7 @@ export function fakeQueue() {
     },
     // Every queued job counts as pending: the fake never runs anything.
     pending: () => Promise.resolve(queued.length),
+    workers: () => Promise.resolve(1),
     close: () => Promise.resolve(),
   };
   return { queue, queued };

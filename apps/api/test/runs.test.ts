@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MAX_CODE_BYTES } from '@rp/shared';
 import { QueueUnavailableError, type RunQueue } from '../src/run-queue.ts';
-import { DOUBLE, testApp } from './fakes.ts';
+import { DOUBLE, fakeQueue, testApp } from './fakes.ts';
 
 describe('runs API', () => {
   let t: ReturnType<typeof testApp>;
@@ -214,6 +214,7 @@ describe('error handling', () => {
     const failing: RunQueue = {
       enqueue: () => Promise.reject(new Error('redis://secret-host:6379 connection refused')),
       pending: () => Promise.resolve(0),
+      workers: () => Promise.resolve(1),
       close: () => Promise.resolve(),
     };
     const t = testApp({ runQueue: failing });
@@ -233,7 +234,8 @@ describe('error handling', () => {
 
   describe('when Redis is unreachable', () => {
     const down = () => Promise.reject(new QueueUnavailableError(new Error('secret-host refused')));
-    const runWith = async (runQueue: RunQueue) => {
+    const runWith = async (over: Pick<RunQueue, 'pending' | 'enqueue'>) => {
+      const runQueue = { ...fakeQueue().queue, ...over };
       const t = testApp({ runQueue });
       const cookie = await t.signUp();
       const res = await t.app.inject({
@@ -251,14 +253,12 @@ describe('error handling', () => {
     };
 
     it('says so and stores nothing', async () => {
-      const close = () => Promise.resolve();
-      expect(await runWith({ pending: down, enqueue: down, close })).toEqual([]);
+      expect(await runWith({ pending: down, enqueue: down })).toEqual([]);
     });
 
     it('fails the submission if Redis goes away just before it is queued', async () => {
-      const close = () => Promise.resolve();
       const pending = () => Promise.resolve(0);
-      expect(await runWith({ pending, enqueue: down, close })).toEqual(['failed']);
+      expect(await runWith({ pending, enqueue: down })).toEqual(['failed']);
     });
   });
 

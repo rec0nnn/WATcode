@@ -44,6 +44,8 @@ export class TooManyRunsError extends Error {
 
 /** What the HTTP API needs. */
 export interface ApiStore {
+  /** Resolves if the database answers. */
+  ping(): Promise<void>;
   listProblems(): Promise<ProblemSummary[]>;
   getProblem(slug: string): Promise<ProblemDetail | null>;
   /** The problem a run is for: its id and the language it must be run in. */
@@ -214,6 +216,10 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
   };
 
   return {
+    async ping() {
+      await db.execute(sql`select 1`);
+    },
+
     listProblems: () => db.select(summaryColumns).from(problems).orderBy(asc(problems.position)),
 
     async getProblem(slug) {

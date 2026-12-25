@@ -58,6 +58,10 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
     durationMs: 10,
   });
 
+  it('ping resolves while the database answers', async () => {
+    await expect(store.ping()).resolves.toBeUndefined();
+  });
+
   describe('problems', () => {
     it('lists every problem in bank order, without solutions', async () => {
       const list = await store.listProblems();
