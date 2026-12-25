@@ -1,0 +1,61 @@
+tests:
+  - name: 'the worked example'
+    kind: public
+    call: "{ int h[] = {2, 1, 5, 6, 2, 3}; printf(\"%lld\\n\", largest_poster(h, 6)); }"
+    expected: '10'
+  - name: 'one column'
+    kind: public
+    call: "{ int h[] = {7}; printf(\"%lld\\n\", largest_poster(h, 1)); } { int h[] = {0}; printf(\"%lld\\n\", largest_poster(h, 1)); }"
+    expected: "7\n0"
+  - name: 'an empty wall'
+    kind: hidden
+    call: "printf(\"%lld\\n\", largest_poster(NULL, 0));"
+    expected: '0'
+  - name: 'low and wide'
+    kind: hidden
+    call: "{ int h[] = {3, 2, 3, 2, 2, 4, 2}; printf(\"%lld\\n\", largest_poster(h, 7)); } { int h[] = {1, 1, 1, 1, 1, 1, 1, 1, 1}; printf(\"%lld\\n\", largest_poster(h, 9)); }"
+    expected: "14\n9"
+  - name: 'going up and going down'
+    kind: hidden
+    call: "{ int h[] = {1, 2, 3, 4, 5}; printf(\"%lld\\n\", largest_poster(h, 5)); } { int h[] = {5, 4, 3, 2, 1}; printf(\"%lld\\n\", largest_poster(h, 5)); }"
+    expected: "9\n9"
+  - name: 'gaps of height zero'
+    kind: hidden
+    call: "{ int h[] = {4, 4, 0, 3, 3, 3, 0, 8}; printf(\"%lld\\n\", largest_poster(h, 8)); } { int h[] = {0, 0, 0}; printf(\"%lld\\n\", largest_poster(h, 3)); } { int h[] = {0, 9, 0}; printf(\"%lld\\n\", largest_poster(h, 3)); }"
+    expected: "9\n0\n9"
+  - name: 'a dip in the middle'
+    kind: hidden
+    call: "{ int h[] = {6, 6, 5, 6, 6, 1}; printf(\"%lld\\n\", largest_poster(h, 6)); } { int h[] = {3, 1, 3, 2, 2}; printf(\"%lld\\n\", largest_poster(h, 5)); }"
+    expected: "25\n6"
+  - name: 'equal heights apart'
+    kind: hidden
+    call: "{ int h[] = {2, 4, 2, 1, 10, 6, 10}; printf(\"%lld\\n\", largest_poster(h, 7)); } { int h[] = {5, 5, 5, 1, 5, 5, 5, 5}; printf(\"%lld\\n\", largest_poster(h, 8)); }"
+    expected: "18\n20"
+  - name: 'up to the last column'
+    kind: hidden
+    call: "{ int h[] = {1, 5, 5, 5}; printf(\"%lld\\n\", largest_poster(h, 4)); } { int h[] = {2, 3, 4, 4, 4}; printf(\"%lld\\n\", largest_poster(h, 5)); }"
+    expected: "15\n12"
+  - name: 'an area too large for an int'
+    kind: hidden
+    call: "int h[] = {1000000000, 1000000000, 1000000000, 999999999}; printf(\"%lld\\n\", largest_poster(h, 4));"
+    expected: '3999999996'
+  - name: 'a long flat wall'
+    kind: hidden
+    call: "int n = 200000; int *h = malloc((size_t)n * sizeof *h); for (int i = 0; i < n; i++) h[i] = 1000000000; printf(\"%lld\\n\", largest_poster(h, n)); free(h);"
+    expected: '200000000000000'
+  - name: 'a long staircase up'
+    kind: hidden
+    call: "int n = 200000; int *h = malloc((size_t)n * sizeof *h); for (int i = 0; i < n; i++) h[i] = i + 1; printf(\"%lld\\n\", largest_poster(h, n)); free(h);"
+    expected: '10000100000'
+  - name: 'a long staircase down'
+    kind: hidden
+    call: "int n = 200000; int *h = malloc((size_t)n * sizeof *h); for (int i = 0; i < n; i++) h[i] = 200000 - i; printf(\"%lld\\n\", largest_poster(h, n)); free(h);"
+    expected: '10000100000'
+  - name: 'a long uneven wall'
+    kind: hidden
+    call: "int n = 200000; int *h = malloc((size_t)n * sizeof *h); for (int i = 0; i < n; i++) h[i] = 500 + (int)((long long)i * i % 7919); printf(\"%lld\\n\", largest_poster(h, n)); free(h);"
+    expected: '100000000'
+  - name: 'every small wall of six columns'
+    kind: hidden
+    call: "long long sum = 0; for (int k = 0; k < 4096; k++) { int h[6]; for (int i = 0; i < 6; i++) h[i] = k >> (2 * i) & 3; sum += largest_poster(h, 6); } printf(\"%lld\\n\", sum);"
+    expected: '21173'

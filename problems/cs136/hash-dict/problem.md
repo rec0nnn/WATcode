@@ -36,6 +36,8 @@ right after the call. The tests check for memory leaks. Two strings with the sam
 same key, wherever they are stored. A key can be any string: empty, long, or with any characters.
 
 `dict_set`, `dict_get` and `dict_remove` must take O(1) time on average, not counting the length of
-the key, however many keys there are. The tests use up to 50000 keys, and other modules can create
-many small dictionaries, so an empty one shouldn't take more than a few kilobytes. You may assume
-allocation never fails.
+the key, **however many keys there are**. That calls for a hash table: an array of lists, where a
+number computed from the characters of a key, its hash, decides which list the key is in. The lists
+have to stay short: the tests use up to 150000 keys, many of them made of the same few characters.
+They also create thousands of small dictionaries at once, so an empty one may take a few kilobytes at
+most. You may assume allocation never fails.

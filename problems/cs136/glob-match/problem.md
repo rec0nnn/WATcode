@@ -10,7 +10,7 @@ efficiency: true
 
 Write `glob_match`, which returns whether a string matches a pattern. In the pattern, `?` stands for
 any one character, and `*` for any number of characters in a row, including none. Every other
-character stands for itself.
+character stands for itself. There is no way to ask for a real `?` or `*`.
 
 ```c
 glob_match("b*n?", "banana");   // => true: * is "ana" and ? is "a"

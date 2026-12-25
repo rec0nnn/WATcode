@@ -1,0 +1,81 @@
+tests:
+  - name: 'the worked example'
+    kind: public
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "set n 3\nwhile 0 n\n  call square\n  print r\n  sub n 1\nend\ndef square\n  mul n n\n  return n\nend\n"
+    expected: "9\n4\n1\nstop"
+  - name: 'if and else'
+    kind: public
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "set a 2\nif a 5\nprint 1\nelse\nprint 2\nend\nif 5 a\nprint 3\nelse\nprint 4\nend\nif 2 a\nprint 5\nend\nprint 6\n"
+    expected: "1\n4\n6\nstop"
+  - name: 'an empty program'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: ''
+    expected: 'stop'
+  - name: 'arithmetic and variables from zero'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "print q\nset a 7\nset b -3\nmul a b\nprint a\nsub a -1\nprint a\nadd a a\nprint a\nsub b b\nprint b\nprint -5\n"
+    expected: "0\n-21\n-20\n-40\n0\n-5\nstop"
+  - name: 'loops that never run'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "while 1 1\nprint 1\nwhile 0 1\nprint 2\nend\nprint 3\nend\nprint 4\n"
+    expected: "4\nstop"
+  - name: 'loops inside loops'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "while i 3\nset j 0\nwhile j i\nprint j\nadd j 1\nend\nadd i 1\nend\nprint 9\n"
+    expected: "0\n0\n1\n9\nstop"
+  - name: 'skipping blocks with blocks inside'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "if 1 0\nif 0 1\nprint 1\nelse\nprint 2\nend\nwhile 0 1\nprint 3\nend\nprint 4\nelse\nif 1 0\nprint 5\nelse\nprint 6\nend\nprint 7\nend\nprint 8\n"
+    expected: "6\n7\n8\nstop"
+  - name: 'if and else inside a loop'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "while i 6\nif i 2\nprint i\nelse\nif i 4\nset x 10\nelse\nset x 20\nend\nadd x i\nprint x\nend\nadd i 1\nend\n"
+    expected: "0\n1\n12\n13\n24\n25\nstop"
+  - name: 'the caller keeps its variables'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "set a 1\nset r 5\ncall f\nprint a\nprint r\nprint b\nreturn 0\ndef f\nprint a\nset a 50\nset b 60\nset r 70\nprint a\nend\n"
+    expected: "1\n50\n1\n5\n0\nstop"
+  - name: 'returning from inside loops'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "set k 3\ncall find\nprint r\nprint i\nset k 1\ncall find\nprint r\ndef find\nwhile 0 1\nwhile i 100\nadd i 1\nif k i\nif 0 i\nreturn i\nend\nend\nend\nend\nend\n"
+    expected: "4\n0\n2\nstop"
+  - name: 'a return outside any function'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "print 1\nwhile 0 1\nif 0 1\nreturn 7\nend\nend\nprint 2\n"
+    expected: "1\nstop"
+  - name: 'functions that call functions'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "def g\nadd n 1\nreturn n\nend\nset n 10\ncall f\nprint r\nprint n\ndef f\ncall g\nset m r\ncall g\nadd m r\nreturn m\nend\n"
+    expected: "22\n10\nstop"
+  - name: 'fibonacci'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "set n 15\ncall fib\nprint r\ndef fib\nif n 2\nreturn n\nend\nsub n 1\ncall fib\nset a r\nsub n 1\ncall fib\nadd a r\nreturn a\nend\n"
+    expected: "610\nstop"
+  - name: 'five hundred calls at once'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "set n 499\ncall sum\nprint r\ndef sum\nif 0 n\nset m n\nsub n 1\ncall sum\nadd r m\nreturn r\nend\nreturn 0\nend\n"
+    expected: "124750\nstop"
+  - name: 'names like instructions and variables'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "call a\nprint r\ncall print\nprint r\ndef print\nreturn 2\nend\ndef a\nreturn 1\nend"
+    expected: "1\n2\nstop"
+  - name: 'many lines run'
+    kind: hidden
+    call: "run_program(); printf(\"stop\\n\");"
+    stdin: "while i 20000\nadd i 1\nadd s i\nend\nprint s\n"
+    expected: "200010000\nstop"

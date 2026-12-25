@@ -1,0 +1,65 @@
+tests:
+  - name: 'the worked example'
+    kind: public
+    call: "{ struct table *t = csv_parse(\"name,town\\n\\\"Lee, Ann\\\",\\\"a \\\"\\\"big\\\"\\\" one\\\"\\n,\\n\"); print_table(t); csv_free(t); }"
+    expected: "2: [name] [town]\n2: [Lee, Ann] [a \"big\" one]\n2: [] []"
+  - name: 'no closing quote'
+    kind: public
+    call: "{ struct table *t = csv_parse(\"a,b\\nc,\\\"d\\n\"); print_table(t); csv_free(t); }"
+    expected: 'malformed'
+  - name: 'no rows, and empty rows'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\n\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\n\\n\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\\"\\\"\"); print_table(t); csv_free(t); }"
+    expected: "no rows\n1: []\n1: []\n1: []\n1: []"
+  - name: 'with and without a last newline'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"a\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"a\\n\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"a\\nb,c\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"a\\nb,c\\n\"); print_table(t); csv_free(t); }"
+    expected: "1: [a]\n1: [a]\n1: [a]\n2: [b] [c]\n1: [a]\n2: [b] [c]"
+  - name: 'empty fields at the end'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"a,\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\",\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"a,\\n,b\\n,,\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"a,\\\"\\\"\"); print_table(t); csv_free(t); }"
+    expected: "2: [a] []\n2: [] []\n2: [a] []\n2: [] [b]\n3: [] [] []\n2: [a] []"
+  - name: 'an empty line in the middle'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"a\\n\\nb\\n\"); print_table(t); csv_free(t); }"
+    expected: "1: [a]\n1: []\n1: [b]"
+  - name: 'rows of different lengths'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"1,2,3,4,5\\n6\\n7,8\\n9,10,11\"); print_table(t); csv_free(t); }"
+    expected: "5: [1] [2] [3] [4] [5]\n1: [6]\n2: [7] [8]\n3: [9] [10] [11]"
+  - name: 'newlines inside quotes'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"\\\"a\\nb\\\",c\\nd\\n\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"x,\\\"\\n\\\"\"); print_table(t); csv_free(t); }"
+    expected: "2: [a\nb] [c]\n1: [d]\n2: [x] [\n]"
+  - name: 'quotes and spaces in plain fields'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"say \\\"hi\\\", a\\\"b\\\"\\\"c , \\\"x\\\"\"); print_table(t); csv_free(t); }"
+    expected: '3: [say "hi"] [ a"b""c ] [ "x"]'
+  - name: 'pairs of quotes'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"\\\"\\\"\\\"\\\"\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\\"\\\"\\\"a\\\"\\\"\\\"\\n\\\"a\\\"\\\"\\\",b\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\\"a\\\"\\\",\\\"\\\"b\\\",c\"); print_table(t); csv_free(t); }"
+    expected: "1: [\"]\n1: [\"a\"]\n2: [a\"] [b]\n2: [a\",\"b] [c]"
+  - name: 'the wrong character after a closing quote'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"\\\"a\\\"b\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"x\\n\\\"a\\\" ,y\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\\"a\\\"\\\"b\\\"c\\n\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\\"a\\\"\\\"\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\\"\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"\\\"\\\"\\\"\"); print_table(t); csv_free(t); }"
+    expected: "malformed\nmalformed\nmalformed\nmalformed\nmalformed\nmalformed"
+  - name: 'malformed after many good rows'
+    kind: hidden
+    call: "{ struct table *t = csv_parse(\"a,b,c\\nd,\\\"e,e\\\"\\n\\nf,g,h,i,j\\nk,l,\\\"m\\\"m\\nn\"); print_table(t); csv_free(t); } { struct table *t = csv_parse(\"a\\nb\\n\\\"c\"); print_table(t); csv_free(t); }"
+    expected: "malformed\nmalformed"
+  - name: 'a copy of the text'
+    kind: hidden
+    call: "char text[] = \"x,yy\\nz\"; struct table *t = csv_parse(text); for (int i = 0; i < 6; i++) text[i] = '#'; t->rows[0].fields[0][0] = 'w'; print_table(t); csv_free(t);"
+    expected: "2: [w] [yy]\n1: [z]"
+  - name: 'freeing NULL and two tables at once'
+    kind: hidden
+    call: 'csv_free(NULL); struct table *a = csv_parse("1,2"); struct table *b = csv_parse("3"); csv_free(a); print_table(b); csv_free(b);'
+    expected: '1: [3]'
+  - name: 'thousands of rows'
+    kind: hidden
+    call: "int n = 6000; char *text = malloc(6 * (size_t)n + 1); for (int i = 0; i < n; i++) { char *p = text + 6 * i; p[0] = (char)('a' + i % 26); p[1] = ','; p[2] = '\"'; p[3] = '\\n'; p[4] = '\"'; p[5] = '\\n'; } text[6 * n] = '\\0'; struct table *t = csv_parse(text); free(text); int ok = 1; for (int i = 0; i < t->count; i++) { struct row r = t->rows[i]; if (r.count != 2 || r.fields[0][0] != 'a' + i % 26 || r.fields[1][0] != '\\n' || r.fields[1][1] != '\\0') ok = 0; } printf(\"%d %d\\n\", t->count, ok); csv_free(t);"
+    expected: '6000 1'
+  - name: 'one row of thousands of fields, one very long'
+    kind: hidden
+    call: "int n = 100000; char *text = malloc((size_t)n + 20003); text[0] = '\"'; for (int i = 1; i <= n; i++) text[i] = ','; text[n + 1] = '\"'; for (int i = 0; i < 20000; i++) text[n + 2 + i] = ','; text[n + 20002] = '\\0'; struct table *t = csv_parse(text); int len = 0; while (t->rows[0].fields[0][len] == ',') len++; printf(\"%d %d %d\\n\", t->count, t->rows[0].count, len); csv_free(t); free(text);"
+    expected: '1 20001 100000'

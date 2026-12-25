@@ -47,7 +47,11 @@ tests:
     kind: hidden
     call: "struct dict *d = dict_create(); int v = -1; char *key = malloc(50001); for (int i = 0; i < 50000; i++) key[i] = 'k'; key[50000] = '\\0'; dict_set(d, key, 1); key[49999] = 'j'; int a = dict_get(d, key, &v); key[49999] = 'k'; int b = dict_get(d, key, &v); printf(\"%d %d %d\\n\", a, b, v); free(key); dict_destroy(d);"
     expected: '0 1 1'
-  - name: 'fifty thousand keys'
+  - name: a hundred and fifty thousand keys
     kind: hidden
-    call: "struct dict *d = dict_create(); int v = -1; char key[16]; for (int i = 0; i < 50000; i++) { snprintf(key, sizeof key, \"%d\", i * 7); dict_set(d, key, i); } int bad = 0; for (int i = 0; i < 50000; i++) { snprintf(key, sizeof key, \"%d\", i * 7); if (!dict_get(d, key, &v) || v != i) bad++; } printf(\"%d %d\\n\", bad, dict_size(d)); dict_destroy(d);"
-    expected: '0 50000'
+    call: "struct dict *d = dict_create(); int v = -1; char key[7] = \"000000\"; for (int i = 0; i < 150000; i++) { for (int j = 0, x = i; j < 6; j++, x /= 10) key[j] = (char)('0' + x % 10); dict_set(d, key, i); } int bad = 0; for (int i = 149999; i >= 0; i--) { for (int j = 0, x = i; j < 6; j++, x /= 10) key[j] = (char)('0' + x % 10); if (!dict_get(d, key, &v) || v != i) bad++; } printf(\"%d %d\\n\", bad, dict_size(d)); dict_destroy(d);"
+    expected: '0 150000'
+  - name: thousands of small dictionaries
+    kind: hidden
+    call: "int n = 5000; struct dict **d = malloc((size_t)n * sizeof *d); for (int i = 0; i < n; i++) { d[i] = dict_create(); dict_set(d[i], \"k\", i); } int bad = 0; for (int i = 0; i < n; i++) { int v = -1; if (!dict_get(d[i], \"k\", &v) || v != i) bad++; dict_destroy(d[i]); } free(d); printf(\"%d\\n\", bad);"
+    expected: '0'

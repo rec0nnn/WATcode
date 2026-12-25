@@ -183,12 +183,12 @@ problems:
     points: 80
     idea: 'Evaluate a line of infix arithmetic with precedence, brackets and negation, or report an error.'
     plan: true
-  - slug: tiny-machine
-    title: 'A tiny machine'
+  - slug: tiny-language
+    title: 'A tiny language'
     topics: [imperative-c]
     difficulty: hard
-    points: 65
-    idea: 'Read a program for a register machine with labels, jumps and nested calls, then run it.'
+    points: 85
+    idea: 'Read a program with nested loops, conditions and recursive functions with their own variables, then run it.'
     plan: true
   - slug: column-totals
     title: 'Spreadsheet column totals'
@@ -494,12 +494,12 @@ problems:
     difficulty: medium
     points: 35
     idea: 'Return the second-smallest distinct value, or report there is none.'
-  - slug: first-missing
-    title: 'Smallest missing number'
+  - slug: largest-poster
+    title: 'Largest poster'
     topics: [arrays]
     difficulty: hard
-    points: 70
-    idea: 'Find the smallest positive integer not in an array in linear time and constant space.'
+    points: 75
+    idea: 'Find the largest rectangle that fits under a row of columns of different heights in linear time.'
     plan: true
   - slug: majority-element
     title: 'Majority element'
@@ -753,12 +753,12 @@ problems:
     difficulty: medium
     points: 25
     idea: 'Return a new string made of n copies of a string.'
-  - slug: csv-split
-    title: 'Split a CSV line'
+  - slug: csv-table
+    title: 'Parse a CSV table'
     topics: [dynamic-memory]
     difficulty: hard
-    points: 70
-    idea: 'Split a line with quoted fields into a new array of new strings, freeing everything if it is malformed.'
+    points: 80
+    idea: 'Parse CSV text with quoted fields into rows of new strings, freeing everything if it is malformed.'
     plan: true
   - slug: merge-owned
     title: 'Ownership hand-off'
