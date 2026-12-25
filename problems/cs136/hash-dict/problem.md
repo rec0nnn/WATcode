@@ -43,5 +43,5 @@ The hash is there so that you don't have to compare a key with all the others: k
 and let the hash of a key decide which list it belongs in. How well that works is measured in two ways:
 
 - With a hash that spreads the keys well, `dict_set`, `dict_get` and `dict_remove` may call `same` at
-  most **4 times** each on average, however many keys there are. The tests use up to 20000.
+  most **4 times** each, averaged over many calls, however many keys there are. The tests use up to 20000.
 - A new, empty dictionary may take at most **4096 bytes** of memory in total.
