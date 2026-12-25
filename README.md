@@ -34,7 +34,8 @@ Open <http://localhost:8080>, create an account (username and password, no email
 and press **Run** (or Ctrl+Enter). `docker compose down` stops everything and keeps the data.
 
 Settings such as the port, the database password and the number of runs at once are listed in
-[`.env.example`](.env.example).
+[`.env.example`](.env.example). To run a public server with HTTPS and backups, see
+[docs/deployment.md](docs/deployment.md).
 
 ## Features
 
@@ -187,11 +188,11 @@ packages/
 problems/     the problems, and a blueprint of ideas per course
 sandbox/      Racket image and grading harness
 sandbox-c/    C and C++ image and grading supervisor
+deploy/       HTTPS, backup and restore files for a public server
 docs/         design notes and screenshots
 ```
 
 ## Roadmap
 
 - The other 147 problems: CS 246, CS 240, then CS 341
-- Wider rate limiting, logging and metrics
-- A deployment guide for a single VPS
+- Metrics and alerting

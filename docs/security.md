@@ -103,8 +103,10 @@ gets through; it can't learn or pass anything else.
 - **Brute force:** each IP address gets 10 failed sign-ins a minute for one account, and 60 across
   all accounts. Only failures count, and only against that address, so a class sharing a campus
   address isn't blocked and nobody can be locked out from elsewhere. New accounts are limited to
-  `MAX_SIGNUPS_PER_HOUR` per address (60 by default). An IPv6 /64 network counts as one address. nginx overwrites `X-Forwarded-For` and the API trusts exactly one proxy hop, so the limits can't
-  be dodged by sending a fake IP header.
+  `MAX_SIGNUPS_PER_HOUR` per address (60 by default). An IPv6 /64 network counts as one address.
+  nginx overwrites `X-Forwarded-For` and the API trusts exactly one proxy hop, so the limits can't
+  be dodged by sending a fake IP header. In production Caddy sits in front and does the same, and
+  nginx, which only Caddy can reach, takes the address from it.
 - **No username enumeration:** a wrong password and an unknown username get the same message,
   and an unknown username is still checked against a dummy hash, so they take the same time.
 
