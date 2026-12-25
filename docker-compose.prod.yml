@@ -68,6 +68,8 @@ services:
     volumes:
       - ./deploy:/deploy:ro
       - ${BACKUP_DIR:-./backups}:/backups
+    # The image declares a data volume; without this each new container leaves an empty one behind.
+    tmpfs: [/var/lib/postgresql]
     depends_on:
       postgres:
         condition: service_healthy
