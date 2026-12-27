@@ -1,0 +1,33 @@
+tests:
+  - name: found and not found
+    kind: public
+    call: 'struct bst_node *t = bst_of((int[]){50, 30, 70, 40}, 4); printf("%d %d\n", bst_contains(t, 40), bst_contains(t, 60)); free_tree(t);'
+    expected: '1 0'
+  - name: empty tree
+    kind: public
+    call: 'printf("%d\n", bst_contains(NULL, 1));'
+    expected: '0'
+  - name: only a root
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){5}, 1); printf("%d %d %d\n", bst_contains(t, 5), bst_contains(t, 4), bst_contains(t, 6)); free_tree(t);'
+    expected: '1 0 0'
+  - name: every key is found
+    kind: hidden
+    call: 'int keys[] = {8, 3, 12, 1, 6, 10, 14, 4, 7}; struct bst_node *t = bst_of(keys, 9); int found = 0; for (int i = 0; i < 9; i++) found += bst_contains(t, keys[i]); printf("%d\n", found); free_tree(t);'
+    expected: '9'
+  - name: gaps between keys
+    kind: hidden
+    call: 'struct bst_node *t = bst_of((int[]){8, 3, 12, 1, 6, 10, 14}, 7); int found = 0; int gaps[] = {0, 2, 5, 7, 9, 11, 13, 15}; for (int i = 0; i < 8; i++) found += bst_contains(t, gaps[i]); printf("%d\n", found); free_tree(t);'
+    expected: '0'
+  - name: negative keys and the extremes of int
+    kind: hidden
+    call: 'int min = -2147483647 - 1; struct bst_node *t = bst_of((int[]){0, min, 2147483647, -5}, 4); printf("%d %d %d %d\n", bst_contains(t, min), bst_contains(t, 2147483647), bst_contains(t, -5), bst_contains(t, 5)); free_tree(t);'
+    expected: '1 1 1 0'
+  - name: a very long chain
+    kind: hidden
+    call: 'int n = 100000; struct bst_node *t = NULL; for (int i = n; i >= 1; i--) { struct bst_node *p = malloc(sizeof *p); p->key = 2 * i; p->left = NULL; p->right = t; t = p; } printf("%d %d %d\n", bst_contains(t, 200000), bst_contains(t, 199999), bst_contains(t, 2)); while (t != NULL) { struct bst_node *next = t->right; free(t); t = next; }'
+    expected: '1 0 1'
+  - name: many searches in a large tree
+    kind: hidden
+    call: 'struct bst_node *t = NULL; for (int step = 65536; step >= 2; step /= 2) for (int k = step / 2; k < 65536; k += step) t = bst_insert(t, 2 * k); int found = 0; for (int i = 0; i < 131072; i++) found += bst_contains(t, i); printf("%d\n", found); free_tree(t);'
+    expected: '65535'

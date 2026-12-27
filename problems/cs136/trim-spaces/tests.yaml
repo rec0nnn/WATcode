@@ -1,0 +1,37 @@
+tests:
+  - name: both ends
+    kind: public
+    call: 'char s[] = "  two words "; trim(s); printf("[%s]\n", s);'
+    expected: '[two words]'
+  - name: nothing to trim
+    kind: public
+    call: 'char s[] = "plain"; trim(s); printf("[%s]\n", s);'
+    expected: '[plain]'
+  - name: the empty string
+    kind: hidden
+    call: 'char *s = malloc(1); s[0] = ''\0''; trim(s); printf("[%s]\n", s); free(s);'
+    expected: '[]'
+  - name: only spaces
+    kind: hidden
+    call: 'char *s = malloc(4); s[0] = s[1] = s[2] = '' ''; s[3] = ''\0''; trim(s); printf("[%s]\n", s); free(s);'
+    expected: '[]'
+  - name: only at the start
+    kind: hidden
+    call: 'char s[] = "     abc"; trim(s); printf("[%s]\n", s);'
+    expected: '[abc]'
+  - name: only at the end
+    kind: hidden
+    call: 'char s[] = "abc     "; trim(s); printf("[%s]\n", s);'
+    expected: '[abc]'
+  - name: several spaces inside
+    kind: hidden
+    call: 'char s[] = " a   b  c "; trim(s); printf("[%s]\n", s);'
+    expected: '[a   b  c]'
+  - name: one letter among spaces
+    kind: hidden
+    call: 'char s[] = "   x   "; trim(s); printf("[%s]\n", s);'
+    expected: '[x]'
+  - name: tabs and newlines stay
+    kind: hidden
+    call: 'char s[] = " \t a\n "; trim(s); printf("[%s]\n", s);'
+    expected: "[\t a\n]"

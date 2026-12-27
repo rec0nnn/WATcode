@@ -1,0 +1,45 @@
+tests:
+  - name: a tail into a loop
+    kind: public
+    call: 'struct cell c[] = {{10, 1}, {11, 2}, {12, 3}, {13, 4}, {14, 2}}; const struct cell *p = cycle_start(c, 5, 0); int at = p == NULL ? -1 : (int)(p - c); printf("%d\n", at);'
+    expected: '2'
+  - name: a chain that ends
+    kind: public
+    call: 'struct cell c[] = {{10, 1}, {11, 2}, {12, -1}}; const struct cell *p = cycle_start(c, 3, 0); printf("%s\n", p == NULL ? "none" : "loop");'
+    expected: 'none'
+  - name: one cell that is its own next
+    kind: hidden
+    call: 'struct cell c[] = {{7, 0}}; const struct cell *p = cycle_start(c, 1, 0); int at = p == NULL ? -1 : (int)(p - c); printf("%d\n", at);'
+    expected: '0'
+  - name: one cell with no next
+    kind: hidden
+    call: 'struct cell c[] = {{7, -1}}; const struct cell *p = cycle_start(c, 1, 0); printf("%s\n", p == NULL ? "none" : "loop");'
+    expected: 'none'
+  - name: start inside the loop
+    kind: hidden
+    call: 'struct cell c[] = {{10, 1}, {11, 2}, {12, 0}}; const struct cell *p = cycle_start(c, 3, 1); int at = p == NULL ? -1 : (int)(p - c); printf("%d\n", at);'
+    expected: '1'
+  - name: a tail into a self loop
+    kind: hidden
+    call: 'struct cell c[] = {{10, 1}, {11, 2}, {12, 2}}; const struct cell *p = cycle_start(c, 3, 0); int at = p == NULL ? -1 : (int)(p - c); printf("%d\n", at);'
+    expected: '2'
+  - name: start in the middle of a chain that ends
+    kind: hidden
+    call: 'struct cell c[] = {{10, 3}, {11, -1}, {12, 0}, {13, 4}, {14, 1}}; const struct cell *p = cycle_start(c, 5, 2); printf("%s\n", p == NULL ? "none" : "loop");'
+    expected: 'none'
+  - name: a pointer into the array
+    kind: hidden
+    call: 'struct cell c[8]; for (int i = 0; i < 8; i++) { c[i].value = 100 + i; c[i].next = i + 1; } c[7].next = 5; const struct cell *p = cycle_start(c, 8, 0); int v = p == NULL ? -1 : p->value; printf("%d %s\n", v, p == &c[5] ? "same cell" : "other cell");'
+    expected: '105 same cell'
+  - name: a long tail into a long loop
+    kind: hidden
+    call: 'int n = 1000000; struct cell *c = malloc((size_t)n * sizeof *c); for (int i = 0; i < n; i++) { c[i].value = i; c[i].next = i + 1; } c[n - 1].next = 600000; const struct cell *p = cycle_start(c, n, 0); int at = p == NULL ? -1 : (int)(p - c); printf("%d\n", at); free(c);'
+    expected: '600000'
+  - name: a long chain that ends
+    kind: hidden
+    call: 'int n = 1000000; struct cell *c = malloc((size_t)n * sizeof *c); for (int i = 0; i < n; i++) { c[i].value = i; c[i].next = i + 1; } c[n - 1].next = -1; const struct cell *p = cycle_start(c, n, 0); printf("%s\n", p == NULL ? "none" : "loop"); free(c);'
+    expected: 'none'
+  - name: one loop through every cell
+    kind: hidden
+    call: 'int n = 1000000; struct cell *c = malloc((size_t)n * sizeof *c); for (int i = 0; i < n; i++) { c[i].value = i; c[i].next = (i + 1) % n; } const struct cell *p = cycle_start(c, n, 123456); int at = p == NULL ? -1 : (int)(p - c); printf("%d\n", at); free(c);'
+    expected: '123456'

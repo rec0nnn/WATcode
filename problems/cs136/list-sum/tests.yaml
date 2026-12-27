@@ -1,0 +1,29 @@
+tests:
+  - name: three nodes
+    kind: public
+    call: 'struct node *l = list_of((int[]){4, -1, 10}, 3); printf("%lld\n", list_sum(l)); free_list(l);'
+    expected: '13'
+  - name: empty list
+    kind: public
+    call: 'printf("%lld\n", list_sum(NULL));'
+    expected: '0'
+  - name: one node
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){-8}, 1); printf("%lld\n", list_sum(l)); free_list(l);'
+    expected: '-8'
+  - name: cancels to zero
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){5, -3, 0, -2}, 4); printf("%lld\n", list_sum(l)); free_list(l);'
+    expected: '0'
+  - name: too large for an int
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){2147483647, 2147483647, 6}, 3); printf("%lld\n", list_sum(l)); free_list(l);'
+    expected: '4294967300'
+  - name: too small for an int
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){-2147483647, -2147483647, -1}, 3); printf("%lld\n", list_sum(l)); free_list(l);'
+    expected: '-4294967295'
+  - name: the list is unchanged
+    kind: hidden
+    call: 'struct node *l = list_of((int[]){1, 2, 3}, 3); long long s = list_sum(l); print_list(l); printf("%lld\n", s); free_list(l);'
+    expected: "1 2 3\n6"

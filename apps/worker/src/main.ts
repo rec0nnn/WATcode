@@ -17,6 +17,7 @@ import { RUN_QUEUE, type RunJobData } from '@rp/shared';
 import { loadConfig } from './config.ts';
 import { every, reapStuckSubmissions } from './maintenance.ts';
 import { createRunWorker } from './run-worker.ts';
+import { shutDown } from './shutdown.ts';
 
 const config = loadConfig();
 const log = pino({ level: config.LOG_LEVEL, base: { service: 'worker' } });
@@ -76,21 +77,18 @@ const stopMaintenance = every(
 );
 
 // On shutdown, stop taking jobs and let running ones finish, so no container is abandoned.
-// docker-compose gives the worker 30 s (stop_grace_period) before it is killed; a run takes at
-// most wallClockMs (15 s), so in-flight runs normally complete. The hard exit below is a backstop.
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => {
     log.info({ signal }, 'shutting down');
-    setTimeout(() => {
-      log.error('shutdown took too long; exiting');
-      process.exit(1);
-    }, 25_000).unref();
-    void (async () => {
-      await worker.close();
-      await stopMaintenance();
-      await queue.close();
-      await closeDb();
-      process.exit(0);
-    })();
+    void shutDown({
+      close: async () => {
+        await worker.close();
+        await stopMaintenance();
+        await queue.close();
+        await closeDb();
+      },
+      exit: (code) => process.exit(code),
+      log,
+    });
   });
 }

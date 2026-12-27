@@ -4,11 +4,12 @@ import rateLimit from '@fastify/rate-limit';
 import type { ApiStore, AuthStore } from '@rp/db';
 import { MAX_CODE_BYTES } from '@rp/shared';
 import { hashToken, SESSION_COOKIE } from './auth.ts';
-import type { RunQueue } from './run-queue.ts';
+import { QueueUnavailableError, type RunQueue } from './run-queue.ts';
 import './session.ts';
 import { authRoutes } from './routes/auth.ts';
 import { leaderboardRoutes } from './routes/leaderboard.ts';
 import { problemRoutes } from './routes/problems.ts';
+import { readyRoutes } from './routes/ready.ts';
 import { runRoutes } from './routes/runs.ts';
 
 export interface AppDeps {
@@ -16,10 +17,16 @@ export interface AppDeps {
   store: ApiStore & AuthStore;
   /** See MAX_PENDING_RUNS in config.ts. */
   maxPendingRuns: number;
+  /** See MAX_PENDING_RUNS_PER_USER in config.ts. */
+  maxPendingRunsPerUser: number;
+  /** See MAX_SIGNUPS_PER_HOUR in config.ts. */
+  maxSignupsPerHour: number;
   /** Send the session cookie only over HTTPS. On for any real deployment. */
   cookieSecure: boolean;
   /** Proxy hops to trust for the client's IP (rate limiting); see TRUST_PROXY in config.ts. */
   trustProxy?: number;
+  /** How long /api/ready waits for each part of the system. */
+  readyTimeoutMs?: number;
   logger?: FastifyServerOptions['logger'];
 }
 
@@ -45,7 +52,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   app.removeContentTypeParser('text/plain');
 
   void app.register(cookie);
-  // Limits are opted into per route (sign-in and sign-up, for now).
+  // Limits are applied by the routes that need them (sign-in and sign-up, in routes/auth.ts).
   void app.register(rateLimit, { global: false });
 
   app.decorateRequest('user', null);
@@ -76,6 +83,13 @@ export function buildApp(deps: AppDeps): FastifyInstance {
   // Server errors are logged in full but never described to the client: messages and stacks
   // can reveal internals. Client errors (4xx) keep their message, since it's about the request.
   app.setErrorHandler((err: { statusCode?: number; message: string }, request, reply) => {
+    if (err instanceof QueueUnavailableError) {
+      request.log.error({ err }, 'run queue unavailable');
+      return reply
+        .code(503)
+        .header('retry-after', '30')
+        .send({ error: 'The grader is unavailable right now. Please try again in a minute.' });
+    }
     const status = err.statusCode ?? 500;
     if (status >= 500) {
       request.log.error({ err }, 'request failed');
@@ -90,6 +104,7 @@ export function buildApp(deps: AppDeps): FastifyInstance {
     authRoutes(scope, deps);
     leaderboardRoutes(scope, deps);
     problemRoutes(scope, deps);
+    readyRoutes(scope, deps);
     runRoutes(scope, deps);
     done();
   });

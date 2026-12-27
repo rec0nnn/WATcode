@@ -35,3 +35,6 @@ __pycache__/
 CLAUDE.md
 .claude/
 docs/watcode-prompt*.md
+
+# Database backups (docker-compose.prod.yml)
+backups/

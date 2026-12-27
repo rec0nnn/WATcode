@@ -1,0 +1,57 @@
+tests:
+  - name: 'the worked example'
+    kind: public
+    call: "void *m = malloc(96); heap_init(m, 96); char *a = heap_alloc(20); char *b = heap_alloc(10); void *c = heap_alloc(1); printf(\"%d %d %d \", a != NULL, b != NULL, c == NULL); heap_free(a); heap_free(b); printf(\"%d\\n\", heap_alloc(80) != NULL); free(m);"
+    expected: '1 1 1 1'
+  - name: 'blocks do not overlap'
+    kind: public
+    call: "void *m = malloc(256); heap_init(m, 256); char *a = heap_alloc(16); char *b = heap_alloc(16); for (int i = 0; i < 16; i++) { a[i] = 1; b[i] = 2; } int sum = 0; for (int i = 0; i < 16; i++) sum += a[i]; printf(\"%d\\n\", sum); free(m);"
+    expected: '16'
+  - name: 'every pointer is aligned'
+    kind: hidden
+    call: "void *m = malloc(1024); heap_init(m, 1024); int ok = 1; for (int n = 1; n <= 20; n += 3) { char *p = heap_alloc(n); if (p == NULL || (p - (char *)m) % 16 != 0) ok = 0; } printf(\"%d\\n\", ok); free(m);"
+    expected: '1'
+  - name: 'fills the heap exactly'
+    kind: hidden
+    call: "void *m = malloc(320); heap_init(m, 320); int got = 0; while (heap_alloc(16) != NULL) got++; printf(\"%d\\n\", got); free(m);"
+    expected: '10'
+  - name: 'requests that can never fit'
+    kind: hidden
+    call: "void *m = malloc(64); heap_init(m, 64); printf(\"%d %d %d %d %d \", heap_alloc(0) == NULL, heap_alloc(-5) == NULL, heap_alloc(49) == NULL, heap_alloc(2147483647) == NULL, heap_alloc(-2147483647 - 1) == NULL); printf(\"%d\\n\", heap_alloc(48) != NULL); free(m);"
+    expected: '1 1 1 1 1 1'
+  - name: 'the smallest heap'
+    kind: hidden
+    call: "void *m = malloc(16); heap_init(m, 16); printf(\"%d\\n\", heap_alloc(1) == NULL); free(m);"
+    expected: '1'
+  - name: 'joins with the block before'
+    kind: hidden
+    call: "void *m = malloc(160); heap_init(m, 160); void *a = heap_alloc(32); void *b = heap_alloc(32); void *c = heap_alloc(48); heap_free(a); heap_free(b); printf(\"%d %d\\n\", c != NULL, heap_alloc(80) == a); free(m);"
+    expected: '1 1'
+  - name: 'joins with the block after'
+    kind: hidden
+    call: "void *m = malloc(160); heap_init(m, 160); void *a = heap_alloc(32); void *b = heap_alloc(32); void *c = heap_alloc(48); heap_free(b); heap_free(a); printf(\"%d %d\\n\", c != NULL, heap_alloc(80) == a); free(m);"
+    expected: '1 1'
+  - name: 'joins on both sides'
+    kind: hidden
+    call: "void *m = malloc(192); heap_init(m, 192); void *a = heap_alloc(32); void *b = heap_alloc(32); void *c = heap_alloc(32); void *d = heap_alloc(32); heap_free(a); heap_free(c); printf(\"%d \", heap_alloc(48) == NULL); heap_free(b); printf(\"%d %d\\n\", d != NULL, heap_alloc(128) == a); free(m);"
+    expected: '1 1 1'
+  - name: 'a gap in the middle is used again'
+    kind: hidden
+    call: "void *m = malloc(192); heap_init(m, 192); void *a = heap_alloc(48); void *b = heap_alloc(48); void *c = heap_alloc(48); heap_free(b); printf(\"%d \", heap_alloc(64) == NULL); void *x = heap_alloc(16); void *y = heap_alloc(16); printf(\"%d %d %d\\n\", a != NULL && c != NULL, x != NULL && y != NULL, heap_alloc(1) == NULL); free(m);"
+    expected: '1 1 1 1'
+  - name: 'freeing NULL'
+    kind: hidden
+    call: "void *m = malloc(64); heap_init(m, 64); heap_free(NULL); void *p = heap_alloc(48); heap_free(NULL); printf(\"%d %d\\n\", p != NULL, heap_alloc(1) == NULL); free(m);"
+    expected: '1 1'
+  - name: 'starting again'
+    kind: hidden
+    call: "void *m = malloc(128); heap_init(m, 128); heap_alloc(100); heap_init(m, 128); printf(\"%d \", heap_alloc(112) != NULL); void *other = malloc(64); heap_init(other, 64); char *p = heap_alloc(48); printf(\"%d\\n\", p == (char *)other + 16); free(other); free(m);"
+    expected: '1 1'
+  - name: 'thousands of random steps'
+    kind: hidden
+    call: "int size = 2048; unsigned char *m = malloc((size_t)size); heap_init(m, size); int units = size / 16; char *map = calloc((size_t)units, 1); unsigned char *p[40] = {0}; int len[40] = {0}; unsigned r = 7u; int bad = 0, given = 0, refused = 0; for (int step = 0; step < 6000; step++) { r = r * 1103515245u + 12345u; int k = (int)(r >> 16) % 40; if (p[k] != NULL) { for (int i = 0; i < len[k]; i++) if (p[k][i] != k + 1) bad++; int from = (int)(p[k] - m) / 16 - 1; for (int i = 0; i <= (len[k] + 15) / 16; i++) map[from + i] = 0; heap_free(p[k]); p[k] = NULL; continue; } r = r * 1103515245u + 12345u; int n = 1 + (int)(r >> 16) % 150; int need = 1 + (n + 15) / 16; unsigned char *q = heap_alloc(n); if (q == NULL) { refused++; int run = 0; for (int i = 0; i < units; i++) { run = map[i] ? 0 : run + 1; if (run >= need) { bad++; break; } } continue; } given++; if ((q - m) % 16 != 0 || q - m < 16 || q - m + n > size) { bad++; break; } int from = (int)(q - m) / 16 - 1; for (int i = 0; i < need; i++) { if (map[from + i]) bad++; map[from + i] = 1; } for (int i = 0; i < n; i++) q[i] = (unsigned char)(k + 1); p[k] = q; len[k] = n; } printf(\"%d %d %d\\n\", bad, given > 500, refused > 50); free(map); free(m);"
+    expected: '0 1 1'
+  - name: 'random steps in a larger heap'
+    kind: hidden
+    call: "int size = 8192; unsigned char *m = malloc((size_t)size); heap_init(m, size); int units = size / 16; char *map = calloc((size_t)units, 1); unsigned char *p[40] = {0}; int len[40] = {0}; unsigned r = 2024u; int bad = 0, given = 0, refused = 0; for (int step = 0; step < 4000; step++) { r = r * 1103515245u + 12345u; int k = (int)(r >> 16) % 40; if (p[k] != NULL) { for (int i = 0; i < len[k]; i++) if (p[k][i] != k + 1) bad++; int from = (int)(p[k] - m) / 16 - 1; for (int i = 0; i <= (len[k] + 15) / 16; i++) map[from + i] = 0; heap_free(p[k]); p[k] = NULL; continue; } r = r * 1103515245u + 12345u; int n = 1 + (int)(r >> 16) % 900; int need = 1 + (n + 15) / 16; unsigned char *q = heap_alloc(n); if (q == NULL) { refused++; int run = 0; for (int i = 0; i < units; i++) { run = map[i] ? 0 : run + 1; if (run >= need) { bad++; break; } } continue; } given++; if ((q - m) % 16 != 0 || q - m < 16 || q - m + n > size) { bad++; break; } int from = (int)(q - m) / 16 - 1; for (int i = 0; i < need; i++) { if (map[from + i]) bad++; map[from + i] = 1; } for (int i = 0; i < n; i++) q[i] = (unsigned char)(k + 1); p[k] = q; len[k] = n; } printf(\"%d %d %d\\n\", bad, given > 500, refused > 50); free(map); free(m);"
+    expected: '0 1 1'

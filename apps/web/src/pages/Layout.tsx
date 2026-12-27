@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import { Link, NavLink, Outlet, useMatch, useNavigate } from 'react-router';
 import { useAuth } from '../hooks/useAuth.ts';
+import { leaderboardChecked } from '../lib/leaderboardToggle.ts';
 
 export function Layout() {
   // "Courses" stays highlighted on a course's own page.
@@ -36,7 +37,7 @@ export function Layout() {
               >
                 <input
                   type="checkbox"
-                  checked={updateSettings.variables?.showOnLeaderboard ?? user.showOnLeaderboard}
+                  checked={leaderboardChecked(user.showOnLeaderboard, updateSettings)}
                   disabled={updateSettings.isPending}
                   onChange={(e) => {
                     updateSettings.mutate({ showOnLeaderboard: e.target.checked });

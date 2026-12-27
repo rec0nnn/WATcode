@@ -1,0 +1,37 @@
+tests:
+  - name: keeps the order
+    kind: public
+    call: 'int a[] = {4, 9, -1, 12, 9, 3}; int n = -1; int *r = filter_above(a, 6, 4, &n); print_ints(r, n); printf("%d\n", n); free(r);'
+    expected: "9 12 9\n3"
+  - name: nothing above the threshold
+    kind: public
+    call: 'int a[] = {1, 2, 3}; int n = -1; int *r = filter_above(a, 3, 10, &n); printf("%d %s\n", n, r == NULL ? "NULL" : "not NULL"); free(r);'
+    expected: '0 NULL'
+  - name: sized exactly
+    kind: hidden
+    call: 'int a[] = {5, 50, 6, 60, 7}; int n = -1; int *r = filter_above(a, 5, 10, &n); size_t bytes = block_bytes(r); print_ints(r, n); printf("%zu\n", bytes / sizeof(int)); free(r);'
+    expected: "50 60\n2"
+  - name: equal to the threshold is left out
+    kind: hidden
+    call: 'int a[] = {3, 3, 4, 3}; int n = -1; int *r = filter_above(a, 4, 3, &n); print_ints(r, n); free(r);'
+    expected: '4'
+  - name: every element is above
+    kind: hidden
+    call: 'int a[] = {-5, -4, -3}; int n = -1; int *r = filter_above(a, 3, -6, &n); size_t bytes = block_bytes(r); print_ints(r, n); printf("%zu\n", bytes / sizeof(int)); free(r);'
+    expected: "-5 -4 -3\n3"
+  - name: empty input
+    kind: hidden
+    call: 'int n = -1; int *r = filter_above(NULL, 0, 0, &n); printf("%d %s\n", n, r == NULL ? "NULL" : "not NULL"); free(r);'
+    expected: '0 NULL'
+  - name: all equal to the threshold
+    kind: hidden
+    call: 'int a[] = {8, 8, 8, 8}; int n = -1; int *r = filter_above(a, 4, 8, &n); printf("%d %s\n", n, r == NULL ? "NULL" : "not NULL"); free(r);'
+    expected: '0 NULL'
+  - name: the input is unchanged
+    kind: hidden
+    call: 'int a[] = {1, 20, 2, 30}; int n = -1; int *r = filter_above(a, 4, 10, &n); r[0] = 0; print_ints(a, 4); free(r);'
+    expected: '1 20 2 30'
+  - name: a large input sized exactly
+    kind: hidden
+    call: 'int len = 100000; int *a = malloc((size_t)len * sizeof *a); for (int i = 0; i < len; i++) a[i] = (i * 37) % 1000; int n = -1; int *r = filter_above(a, len, 899, &n); size_t bytes = block_bytes(r); long long sum = 0; for (int i = 0; i < n; i++) sum += r[i]; printf("%d %zu %lld\n", n, bytes / sizeof(int), sum); free(r); free(a);'
+    expected: '10000 10000 9495000'

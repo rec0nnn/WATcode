@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { MAX_CODE_BYTES } from '@rp/shared';
-import type { RunQueue } from '../src/run-queue.ts';
-import { DOUBLE, testApp } from './fakes.ts';
+import { QueueUnavailableError, type RunQueue } from '../src/run-queue.ts';
+import { DOUBLE, fakeQueue, testApp } from './fakes.ts';
 
 describe('runs API', () => {
   let t: ReturnType<typeof testApp>;
@@ -39,6 +39,28 @@ describe('runs API', () => {
     expect(res.json<{ error: string }>().error).toMatch(/busy/);
     expect(t.db.submissions.size).toBe(3);
     expect(t.queue.queued).toHaveLength(3);
+  });
+
+  it('refuses more runs from a user who has enough unfinished, without affecting others', async () => {
+    const limited = testApp({ maxPendingRunsPerUser: 2 });
+    const send = (as: string) =>
+      limited.app.inject({
+        method: 'POST',
+        url: '/api/runs',
+        payload: { language: 'bsl', code: '1' },
+        headers: { cookie: as },
+      });
+    const greedy = await limited.signUp('greedy');
+    for (let i = 0; i < 2; i++) expect((await send(greedy)).statusCode).toBe(202);
+
+    const res = await send(greedy);
+    expect(res.statusCode).toBe(429);
+    expect(res.headers['retry-after']).toBe('5');
+    expect(res.json<{ error: string }>().error).toMatch(/2 runs/);
+    expect(limited.queue.queued).toHaveLength(2);
+
+    expect((await send(await limited.signUp('patient'))).statusCode).toBe(202);
+    await limited.app.close();
   });
 
   it('stores a playground run for its user and queues only its id', async () => {
@@ -192,6 +214,7 @@ describe('error handling', () => {
     const failing: RunQueue = {
       enqueue: () => Promise.reject(new Error('redis://secret-host:6379 connection refused')),
       pending: () => Promise.resolve(0),
+      workers: () => Promise.resolve(1),
       close: () => Promise.resolve(),
     };
     const t = testApp({ runQueue: failing });
@@ -207,6 +230,36 @@ describe('error handling', () => {
     expect(res.body).not.toContain('secret-host');
     expect([...t.db.submissions.values()].map((s) => s.view.state)).toEqual(['failed']);
     await t.app.close();
+  });
+
+  describe('when Redis is unreachable', () => {
+    const down = () => Promise.reject(new QueueUnavailableError(new Error('secret-host refused')));
+    const runWith = async (over: Pick<RunQueue, 'pending' | 'enqueue'>) => {
+      const runQueue = { ...fakeQueue().queue, ...over };
+      const t = testApp({ runQueue });
+      const cookie = await t.signUp();
+      const res = await t.app.inject({
+        method: 'POST',
+        url: '/api/runs',
+        headers: { cookie },
+        payload: { language: 'bsl', code: '1' },
+      });
+      await t.app.close();
+      expect(res.statusCode).toBe(503);
+      expect(res.headers['retry-after']).toBe('30');
+      expect(res.json<{ error: string }>().error).toMatch(/grader is unavailable/);
+      expect(res.body).not.toContain('secret-host');
+      return [...t.db.submissions.values()].map((s) => s.view.state);
+    };
+
+    it('says so and stores nothing', async () => {
+      expect(await runWith({ pending: down, enqueue: down })).toEqual([]);
+    });
+
+    it('fails the submission if Redis goes away just before it is queued', async () => {
+      const pending = () => Promise.resolve(0);
+      expect(await runWith({ pending, enqueue: down })).toEqual(['failed']);
+    });
   });
 
   it('keeps the message for client errors such as malformed JSON', async () => {

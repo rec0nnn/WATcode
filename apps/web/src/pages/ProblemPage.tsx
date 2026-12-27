@@ -18,11 +18,12 @@ import { SignInPrompt } from '../components/SignInPrompt.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import { useRun } from '../hooks/useRun.ts';
 import { useTitle } from '../hooks/useTitle.ts';
-import { clearDraft, loadDraft, saveDraft } from '../lib/storage.ts';
+import { clearDraft, loadDraft, saveDraft, type DraftOwner } from '../lib/storage.ts';
 import { NotFoundPage } from './NotFoundPage.tsx';
 
 export function ProblemPage() {
   const { slug = '' } = useParams();
+  const { user, loading } = useAuth();
   const query = useQuery({
     queryKey: ['problem', slug],
     queryFn: ({ signal }) => getProblem(slug, signal),
@@ -43,19 +44,28 @@ export function ProblemPage() {
       </main>
     );
   }
-  if (query.isPending) {
+  // Drafts belong to an account, so wait to hear whose to open.
+  if (query.isPending || loading) {
     return (
       <p className="pending page-pending">
         <span className="spinner" aria-hidden="true" /> Loading problem…
       </p>
     );
   }
-  // Keyed by slug so moving to another problem starts with that problem's code.
-  return <ProblemWorkspace key={query.data.slug} problem={query.data} />;
+  const owner = user?.username ?? null;
+  // Keyed by slug and account, so moving to another problem, or signing in or out, starts with
+  // the right code.
+  return (
+    <ProblemWorkspace
+      key={`${query.data.slug} ${owner ?? ''}`}
+      problem={query.data}
+      owner={owner}
+    />
+  );
 }
 
-function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
-  const [code, setCode] = useState(() => loadDraft(problem.slug) ?? problem.starterCode);
+function ProblemWorkspace({ problem, owner }: { problem: ProblemDetail; owner: DraftOwner }) {
+  const [code, setCode] = useState(() => loadDraft(owner, problem.slug) ?? problem.starterCode);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const { phase, run, running } = useRun();
   const { user } = useAuth();
@@ -65,13 +75,13 @@ function ProblemWorkspace({ problem }: { problem: ProblemDetail }) {
   // Save the draft shortly after typing stops, so a refresh never loses work.
   useEffect(() => {
     const timer = setTimeout(() => {
-      if (code === problem.starterCode) clearDraft(problem.slug);
-      else saveDraft(problem.slug, code);
+      if (code === problem.starterCode) clearDraft(owner, problem.slug);
+      else saveDraft(owner, problem.slug, code);
     }, 400);
     return () => {
       clearTimeout(timer);
     };
-  }, [code, problem.slug, problem.starterCode]);
+  }, [code, owner, problem.slug, problem.starterCode]);
 
   const submit = useCallback(async () => {
     if (!user) return;

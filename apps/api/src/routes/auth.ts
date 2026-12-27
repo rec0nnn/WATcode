@@ -1,4 +1,5 @@
-import type { FastifyInstance, FastifyReply } from 'fastify';
+import { normalizeIP } from '@fastify/rate-limit';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { credentialsSchema, type MeResponse } from '@rp/shared';
 import {
@@ -13,14 +14,55 @@ import {
 import type { AppDeps } from '../app.ts';
 
 /**
- * Sign-ups and sign-ins are rate limited per IP address: slow enough to make guessing
- * passwords impractical, generous enough that a real person never notices.
+ * Failed attempts allowed per minute: slow enough to make guessing passwords impractical. A whole
+ * class can share one campus address, so only failures count, and the tight limit is for one
+ * account from one address: guessing at your own locks out nobody else, there or elsewhere.
  */
-const LOGIN_LIMIT = { rateLimit: { max: 10, timeWindow: '1 minute' } };
-const REGISTER_LIMIT = { rateLimit: { max: 10, timeWindow: '1 hour' } };
+const MAX_FAILURES_PER_ACCOUNT = 10;
+const MAX_FAILURES_PER_ADDRESS = 60;
 
 export function authRoutes(app: FastifyInstance, deps: AppDeps): void {
   const { store, cookieSecure } = deps;
+
+  type Limiter = ReturnType<typeof app.createRateLimit>;
+  const accountFailures = app.createRateLimit({
+    max: MAX_FAILURES_PER_ACCOUNT,
+    timeWindow: '1 minute',
+    // Runs only once parseCredentials has accepted the body.
+    keyGenerator: (request) => {
+      const { username } = credentialsSchema.parse(request.body);
+      return `${normalizeIP(request.ip)} ${username}`;
+    },
+  });
+  const addressFailures = app.createRateLimit({
+    max: MAX_FAILURES_PER_ADDRESS,
+    timeWindow: '1 minute',
+  });
+  const signups = app.createRateLimit({ max: deps.maxSignupsPerHour, timeWindow: '1 hour' });
+
+  /**
+   * Count this attempt against every limit, or answer 429 and return false. Counting comes before
+   * the password check, so a burst of guesses can't all get in before the first one fails; the
+   * route then gives back whatever shouldn't have counted (see refund).
+   */
+  async function allow(request: FastifyRequest, reply: FastifyReply, limiters: Limiter[]) {
+    for (const [i, limiter] of limiters.entries()) {
+      const result = await limiter(request);
+      if (result.isAllowed || !result.isExceeded) continue;
+      // Refused, so it uses up none of the other limits.
+      await refund(request, limiters.slice(0, i));
+      void reply
+        .code(429)
+        .header('retry-after', String(result.ttlInSeconds))
+        .send({ error: 'Too many attempts. Please wait a while and try again.' });
+      return false;
+    }
+    return true;
+  }
+
+  async function refund(request: FastifyRequest, limiters: Limiter[]) {
+    for (const limiter of limiters) await limiter(request, { refund: true });
+  }
 
   /** Start a session for `userId` and hand its token to the browser in a cookie. */
   async function startSession(reply: FastifyReply, userId: string) {
@@ -48,25 +90,32 @@ export function authRoutes(app: FastifyInstance, deps: AppDeps): void {
     return null;
   };
 
-  app.post('/api/auth/register', { config: REGISTER_LIMIT }, async (request, reply) => {
+  app.post('/api/auth/register', async (request, reply) => {
     const creds = parseCredentials(request.body, reply);
     if (!creds) return reply;
+    if (!(await allow(request, reply, [addressFailures, signups]))) return reply;
     const userId = await store.createUser(creds.username, await hashPassword(creds.password));
-    if (!userId) return reply.code(409).send({ error: 'That username is taken.' });
+    if (!userId) {
+      await refund(request, [signups]);
+      return reply.code(409).send({ error: 'That username is taken.' });
+    }
+    await refund(request, [addressFailures]);
     await startSession(reply, userId);
     // New accounts appear on the leaderboard by default; the sign-up page says so.
     return reply.code(201).send({ user: { username: creds.username, showOnLeaderboard: true } });
   });
 
-  app.post('/api/auth/login', { config: LOGIN_LIMIT }, async (request, reply) => {
+  app.post('/api/auth/login', async (request, reply) => {
     const creds = parseCredentials(request.body, reply);
     if (!creds) return reply;
+    if (!(await allow(request, reply, [accountFailures, addressFailures]))) return reply;
     const user = await store.findUserForLogin(creds.username);
     const ok = user
       ? await verifyPassword(user.passwordHash, creds.password)
       : await verifyAgainstDummy(creds.password);
     // One message for both cases, so the response doesn't reveal which usernames exist.
     if (!user || !ok) return reply.code(401).send({ error: 'Wrong username or password.' });
+    await refund(request, [accountFailures, addressFailures]);
     await startSession(reply, user.id);
     return { user: { username: creds.username, showOnLeaderboard: user.showOnLeaderboard } };
   });

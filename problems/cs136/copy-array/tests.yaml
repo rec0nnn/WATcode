@@ -1,0 +1,29 @@
+tests:
+  - name: the copy is separate
+    kind: public
+    call: 'int a[] = {3, 1, 4}; int *b = copy_array(a, 3); b[0] = 100; print_array(b, 3); print_array(a, 3); free(b);'
+    expected: "100 1 4\n3 1 4"
+  - name: one element
+    kind: public
+    call: 'int a[] = {-6}; int *b = copy_array(a, 1); print_array(b, 1); free(b);'
+    expected: '-6'
+  - name: empty array
+    kind: hidden
+    call: 'int a[] = {1}; int *b = copy_array(a, 0); int *c = copy_array(NULL, 0); printf("%d %d\n", b == NULL, c == NULL);'
+    expected: '1 1'
+  - name: outlives the original
+    kind: hidden
+    call: 'int *a = malloc(4 * sizeof *a); for (int i = 0; i < 4; i++) a[i] = i * i; int *b = copy_array(a, 4); free(a); print_array(b, 4); free(b);'
+    expected: '0 1 4 9'
+  - name: two copies of one array
+    kind: hidden
+    call: 'int a[] = {5, 6}; int *b = copy_array(a, 2); int *c = copy_array(a, 2); b[1] = 0; print_array(b, 2); print_array(c, 2); free(b); free(c);'
+    expected: "5 0\n5 6"
+  - name: part of an array
+    kind: hidden
+    call: 'int a[] = {9, 8, 7, 6, 5}; int *b = copy_array(a + 1, 3); print_array(b, 3); free(b);'
+    expected: '8 7 6'
+  - name: a large array
+    kind: hidden
+    call: 'int n = 100000; int *a = malloc((size_t)n * sizeof *a); for (int i = 0; i < n; i++) a[i] = 7 * i - 3; int *b = copy_array(a, n); int same = 1; for (int i = 0; i < n; i++) if (b[i] != a[i]) same = 0; printf("%d\n", same); free(a); free(b);'
+    expected: '1'

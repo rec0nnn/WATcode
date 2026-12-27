@@ -1,0 +1,53 @@
+tests:
+  - name: 'four nodes'
+    kind: public
+    call: 'struct node *l = list_sort(list_of((int[]){4, 1, 3, 1}, 4)); print_list(l); free_list(l);'
+    expected: '1 1 3 4'
+  - name: 'empty list'
+    kind: public
+    call: 'print_list(list_sort(NULL));'
+    expected: 'empty'
+  - name: 'one node'
+    kind: hidden
+    call: 'struct node *l = list_sort(list_of((int[]){5}, 1)); print_list(l); free_list(l);'
+    expected: '5'
+  - name: 'two nodes the wrong way round'
+    kind: hidden
+    call: 'struct node *l = list_sort(list_of((int[]){9, -9}, 2)); print_list(l); free_list(l);'
+    expected: '-9 9'
+  - name: 'an odd number of nodes'
+    kind: hidden
+    call: 'struct node *l = list_sort(list_of((int[]){3, 7, 1, -4, 7, 0, 2}, 7)); print_list(l); free_list(l);'
+    expected: '-4 0 1 2 3 7 7'
+  - name: 'already sorted'
+    kind: hidden
+    call: 'struct node *l = list_sort(list_of((int[]){1, 2, 3, 4, 5, 6}, 6)); print_list(l); free_list(l);'
+    expected: '1 2 3 4 5 6'
+  - name: 'reversed'
+    kind: hidden
+    call: 'struct node *l = list_sort(list_of((int[]){6, 5, 4, 3, 2, 1}, 6)); print_list(l); free_list(l);'
+    expected: '1 2 3 4 5 6'
+  - name: 'the extremes of int'
+    kind: hidden
+    call: 'struct node *l = list_sort(list_of((int[]){0, 2147483647, -2147483647 - 1, -1}, 4)); print_list(l); free_list(l);'
+    expected: '-2147483648 -1 0 2147483647'
+  - name: 'equal values keep their order'
+    kind: hidden
+    call: "int v[] = {2, 1, 2, 1, 2, 1, 1, 2, 2}; int want[] = {1, 3, 5, 6, 0, 2, 4, 7, 8}; struct node *l = list_of(v, 9); struct node *at[9]; int k = 0; for (struct node *p = l; p != NULL; p = p->next) at[k++] = p; l = list_sort(l); int ok = 1; k = 0; for (struct node *p = l; p != NULL; p = p->next) if (k >= 9 || p != at[want[k++]]) ok = 0; printf(\"%d %d\\n\", ok, k); free_list(l);"
+    expected: '1 9'
+  - name: 'a long shuffled list'
+    kind: hidden
+    call: "int n = 200000; int *v = malloc((size_t)n * sizeof *v); long long sum = 0; for (int i = 0; i < n; i++) { v[i] = (int)((long long)i * 7919 % 200003) - 100000; sum += v[i]; } struct node *l = list_sort(list_of(v, n)); free(v); int count = 0, ok = 1; for (struct node *p = l; p != NULL; p = p->next) { count++; sum -= p->value; if (p->next != NULL && p->next->value < p->value) ok = 0; } printf(\"%d %d %lld\\n\", count, ok, sum); free_list(l);"
+    expected: '200000 1 0'
+  - name: 'a long sorted list'
+    kind: hidden
+    call: "int n = 200000; int *v = malloc((size_t)n * sizeof *v); long long sum = 0; for (int i = 0; i < n; i++) { v[i] = i; sum += v[i]; } struct node *l = list_sort(list_of(v, n)); free(v); int count = 0, ok = 1; for (struct node *p = l; p != NULL; p = p->next) { count++; sum -= p->value; if (p->next != NULL && p->next->value < p->value) ok = 0; } printf(\"%d %d %lld\\n\", count, ok, sum); free_list(l);"
+    expected: '200000 1 0'
+  - name: 'a long reversed list'
+    kind: hidden
+    call: "int n = 200000; int *v = malloc((size_t)n * sizeof *v); long long sum = 0; for (int i = 0; i < n; i++) { v[i] = -i; sum += v[i]; } struct node *l = list_sort(list_of(v, n)); free(v); int count = 0, ok = 1; for (struct node *p = l; p != NULL; p = p->next) { count++; sum -= p->value; if (p->next != NULL && p->next->value < p->value) ok = 0; } printf(\"%d %d %lld\\n\", count, ok, sum); free_list(l);"
+    expected: '200000 1 0'
+  - name: 'a long list of few values'
+    kind: hidden
+    call: "int n = 200000; int *v = malloc((size_t)n * sizeof *v); long long sum = 0; for (int i = 0; i < n; i++) { v[i] = i * 7 % 5; sum += v[i]; } struct node *l = list_sort(list_of(v, n)); free(v); int count = 0, ok = 1; for (struct node *p = l; p != NULL; p = p->next) { count++; sum -= p->value; if (p->next != NULL && p->next->value < p->value) ok = 0; } printf(\"%d %d %lld\\n\", count, ok, sum); free_list(l);"
+    expected: '200000 1 0'

@@ -100,6 +100,91 @@ describe('accounts and sessions', () => {
   });
 });
 
+describe('sign-in and sign-up limits', () => {
+  // One trusted proxy, as in production, so each request can come from its own address.
+  let t: ReturnType<typeof testApp>;
+  const start = (overrides = {}) => {
+    t = testApp({ trustProxy: 1, ...overrides });
+  };
+  beforeEach(() => {
+    start();
+  });
+  afterEach(() => t.app.close());
+
+  const post = (action: string, username: string, password: string, from = '203.0.113.1') =>
+    t.app.inject({
+      method: 'POST',
+      url: `/api/auth/${action}`,
+      headers: { 'x-forwarded-for': from },
+      payload: { username, password },
+    });
+  const failLogins = async (count: number, username: string, from?: string) => {
+    for (let i = 0; i < count; i++) {
+      expect((await post('login', username, 'wrong guess', from)).statusCode).toBe(401);
+    }
+  };
+
+  it('blocks guesses at one account without blocking the others at that address', async () => {
+    await post('register', 'ada', 'analytical engine');
+    await post('register', 'grace', 'cobol cobol');
+    await failLogins(10, 'ada');
+
+    const blocked = await post('login', 'ada', 'analytical engine');
+    expect(blocked.statusCode).toBe(429);
+    expect(Number(blocked.headers['retry-after'])).toBeGreaterThan(0);
+    expect(blocked.json<{ error: string }>().error).toMatch(/Too many attempts/);
+    // Changing the case doesn't get round it.
+    expect((await post('login', 'ADA', 'analytical engine')).statusCode).toBe(429);
+
+    expect((await post('login', 'grace', 'cobol cobol')).statusCode).toBe(200);
+  });
+
+  it("doesn't let guesses from elsewhere lock someone out", async () => {
+    await post('register', 'ada', 'analytical engine');
+    await failLogins(10, 'ada', '198.51.100.9');
+    expect((await post('login', 'ada', 'analytical engine')).statusCode).toBe(200);
+  });
+
+  it('counts only failures, so a class behind one address can sign in together', async () => {
+    await post('register', 'ada', 'analytical engine');
+    for (let i = 0; i < 70; i++) {
+      expect((await post('login', 'ada', 'analytical engine')).statusCode).toBe(200);
+    }
+  });
+
+  it('limits the failures from one address across all accounts', async () => {
+    for (let i = 0; i < 60; i++) await failLogins(1, `user-${i}`);
+    expect((await post('login', 'one-more', 'wrong guess')).statusCode).toBe(429);
+    expect((await post('login', 'one-more', 'wrong guess', '198.51.100.9')).statusCode).toBe(401);
+  });
+
+  it('treats one IPv6 network as one address', async () => {
+    for (let i = 0; i < 10; i++) await failLogins(1, 'ada', `2001:db8:1:1::${i + 1}`);
+    expect((await post('login', 'ada', 'wrong guess', '2001:db8:1:1::ff')).statusCode).toBe(429);
+    expect((await post('login', 'ada', 'wrong guess', '2001:db8:1:2::1')).statusCode).toBe(401);
+  });
+
+  it('limits new accounts per address, not counting refused sign-ups', async () => {
+    start({ maxSignupsPerHour: 2 });
+    const signUp = async (name: string, from?: string) =>
+      (await post('register', name, 'long enough', from)).statusCode;
+    expect(await signUp('first')).toBe(201);
+    for (let i = 0; i < 3; i++) expect(await signUp('first')).toBe(409);
+    expect(await signUp('second')).toBe(201);
+    expect(await signUp('third')).toBe(429);
+    expect(t.db.users.size).toBe(2);
+    expect(await signUp('third', '198.51.100.9')).toBe(201);
+  });
+
+  it('limits probing for usernames that are taken', async () => {
+    await post('register', 'ada', 'analytical engine');
+    for (let i = 0; i < 60; i++) {
+      expect((await post('register', 'ada', 'long enough')).statusCode).toBe(409);
+    }
+    expect((await post('register', 'ada', 'long enough')).statusCode).toBe(429);
+  });
+});
+
 describe('CSRF defences', () => {
   const t = testApp();
   const run = (

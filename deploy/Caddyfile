@@ -1,0 +1,6 @@
+{$DOMAIN} {
+	# Browsers that have visited once never try plain HTTP again.
+	header Strict-Transport-Security "max-age=31536000"
+	# Caddy replaces any X-Forwarded-For a client sends with the client's real address.
+	reverse_proxy web:8080
+}

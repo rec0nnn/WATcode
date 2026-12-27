@@ -2,6 +2,8 @@
 #
 #   docker compose up --build        then open http://localhost:8080
 #
+# For a public server, docker-compose.prod.yml adds HTTPS and backups: see docs/deployment.md.
+#
 # Networks keep each service reachable only by the services that need it:
 #   edge     web <-> api                       (the only network with a published port)
 #   backend  api, worker <-> redis, postgres   (internal: no route to the internet)
@@ -11,8 +13,14 @@ name: racket-practice
 # Every Node service reaches Postgres with the same URL, built from the POSTGRES_* settings.
 x-database-url: &database-url postgres://${POSTGRES_USER:-racket}:${POSTGRES_PASSWORD:-change-me-in-dotenv}@postgres:5432/${POSTGRES_DB:-racket_practice}
 
+# Keep at most 50 MB of logs per container, so they can never fill the disk.
+x-logging: &logging
+  driver: local
+  options: { max-size: 10m, max-file: '5' }
+
 services:
   web:
+    logging: *logging
     build:
       context: .
       dockerfile: apps/web/Dockerfile
@@ -25,6 +33,7 @@ services:
     restart: unless-stopped
 
   api:
+    logging: *logging
     build:
       context: .
       args: { APP: api }
@@ -32,6 +41,8 @@ services:
       DATABASE_URL: *database-url
       REDIS_URL: redis://redis:6379
       MAX_PENDING_RUNS: ${MAX_PENDING_RUNS:-200}
+      MAX_PENDING_RUNS_PER_USER: ${MAX_PENDING_RUNS_PER_USER:-3}
+      MAX_SIGNUPS_PER_HOUR: ${MAX_SIGNUPS_PER_HOUR:-60}
       # nginx (web) is the one proxy in front of the API.
       TRUST_PROXY: 1
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
@@ -53,6 +64,7 @@ services:
     restart: unless-stopped
 
   worker:
+    logging: *logging
     build:
       context: .
       args: { APP: worker }
@@ -78,7 +90,8 @@ services:
         condition: service_completed_successfully
     networks: [backend, docker]
     # On shutdown the worker finishes the runs it has (at most 15 s for Racket, 60 s for C and
-    # C++) before exiting. Docker's default 10 s would kill it mid-run.
+    # C++) before exiting, and gives up after 70 s (SHUTDOWN_DEADLINE_MS in apps/worker). Keep
+    # this longer than that. Docker's default 10 s would kill it mid-run.
     stop_grace_period: 75s
     read_only: true
     cap_drop: [ALL]
@@ -88,6 +101,7 @@ services:
   # Applies database migrations and syncs the problem bank (problems/) into Postgres, then exits.
   # The api and worker only start once it has succeeded.
   migrate:
+    logging: *logging
     build:
       context: .
       args: { APP: migrate }
@@ -106,6 +120,7 @@ services:
   # Builds the sandbox image that the worker starts one throwaway container from per run, and
   # checks it can grade a trivial program. It exits immediately; it never serves anything.
   sandbox:
+    logging: *logging
     build: ./sandbox
     image: racket-practice-sandbox:latest
     network_mode: none
@@ -119,6 +134,7 @@ services:
   # The same for C and C++: builds the image (its build already runs the supervisor's unit
   # tests and a C and C++ self-check) and compiles and runs one tiny program.
   sandbox-c:
+    logging: *logging
     build: ./sandbox-c
     image: racket-practice-sandbox-c:latest
     network_mode: none
@@ -135,6 +151,7 @@ services:
   # Filters the Docker API so the worker can only manage containers: no images, volumes,
   # networks, exec, swarm or system calls. Only the worker can reach it (docker network).
   docker-proxy:
+    logging: *logging
     image: tecnativa/docker-socket-proxy:v0.4.2
     environment:
       CONTAINERS: 1
@@ -157,6 +174,7 @@ services:
     restart: unless-stopped
 
   redis:
+    logging: *logging
     image: redis:8-alpine
     command: ['redis-server', '--appendonly', 'yes', '--save', '']
     healthcheck:
@@ -171,6 +189,7 @@ services:
 
   # Problems, their tests, and every submission with its result.
   postgres:
+    logging: *logging
     image: postgres:18-alpine
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-racket_practice}

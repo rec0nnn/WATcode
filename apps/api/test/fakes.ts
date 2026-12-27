@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import type { ApiStore, AuthStore } from '@rp/db';
+import { TooManyRunsError, type ApiStore, type AuthStore } from '@rp/db';
 import {
   LEADERBOARD_PAGE_SIZE,
   type CourseId,
@@ -47,6 +47,7 @@ export function fakeStore() {
   };
 
   const store: ApiStore & AuthStore = {
+    ping: () => Promise.resolve(),
     listProblems: () => {
       const { slug, title, course, topics, difficulty, points, language } = DOUBLE;
       return Promise.resolve([{ slug, title, course, topics, difficulty, points, language }]);
@@ -54,7 +55,11 @@ export function fakeStore() {
     getProblem: (slug) => Promise.resolve(slug === DOUBLE.slug ? DOUBLE : null),
     findProblemForRun: (slug) =>
       Promise.resolve(slug === DOUBLE.slug ? { id: 1, language: DOUBLE.language } : null),
-    createSubmission: (input) => {
+    createSubmission: (input, { maxUnfinished } = { maxUnfinished: Infinity }) => {
+      const unfinished = [...submissions.values()].filter(
+        (s) => s.userId === input.userId && ['queued', 'running'].includes(s.view.state),
+      );
+      if (unfinished.length >= maxUnfinished) return Promise.reject(new TooManyRunsError());
       const id = randomUUID();
       submissions.set(id, { ...input, createdAt: new Date(), view: { id, state: 'queued' } });
       return Promise.resolve(id);
@@ -164,6 +169,7 @@ export function fakeQueue() {
     },
     // Every queued job counts as pending: the fake never runs anything.
     pending: () => Promise.resolve(queued.length),
+    workers: () => Promise.resolve(1),
     close: () => Promise.resolve(),
   };
   return { queue, queued };
@@ -177,6 +183,8 @@ export function testApp(overrides: Partial<AppDeps> = {}) {
     runQueue: queue.queue,
     store: db.store,
     maxPendingRuns: 10,
+    maxPendingRunsPerUser: 10,
+    maxSignupsPerHour: 100,
     cookieSecure: false,
     ...overrides,
   });

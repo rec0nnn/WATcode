@@ -1,0 +1,41 @@
+tests:
+  - name: a sentence with punctuation
+    kind: public
+    call: 'bool r = is_palindrome("Was it a car or a cat I saw?"); printf("%s\n", r ? "true" : "false");'
+    expected: 'true'
+  - name: not a palindrome
+    kind: public
+    call: 'bool r = is_palindrome("palindrome"); printf("%s\n", r ? "true" : "false");'
+    expected: 'false'
+  - name: empty string
+    kind: hidden
+    call: 'bool r = is_palindrome(""); printf("%s\n", r ? "true" : "false");'
+    expected: 'true'
+  - name: no letters at all
+    kind: hidden
+    call: 'bool r = is_palindrome("12, 34 !?"); printf("%s\n", r ? "true" : "false");'
+    expected: 'true'
+  - name: a single letter
+    kind: hidden
+    call: 'bool r = is_palindrome("x"); printf("%s\n", r ? "true" : "false");'
+    expected: 'true'
+  - name: mixed case with no spaces
+    kind: hidden
+    call: 'bool r = is_palindrome("RaceCar"); printf("%s\n", r ? "true" : "false");'
+    expected: 'true'
+  - name: commas and an apostrophe
+    kind: hidden
+    call: 'bool r = is_palindrome("Madam, I''m Adam"); printf("%s\n", r ? "true" : "false");'
+    expected: 'true'
+  - name: digits between the letters
+    kind: hidden
+    call: 'bool r = is_palindrome("a1b22b3a"); printf("%s\n", r ? "true" : "false");'
+    expected: 'true'
+  - name: differs only in the middle
+    kind: hidden
+    call: 'bool r = is_palindrome("abcxdba"); printf("%s\n", r ? "true" : "false");'
+    expected: 'false'
+  - name: letters match but one is extra
+    kind: hidden
+    call: 'bool r = is_palindrome("Abca"); printf("%s\n", r ? "true" : "false");'
+    expected: 'false'

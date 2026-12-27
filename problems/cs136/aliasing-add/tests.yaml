@@ -1,0 +1,37 @@
+tests:
+  - name: adds into the first
+    kind: public
+    call: 'struct fraction x = {1, 6}, y = {3, 4}; frac_add_into(&x, &x, &y); print_fraction(&x); print_fraction(&y);'
+    expected: "11/12\n3/4"
+  - name: three different fractions
+    kind: public
+    call: 'struct fraction x = {1, 6}, y = {1, 3}, z = {0, 1}; frac_add_into(&z, &x, &y); print_fraction(&z); print_fraction(&x); print_fraction(&y);'
+    expected: "3/6\n1/6\n1/3"
+  - name: adds into the second
+    kind: hidden
+    call: 'struct fraction x = {5, 8}, y = {-1, 12}; frac_add_into(&y, &x, &y); print_fraction(&y); print_fraction(&x);'
+    expected: "13/24\n5/8"
+  - name: adds a fraction to itself
+    kind: hidden
+    call: 'struct fraction x = {3, 10}; frac_add_into(&x, &x, &x); print_fraction(&x);'
+    expected: '6/10'
+  - name: doubles into another
+    kind: hidden
+    call: 'struct fraction x = {-2, 9}, z = {4, 4}; frac_add_into(&z, &x, &x); print_fraction(&z); print_fraction(&x);'
+    expected: "-4/9\n-2/9"
+  - name: denominators with no common factor
+    kind: hidden
+    call: 'struct fraction x = {2, 5}, y = {1, 7}; frac_add_into(&y, &y, &x); print_fraction(&y); print_fraction(&x);'
+    expected: "19/35\n2/5"
+  - name: a sum of zero
+    kind: hidden
+    call: 'struct fraction x = {1, 2}, y = {-3, 6}; frac_add_into(&x, &x, &y); print_fraction(&x);'
+    expected: '0/6'
+  - name: large equal denominators
+    kind: hidden
+    call: 'struct fraction x = {7, 1000000000}, y = {-9, 1000000000}; frac_add_into(&x, &x, &y); print_fraction(&x);'
+    expected: '-2/1000000000'
+  - name: a running total
+    kind: hidden
+    call: 'struct fraction t = {0, 1}; for (int d = 1; d <= 6; d++) { struct fraction f = {1, d}; frac_add_into(&t, &t, &f); } print_fraction(&t);'
+    expected: '147/60'

@@ -1,0 +1,49 @@
+tests:
+  - name: 'a star and a question mark'
+    kind: public
+    call: "printf(\"%d %d\\n\", glob_match(\"b*n?\", \"banana\"), glob_match(\"b*n\", \"banana\"));"
+    expected: '1 0'
+  - name: 'no wildcards'
+    kind: public
+    call: "printf(\"%d %d %d\\n\", glob_match(\"cat\", \"cat\"), glob_match(\"cat\", \"cats\"), glob_match(\"cats\", \"cat\"));"
+    expected: '1 0 0'
+  - name: 'empty strings'
+    kind: hidden
+    call: "printf(\"%d %d %d %d %d %d\\n\", glob_match(\"\", \"\"), glob_match(\"\", \"a\"), glob_match(\"a\", \"\"), glob_match(\"*\", \"\"), glob_match(\"?\", \"\"), glob_match(\"***\", \"\"));"
+    expected: '1 0 0 1 0 1'
+  - name: 'question marks'
+    kind: hidden
+    call: "printf(\"%d %d %d %d %d\\n\", glob_match(\"???\", \"abc\"), glob_match(\"???\", \"ab\"), glob_match(\"???\", \"abcd\"), glob_match(\"a?c\", \"abc\"), glob_match(\"?\", \"?\"));"
+    expected: '1 0 0 1 1'
+  - name: 'stars at the ends'
+    kind: hidden
+    call: "printf(\"%d %d %d %d\\n\", glob_match(\"*ing\", \"string\"), glob_match(\"str*\", \"string\"), glob_match(\"*tri*\", \"string\"), glob_match(\"*tra*\", \"string\"));"
+    expected: '1 1 1 0'
+  - name: 'a star that stands for nothing'
+    kind: hidden
+    call: "printf(\"%d %d %d %d\\n\", glob_match(\"ab*\", \"ab\"), glob_match(\"*ab\", \"ab\"), glob_match(\"a*b\", \"ab\"), glob_match(\"a**b*\", \"ab\"));"
+    expected: '1 1 1 1'
+  - name: 'the first fit is not the right one'
+    kind: hidden
+    call: "printf(\"%d %d %d %d %d\\n\", glob_match(\"*ab\", \"aab\"), glob_match(\"*aab\", \"aaab\"), glob_match(\"a*bc\", \"abbbc\"), glob_match(\"*is?ip*\", \"mississippi\"), glob_match(\"*sip*i?\", \"mississippi\"));"
+    expected: '1 1 1 1 0'
+  - name: 'several stars'
+    kind: hidden
+    call: "printf(\"%d %d %d %d %d\\n\", glob_match(\"a*b*c\", \"axxbyyc\"), glob_match(\"a*b*c\", \"axxcyyb\"), glob_match(\"*a*a*a*\", \"banana\"), glob_match(\"*a*a*a*a*\", \"banana\"), glob_match(\"*n*n*\", \"banana\"));"
+    expected: '1 0 1 0 1'
+  - name: 'stars and question marks together'
+    kind: hidden
+    call: "printf(\"%d %d %d %d %d %d\\n\", glob_match(\"*?\", \"a\"), glob_match(\"*?\", \"\"), glob_match(\"?*?\", \"a\"), glob_match(\"?*?\", \"ab\"), glob_match(\"**??*c\", \"abc\"), glob_match(\"**??*c\", \"bc\"));"
+    expected: '1 0 0 1 1 0'
+  - name: 'case and other characters'
+    kind: hidden
+    call: "printf(\"%d %d %d %d %d\\n\", glob_match(\"A*\", \"apple\"), glob_match(\"a.*c\", \"a.bc\"), glob_match(\"a.*c\", \"abbc\"), glob_match(\"* *\", \"two words\"), glob_match(\"[ab]\", \"a\"));"
+    expected: '0 1 0 1 0'
+  - name: 'many stars that almost match'
+    kind: hidden
+    call: "char text[2001], pattern[2001]; for (int i = 0; i < 2000; i++) text[i] = 'a'; text[2000] = '\\0'; int k = 0; for (int i = 0; i < 40; i++) { pattern[k++] = '*'; pattern[k++] = 'a'; } pattern[k++] = '*'; pattern[k++] = 'b'; pattern[k] = '\\0'; printf(\"%d \", glob_match(pattern, text)); text[1999] = 'b'; printf(\"%d\\n\", glob_match(pattern, text));"
+    expected: '0 1'
+  - name: 'long parts between stars'
+    kind: hidden
+    call: "char text[2001], pattern[2001]; for (int i = 0; i < 2000; i++) text[i] = i % 50 == 49 ? 'b' : 'a'; text[2000] = '\\0'; int k = 0; for (int p = 0; p < 30; p++) { pattern[k++] = '*'; for (int i = 0; i < 49; i++) pattern[k++] = i % 7 == 3 ? '?' : 'a'; pattern[k++] = 'b'; } pattern[k] = '\\0'; printf(\"%d \", glob_match(pattern, text)); pattern[k++] = 'c'; pattern[k] = '\\0'; printf(\"%d\\n\", glob_match(pattern, text));"
+    expected: '1 0'

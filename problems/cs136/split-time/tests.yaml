@@ -1,0 +1,37 @@
+tests:
+  - name: hours, minutes and seconds
+    kind: public
+    call: 'int h = 0, m = 0, s = 0; bool ok = split_seconds(3725, &h, &m, &s); printf("%d: %d %d %d\n", ok, h, m, s);'
+    expected: '1: 1 2 5'
+  - name: a NULL pointer
+    kind: public
+    call: 'int m = 7, s = 8; bool ok = split_seconds(3725, NULL, &m, &s); printf("%d: %d %d\n", ok, m, s);'
+    expected: '0: 7 8'
+  - name: zero seconds
+    kind: hidden
+    call: 'int h = 9, m = 9, s = 9; bool ok = split_seconds(0, &h, &m, &s); printf("%d: %d %d %d\n", ok, h, m, s);'
+    expected: '1: 0 0 0'
+  - name: just under and exactly an hour
+    kind: hidden
+    call: 'int h = 0, m = 0, s = 0; split_seconds(3599, &h, &m, &s); printf("%d %d %d\n", h, m, s); split_seconds(3600, &h, &m, &s); printf("%d %d %d\n", h, m, s);'
+    expected: "0 59 59\n1 0 0"
+  - name: more than a day
+    kind: hidden
+    call: 'int h = 0, m = 0, s = 0; bool ok = split_seconds(100000, &h, &m, &s); printf("%d: %d %d %d\n", ok, h, m, s);'
+    expected: '1: 27 46 40'
+  - name: a negative total
+    kind: hidden
+    call: 'int h = 1, m = 2, s = 3; bool ok = split_seconds(-1, &h, &m, &s); printf("%d: %d %d %d\n", ok, h, m, s);'
+    expected: '0: 1 2 3'
+  - name: NULL minutes
+    kind: hidden
+    call: 'int h = 5, s = 6; bool ok = split_seconds(7322, &h, NULL, &s); printf("%d: %d %d\n", ok, h, s);'
+    expected: '0: 5 6'
+  - name: NULL seconds
+    kind: hidden
+    call: 'int h = 5, m = 6; bool ok = split_seconds(7322, &h, &m, NULL); printf("%d: %d %d\n", ok, h, m);'
+    expected: '0: 5 6'
+  - name: the largest int
+    kind: hidden
+    call: 'int h = 0, m = 0, s = 0; bool ok = split_seconds(2147483647, &h, &m, &s); printf("%d: %d %d %d\n", ok, h, m, s);'
+    expected: '1: 596523 14 7'

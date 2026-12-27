@@ -1,0 +1,29 @@
+tests:
+  - name: above the range
+    kind: public
+    call: 'int r = clamp(15, 0, 10); printf("%d\n", r);'
+    expected: '10'
+  - name: inside the range
+    kind: public
+    call: 'int r = clamp(4, 0, 10); printf("%d\n", r);'
+    expected: '4'
+  - name: below the range
+    kind: hidden
+    call: 'int r = clamp(-3, 0, 10); printf("%d\n", r);'
+    expected: '0'
+  - name: on both ends
+    kind: hidden
+    call: 'int a = clamp(0, 0, 10); int b = clamp(10, 0, 10); printf("%d %d\n", a, b);'
+    expected: '0 10'
+  - name: a single-value range
+    kind: hidden
+    call: 'int a = clamp(-8, 3, 3); int b = clamp(99, 3, 3); printf("%d %d\n", a, b);'
+    expected: '3 3'
+  - name: a negative range
+    kind: hidden
+    call: 'int a = clamp(-1, -20, -5); int b = clamp(-30, -20, -5); int c = clamp(-12, -20, -5); printf("%d %d %d\n", a, b, c);'
+    expected: '-5 -20 -12'
+  - name: the extremes of int
+    kind: hidden
+    call: 'int a = clamp(2147483647, -100, 100); int b = clamp(-2147483647 - 1, -100, 100); int c = clamp(7, -2147483647 - 1, 2147483647); printf("%d %d %d\n", a, b, c);'
+    expected: '100 -100 7'

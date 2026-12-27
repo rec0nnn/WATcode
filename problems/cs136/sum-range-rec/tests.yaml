@@ -1,0 +1,33 @@
+tests:
+  - name: three to six
+    kind: public
+    call: 'printf("%d\n", sum_between(3, 6));'
+    expected: '18'
+  - name: larger end first
+    kind: public
+    call: 'printf("%d\n", sum_between(6, 3));'
+    expected: '18'
+  - name: equal ends
+    kind: hidden
+    call: 'printf("%d %d %d\n", sum_between(7, 7), sum_between(0, 0), sum_between(-4, -4));'
+    expected: '7 0 -4'
+  - name: neighbours
+    kind: hidden
+    call: 'printf("%d %d\n", sum_between(1, 2), sum_between(2, 1));'
+    expected: '3 3'
+  - name: negative to positive
+    kind: hidden
+    call: 'printf("%d %d\n", sum_between(-3, 5), sum_between(5, -3));'
+    expected: '9 9'
+  - name: both negative
+    kind: hidden
+    call: 'printf("%d %d\n", sum_between(-5, -2), sum_between(-2, -5));'
+    expected: '-14 -14'
+  - name: cancels to zero
+    kind: hidden
+    call: 'printf("%d\n", sum_between(-40, 40));'
+    expected: '0'
+  - name: the longest ranges
+    kind: hidden
+    call: 'printf("%d %d %d\n", sum_between(1, 5000), sum_between(-1, -5000), sum_between(5000, -4999));'
+    expected: '12502500 -12502500 5000'

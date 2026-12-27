@@ -1,0 +1,33 @@
+tests:
+  - name: a new leaf
+    kind: public
+    call: 'struct bst_node *t = NULL; int keys[] = {50, 30, 70, 40}; for (int i = 0; i < 4; i++) t = bst_insert(t, keys[i]); print_preorder(t); free_tree(t);'
+    expected: '50 30 40 70'
+  - name: into an empty tree
+    kind: public
+    call: 'struct bst_node *t = bst_insert(NULL, 8); print_preorder(t); free_tree(t);'
+    expected: '8'
+  - name: a new leaf has no children
+    kind: hidden
+    call: 'struct bst_node *t = bst_insert(NULL, 8); printf("%d %d %d\n", t->key, t->left == NULL, t->right == NULL); free_tree(t);'
+    expected: '8 1 1'
+  - name: a key already at the root
+    kind: hidden
+    call: 'struct bst_node *t = bst_insert(NULL, 5); struct bst_node *r = bst_insert(t, 5); printf("%d ", r == t); print_preorder(r); free_tree(r);'
+    expected: '1 5'
+  - name: a key already deeper down
+    kind: hidden
+    call: 'struct bst_node *t = NULL; int keys[] = {6, 2, 9, 4, 4, 2, 9}; for (int i = 0; i < 7; i++) t = bst_insert(t, keys[i]); print_preorder(t); free_tree(t);'
+    expected: '6 2 4 9'
+  - name: the root stays the root
+    kind: hidden
+    call: 'struct bst_node *t = bst_insert(NULL, 10); struct bst_node *r = bst_insert(bst_insert(t, 1), 20); printf("%d %d %d\n", r == t, r->left->key, r->right->key); free_tree(r);'
+    expected: '1 1 20'
+  - name: increasing keys
+    kind: hidden
+    call: 'struct bst_node *t = NULL; for (int i = -2; i <= 2; i++) t = bst_insert(t, i); print_preorder(t); printf("%d\n", t->left == NULL); free_tree(t);'
+    expected: "-2 -1 0 1 2\n1"
+  - name: the extremes of int
+    kind: hidden
+    call: 'struct bst_node *t = bst_insert(NULL, 0); t = bst_insert(t, -2147483647 - 1); t = bst_insert(t, 2147483647); t = bst_insert(t, -1); print_preorder(t); free_tree(t);'
+    expected: '0 -2147483648 -1 2147483647'

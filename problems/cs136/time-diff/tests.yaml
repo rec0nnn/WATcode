@@ -1,0 +1,29 @@
+tests:
+  - name: across the hour
+    kind: public
+    call: 'struct time a = {10, 59, 30}; struct time b = {11, 0, 15}; int r = seconds_between(a, b); printf("%d\n", r);'
+    expected: '45'
+  - name: the same time
+    kind: public
+    call: 'struct time a = {8, 15, 0}; int r = seconds_between(a, a); printf("%d\n", r);'
+    expected: '0'
+  - name: later time first
+    kind: hidden
+    call: 'struct time a = {14, 30, 0}; struct time b = {9, 0, 0}; int r = seconds_between(a, b); printf("%d\n", r);'
+    expected: '19800'
+  - name: whole day
+    kind: hidden
+    call: 'struct time a = {0, 0, 0}; struct time b = {23, 59, 59}; int r = seconds_between(a, b); int s = seconds_between(b, a); printf("%d %d\n", r, s);'
+    expected: '86399 86399'
+  - name: seconds only
+    kind: hidden
+    call: 'struct time a = {5, 5, 3}; struct time b = {5, 5, 50}; int r = seconds_between(a, b); printf("%d\n", r);'
+    expected: '47'
+  - name: borrows from minutes and hours
+    kind: hidden
+    call: 'struct time a = {12, 40, 50}; struct time b = {13, 2, 10}; int r = seconds_between(b, a); printf("%d\n", r);'
+    expected: '1280'
+  - name: just before and after midnight
+    kind: hidden
+    call: 'struct time a = {0, 0, 1}; struct time b = {23, 59, 58}; int r = seconds_between(b, a); printf("%d\n", r);'
+    expected: '86397'
