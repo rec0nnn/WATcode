@@ -1,5 +1,5 @@
 import { Queue } from 'bullmq';
-import { RUN_JOB_OPTIONS, RUN_QUEUE, type RunJobData } from '@rp/shared';
+import { GUEST_RUN_PRIORITY, RUN_JOB_OPTIONS, RUN_QUEUE, type RunJobData } from '@rp/shared';
 import { withDeadline } from './deadline.ts';
 
 /**
@@ -7,8 +7,12 @@ import { withDeadline } from './deadline.ts';
  * so tests can use an in-memory fake and the queue could be swapped without touching routes.
  */
 export interface RunQueue {
-  enqueue(submissionId: string): Promise<void>;
-  /** Jobs not yet finished: waiting, delayed (between retries) or being run right now. */
+  /** Guest runs wait until no other run is waiting. */
+  enqueue(submissionId: string, opts?: { guest: boolean }): Promise<void>;
+  /**
+   * Jobs not yet finished: waiting (guest runs too), delayed (between retries) or being run
+   * right now.
+   */
   pending(): Promise<number>;
   /** Workers connected to the queue. */
   workers(): Promise<number>;
@@ -54,9 +58,10 @@ export function createBullRunQueue(
   }
 
   return {
-    async enqueue(submissionId) {
+    async enqueue(submissionId, { guest } = { guest: false }) {
       // The job id is the submission id, so the same submission can never be queued twice.
-      await reachRedis(queue.add('run', { submissionId }, { jobId: submissionId }));
+      const priority = guest ? { priority: GUEST_RUN_PRIORITY } : {};
+      await reachRedis(queue.add('run', { submissionId }, { jobId: submissionId, ...priority }));
     },
     async pending() {
       const counts = await reachRedis(

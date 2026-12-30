@@ -57,6 +57,37 @@ describe('createBullRunQueue without Redis', () => {
 const url = process.env.TEST_REDIS_URL;
 
 describe.skipIf(!url)('createBullRunQueue (real Redis)', () => {
+  it('hands out guest runs last, and counts them as pending', async () => {
+    const name = `test-${randomUUID()}`;
+    const queue = createBullRunQueue(url ?? '', name);
+    const order: string[] = [];
+    const worker = new Worker<{ submissionId: string }>(
+      name,
+      (job) => {
+        order.push(job.data.submissionId);
+        return Promise.resolve();
+      },
+      { connection: { url: url ?? '' }, autorun: false },
+    );
+    try {
+      await queue.enqueue('guest-1', { guest: true });
+      await queue.enqueue('guest-2', { guest: true });
+      await queue.enqueue('member-1');
+      await queue.enqueue('member-2');
+      expect(await queue.pending()).toBe(4);
+      void worker.run();
+      await vi.waitFor(() => {
+        expect(order).toEqual(['member-1', 'member-2', 'guest-1', 'guest-2']);
+      });
+    } finally {
+      await worker.close();
+      await queue.close();
+      const raw = new Queue(name, { connection: { url: url ?? '' } });
+      await raw.obliterate({ force: true });
+      await raw.close();
+    }
+  });
+
   it('queues a submission once, and counts pending runs and live workers', async () => {
     const name = `test-${randomUUID()}`;
     const queue = createBullRunQueue(url ?? '', name);
