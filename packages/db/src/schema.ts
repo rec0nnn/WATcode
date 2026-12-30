@@ -177,7 +177,7 @@ export const submissions = pgTable(
   {
     /** Random, not sequential, so one person's run can't be found by guessing the next id. */
     id: uuid().primaryKey().defaultRandom(),
-    /** Who ran it. Only they can see it. */
+    /** Who ran it. Only they can see it. Null for a guest run, which earns no points. */
     userId: uuid().references(() => users.id, { onDelete: 'cascade' }),
     /** Null for playground runs, and if the problem is later removed from the bank. */
     problemId: integer().references(() => problems.id, { onDelete: 'set null' }),
@@ -197,7 +197,8 @@ export const submissions = pgTable(
     index().on(t.problemId, t.createdAt),
     // A user's history for one problem, newest first.
     index().on(t.userId, t.problemId, t.createdAt),
-    // Counted on every new run (the per-user limit). Partial, so it only ever holds live runs.
+    // Counted on every new run (the limits per user and for guests). Partial, so it only ever
+    // holds live runs.
     index('submissions_unfinished_index')
       .on(t.userId)
       .where(sql`${t.state} in ('queued', 'running')`),

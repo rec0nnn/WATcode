@@ -3,7 +3,7 @@
  * depend on the interfaces, so API tests use an in-memory fake, while the real implementation
  * is tested against a real Postgres (test/store.test.ts).
  */
-import { and, asc, desc, eq, gt, inArray, lt, lte, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNull, lt, lte, sql } from 'drizzle-orm';
 import {
   isOutputTest,
   isSolved,
@@ -34,13 +34,20 @@ import {
 
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** The user already has as many unfinished runs as they may have. Nothing was stored. */
+/** The key of the advisory lock that makes guest runs count themselves one at a time. */
+const GUEST_RUNS_LOCK = 0x677565;
+
+/** The user, or all guests together, already have as many unfinished runs as they may have. */
 export class TooManyRunsError extends Error {
   constructor() {
-    super('the user has too many unfinished runs');
+    super('too many unfinished runs');
     this.name = 'TooManyRunsError';
   }
 }
+
+/** Submissions of one user, or with null, of guests. */
+const ownedBy = (userId: string | null) =>
+  userId === null ? isNull(submissions.userId) : eq(submissions.userId, userId);
 
 /** What the HTTP API needs. */
 export interface ApiStore {
@@ -51,12 +58,13 @@ export interface ApiStore {
   /** The problem a run is for: its id and the language it must be run in. */
   findProblemForRun(slug: string): Promise<{ id: number; language: LanguageLevel } | null>;
   /**
-   * Store a new run, queued. With `maxUnfinished`, throws TooManyRunsError if the user already
-   * has that many queued or running.
+   * Store a new run, queued. With `maxUnfinished`, throws TooManyRunsError and stores nothing if
+   * the user already has that many queued or running. A null `userId` is a guest run; all guests
+   * share one limit.
    */
   createSubmission(
     input: {
-      userId: string;
+      userId: string | null;
       problemId: number | null;
       language: LanguageLevel;
       code: string;
@@ -67,7 +75,11 @@ export interface ApiStore {
    * Every read of a submission takes the reader's user id and only matches their own rows, so
    * someone else's run is "not found", exactly like one that doesn't exist.
    */
-  getRunView(id: string, userId: string): Promise<RunView | null>;
+  /**
+   * A null `userId` (signed out) finds only guest runs. Those belong to nobody, so whoever holds
+   * the unguessable id can see the result; the code is never part of it.
+   */
+  getRunView(id: string, userId: string | null): Promise<RunView | null>;
   markFailed(id: string): Promise<void>;
   /** The user's runs of one problem, newest first. */
   listSubmissions(
@@ -264,18 +276,20 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
       return db.transaction(async (tx) => {
         if (limit) {
           // Lock the user's row, so their simultaneous requests are counted one at a time and
-          // can't all slip in under the limit. Nobody else's requests wait.
-          await tx
-            .select({ id: users.id })
-            .from(users)
-            .where(eq(users.id, input.userId))
-            .for('no key update');
+          // can't all slip in under the limit. Nobody else's requests wait. Guests have no row,
+          // so they take turns on an advisory lock, released with the transaction.
+          if (input.userId === null) {
+            await tx.execute(sql`select pg_advisory_xact_lock(${GUEST_RUNS_LOCK})`);
+          } else {
+            await tx
+              .select({ id: users.id })
+              .from(users)
+              .where(eq(users.id, input.userId))
+              .for('no key update');
+          }
           const unfinished = await tx.$count(
             submissions,
-            and(
-              eq(submissions.userId, input.userId),
-              inArray(submissions.state, ['queued', 'running']),
-            ),
+            and(ownedBy(input.userId), inArray(submissions.state, ['queued', 'running'])),
           );
           if (unfinished >= limit.maxUnfinished) throw new TooManyRunsError();
         }
@@ -298,7 +312,7 @@ export function createStore(db: Db): ApiStore & WorkerStore & AuthStore {
         .from(submissions)
         .leftJoin(solves, eq(solves.submissionId, submissions.id))
         .leftJoin(problems, eq(problems.id, solves.problemId))
-        .where(and(eq(submissions.id, id), eq(submissions.userId, userId)));
+        .where(and(eq(submissions.id, id), ownedBy(userId)));
       if (!row) return null;
       return {
         id: row.id,

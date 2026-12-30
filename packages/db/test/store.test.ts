@@ -4,7 +4,7 @@
  *     -e POSTGRES_DB=racket_practice_test postgres:18-alpine
  *   TEST_DATABASE_URL=postgres://postgres:test@127.0.0.1:54329/racket_practice_test npm test -w @rp/db
  */
-import { eq, sql } from 'drizzle-orm';
+import { eq, isNull, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { loadProblems, type Problem } from '@rp/problems';
 import type { RunResult } from '@rp/shared';
@@ -334,6 +334,69 @@ describe.skipIf(!url)('database store (real Postgres)', () => {
       expect(await store.getRunView("' or 1=1 --", userId)).toBeNull();
       expect(await store.getRunView('00000000-0000-4000-8000-000000000000', userId)).toBeNull();
       expect(await store.claimSubmission('00000000-0000-4000-8000-000000000000')).toBeNull();
+    });
+
+    describe('guest runs', () => {
+      const submit = (on = store, maxUnfinished = 3) =>
+        on.createSubmission(
+          { userId: null, problemId: null, language: 'bsl', code: '1' },
+          { maxUnfinished },
+        );
+      const finishAll = () =>
+        db.update(submissions).set({ state: 'failed' }).where(isNull(submissions.userId));
+      beforeEach(finishAll);
+
+      it('belong to nobody: found by id alone when signed out, and never by an account', async () => {
+        const id = await submit();
+        expect(await store.getRunView(id, null)).toEqual({ id, state: 'queued' });
+        expect(await store.getRunView(id, userId)).toBeNull();
+        expect(await store.getSubmission(id, userId)).toBeNull();
+        const { id: mine } = await newProblemRun();
+        expect(await store.getRunView(mine, null)).toBeNull();
+      });
+
+      it('keep their result but earn no solve', async () => {
+        const slug = bank[0]?.slug ?? '';
+        const problem = await store.findProblemForRun(slug);
+        if (!problem) throw new Error('missing problem');
+        const before = await db.$count(solves);
+        const id = await store.createSubmission({
+          userId: null,
+          problemId: problem.id,
+          language: problem.language,
+          code: '1',
+        });
+        const claimed = await store.claimSubmission(id);
+        if (!claimed) throw new Error('claim failed');
+        await store.finishSubmission(claimed, okResult(true));
+        const view = await store.getRunView(id, null);
+        expect(view).toMatchObject({ state: 'done', result: { status: 'ok' } });
+        expect(view).not.toHaveProperty('pointsEarned');
+        expect(await db.$count(solves)).toBe(before);
+      });
+
+      it('share one limit, even arriving at once on separate connections', async () => {
+        const pool = createDb(url ?? '', { max: 10 });
+        try {
+          const racing = createStore(pool.db);
+          const results = await Promise.allSettled(
+            Array.from({ length: 10 }, () => submit(racing)),
+          );
+          expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(3);
+          await expect(submit()).rejects.toBeInstanceOf(TooManyRunsError);
+        } finally {
+          await pool.close();
+        }
+        // Accounts have their own limits.
+        await expect(
+          store.createSubmission(
+            { userId: await newOwner(), problemId: null, language: 'bsl', code: '1' },
+            { maxUnfinished: 1 },
+          ),
+        ).resolves.toMatch(/^[0-9a-f-]{36}$/);
+      });
+
+      const newOwner = async () => (await store.createUser('guest-neighbour', 'hash')) ?? '';
     });
 
     describe('with a limit on unfinished runs per user', () => {
