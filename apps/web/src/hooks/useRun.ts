@@ -14,6 +14,8 @@ export type RunPhase =
  */
 export function useRun() {
   const [phase, setPhase] = useState<RunPhase>({ kind: 'idle' });
+  /** How many more guest runs the API allows; null unless the latest run was a guest run. */
+  const [guestRunsLeft, setGuestRunsLeft] = useState<number | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => () => abortRef.current?.abort(), []);
@@ -26,6 +28,9 @@ export function useRun() {
     try {
       const view = await runCode(request, {
         signal: controller.signal,
+        onAccepted: (accepted) => {
+          setGuestRunsLeft(accepted.guestRunsLeft ?? null);
+        },
         onState: (v) => {
           setPhase({ kind: 'running', state: v.state });
         },
@@ -46,5 +51,5 @@ export function useRun() {
     }
   }, []);
 
-  return { phase, run, running: phase.kind === 'running' };
+  return { phase, run, running: phase.kind === 'running', guestRunsLeft };
 }

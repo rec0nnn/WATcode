@@ -6,6 +6,7 @@ import type {
   MeResponse,
   ProblemDetail,
   ProblemSummary,
+  RunAccepted,
   RunRequest,
   RunView,
   Settings,
@@ -53,20 +54,25 @@ const sleep = (ms: number, signal?: AbortSignal) =>
  */
 export async function runCode(
   run: RunRequest,
-  opts: { signal?: AbortSignal; onState?: (view: RunView) => void } = {},
+  opts: {
+    signal?: AbortSignal;
+    onAccepted?: (run: RunAccepted) => void;
+    onState?: (view: RunView) => void;
+  } = {},
 ): Promise<RunView> {
-  const { id } = await request<{ id: string }>('/api/runs', {
+  const accepted = await request<RunAccepted>('/api/runs', {
     method: 'POST',
     body: JSON.stringify(run),
     ...(opts.signal ? { signal: opts.signal } : {}),
   });
+  opts.onAccepted?.(accepted);
 
   // C and C++ runs may take up to a minute once they start, so allow for a queue as well.
   const deadline = Date.now() + 150_000;
   let delay = 250;
   while (Date.now() < deadline) {
     await sleep(delay, opts.signal);
-    const view = await request<RunView>(`/api/runs/${id}`, {
+    const view = await request<RunView>(`/api/runs/${accepted.id}`, {
       ...(opts.signal ? { signal: opts.signal } : {}),
     });
     opts.onState?.(view);

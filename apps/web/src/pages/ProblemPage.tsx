@@ -12,9 +12,9 @@ import {
 } from '@rp/shared';
 import { ApiError, getProblem } from '../api.ts';
 import { CodeEditor } from '../components/CodeEditor.tsx';
+import { GuestNote } from '../components/GuestNote.tsx';
 import { historyKey, HistoryPanel } from '../components/HistoryPanel.tsx';
 import { RunPanel } from '../components/RunPanel.tsx';
-import { SignInPrompt } from '../components/SignInPrompt.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import { useRun } from '../hooks/useRun.ts';
 import { useTitle } from '../hooks/useTitle.ts';
@@ -67,7 +67,7 @@ export function ProblemPage() {
 function ProblemWorkspace({ problem, owner }: { problem: ProblemDetail; owner: DraftOwner }) {
   const [code, setCode] = useState(() => loadDraft(owner, problem.slug) ?? problem.starterCode);
   const [confirmingReset, setConfirmingReset] = useState(false);
-  const { phase, run, running } = useRun();
+  const { phase, run, running, guestRunsLeft } = useRun();
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const course = courseById(problem.course);
@@ -84,8 +84,10 @@ function ProblemWorkspace({ problem, owner }: { problem: ProblemDetail; owner: D
   }, [code, owner, problem.slug, problem.starterCode]);
 
   const submit = useCallback(async () => {
-    if (!user) return;
+    // Undefined: we couldn't find out who is signed in. Null is a guest, who may run code too.
+    if (user === undefined) return;
     const view = await run({ problemSlug: problem.slug, code });
+    if (user === null) return;
     // The new run joins the history; a pass may add a tick to the lists and move you up the
     // leaderboard.
     void queryClient.invalidateQueries({ queryKey: historyKey(problem.slug) });
@@ -209,19 +211,16 @@ function ProblemWorkspace({ problem, owner }: { problem: ProblemDetail; owner: D
                   Reset
                 </button>
               )}
-              {user === null ? (
-                <SignInPrompt />
-              ) : (
-                <button
-                  type="button"
-                  className="primary"
-                  onClick={() => void submit()}
-                  disabled={running || !user}
-                  aria-keyshortcuts="Control+Enter"
-                >
-                  {running ? 'Running…' : 'Run ▸'}
-                </button>
-              )}
+              {(user === null || guestRunsLeft !== null) && <GuestNote runsLeft={guestRunsLeft} />}
+              <button
+                type="button"
+                className="primary"
+                onClick={() => void submit()}
+                disabled={running || user === undefined}
+                aria-keyshortcuts="Control+Enter"
+              >
+                {running ? 'Running…' : 'Run ▸'}
+              </button>
             </div>
           </div>
           <CodeEditor
