@@ -117,6 +117,8 @@ Each container keeps at most 50 MB of logs. Rebuilding leaves old images behind:
 
 - **Sign-ups:** one address may create 60 accounts an hour, and a whole lab can share one campus
   address. For a bigger class, set `MAX_SIGNUPS_PER_HOUR` in `.env` and run `docker compose up -d`.
+- **Guests:** without an account, one address gets 5 runs an hour (`GUEST_RUNS_PER_HOUR`), so on
+  campus they run out quickly. Ask the class to sign up.
 - **Runs:** each person may have 3 unfinished runs (`MAX_PENDING_RUNS_PER_USER`). Keep
   `WORKER_CONCURRENCY` above that, so one person can never hold every slot.
 - **Speed:** with 2 slots, 30 students submitting at the same moment were all graded within about

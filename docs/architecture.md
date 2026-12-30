@@ -3,8 +3,9 @@
 The diagram is in the [README](../README.md#how-it-works). Step by step:
 
 1. The browser sends the code to `POST /api/runs`, naming a problem (or a language, for the
-   playground). The API checks the session cookie, validates the request, **stores a submission in
-   Postgres**, queues only the submission's id in Redis and immediately returns `202`.
+   playground). The API checks the session cookie (without one it's a guest run, limited per
+   address), validates the request, **stores a submission in Postgres**, queues only the
+   submission's id in Redis and immediately returns `202`.
 2. A **worker** takes the job, loads the code and the problem's tests (hidden ones too) from
    Postgres and starts a **fresh sandbox container** from the Racket or the C/C++ image.
    It sends the run on the container's stdin and reads one result line from its stdout. The
@@ -40,6 +41,7 @@ staring at a spinner, or leave containers running:
 | A worker is killed mid-run          | Its job lock lapses after 30 s and another worker runs it again. A job that stalls twice is failed, in case it is what kills workers                                            |
 | A worker is stopped (deploy, scale) | It stops taking jobs and finishes the ones it has; compose allows 75 s, and the longest run is 60 s                                                                             |
 | A container is abandoned            | Every minute, each worker removes sandbox containers older than any live run could be. Age, not ownership, so replicas never remove each other's live runs                      |
+| Guests flood the queue              | An address gets `GUEST_RUNS_PER_HOUR` runs and all guests share 10 unfinished ones. Guest jobs have a lower priority, so runs from accounts go first                            |
 | Redis is down                       | The API answers `503` within 3 s instead of hanging, and stores nothing. It reconnects by itself, and jobs already queued are kept                                              |
 | Redis loses a job                   | Every minute, a reaper fails submissions stuck in `queued`/`running` for 5+ minutes whose job is gone or dead. Postgres and the queue are checked against each other            |
 

@@ -79,6 +79,7 @@ gets through; it can't learn or pass anything else.
 - **Run ids can't be guessed.** Submissions get random UUIDs, not counters, so nobody can walk
   through other people's runs by changing the number in the URL. Every query also filters by
   the signed-in user, and someone else's run answers 404, exactly like one that doesn't exist.
+  A guest run belongs to nobody: its result, never its code, is shown to whoever has the id.
 - **Postgres enforces its own rules.** CHECK constraints keep every enum-like column
   (state, status, language and so on) valid, whichever code writes to it.
 - **Forged results are ignored.** The harness tags its result line with a random per-run nonce
@@ -88,6 +89,17 @@ gets through; it can't learn or pass anything else.
   on a network only the worker can reach.
 - **The web app** sends a strict Content-Security-Policy; Monaco is bundled, not loaded from a
   CDN. The API never returns internal error details.
+
+**Guest runs** (`apps/api/src/routes/runs.ts`): people without an account may run code, in the same
+sandbox and with the same limits as everyone else.
+
+- Each IP address gets `GUEST_RUNS_PER_HOUR` (5 by default, 0 turns them off), counted before a run
+  is stored, so a burst can't get past it. The counts are in memory and restart with the API.
+- At most 10 guest runs, from everyone together, may be unfinished at once, and they wait behind the
+  runs of people with accounts. Someone with many addresses can shut out other guests, but adds at
+  most the run already in a slot to anyone else's wait.
+- They earn no points and have no history. A request with an ended session is refused, not run as a
+  guest, so nobody loses a solve without knowing.
 
 **Accounts** (`apps/api/src/auth.ts`, `routes/auth.ts`):
 
