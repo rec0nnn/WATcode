@@ -69,6 +69,8 @@ function ProblemWorkspace({ problem, owner }: { problem: ProblemDetail; owner: D
   const [confirmingReset, setConfirmingReset] = useState(false);
   const { phase, run, running, guestRunsLeft } = useRun();
   const { user } = useAuth();
+  // The API's word comes first: a session can end while the page still shows someone signed in.
+  const guest = user === null || guestRunsLeft !== null;
   const queryClient = useQueryClient();
   const course = courseById(problem.course);
 
@@ -211,7 +213,7 @@ function ProblemWorkspace({ problem, owner }: { problem: ProblemDetail; owner: D
                   Reset
                 </button>
               )}
-              {(user === null || guestRunsLeft !== null) && <GuestNote runsLeft={guestRunsLeft} />}
+              {guest && <GuestNote runsLeft={guestRunsLeft} />}
               <button
                 type="button"
                 className="primary"
@@ -231,7 +233,7 @@ function ProblemWorkspace({ problem, owner }: { problem: ProblemDetail; owner: D
             family={languageFamily(problem.language)}
           />
         </section>
-        <RunPanel phase={phase} graded />
+        <RunPanel phase={phase} graded guest={guest} />
         {user && <HistoryPanel slug={problem.slug} onOpen={setCode} />}
       </div>
     </main>

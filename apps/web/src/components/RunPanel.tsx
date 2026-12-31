@@ -11,7 +11,15 @@ const PHASE_TEXT: Record<RunState | 'submitting', string> = {
 };
 
 /** The results area: a hint before the first run, progress while running, then the result. */
-export function RunPanel({ phase, graded }: { phase: RunPhase; graded: boolean }) {
+export function RunPanel({
+  phase,
+  graded,
+  guest,
+}: {
+  phase: RunPhase;
+  graded: boolean;
+  guest: boolean;
+}) {
   return (
     <section className="results-pane" aria-label="Results" aria-live="polite">
       <h2>Results</h2>
@@ -32,6 +40,7 @@ export function RunPanel({ phase, graded }: { phase: RunPhase; graded: boolean }
         <ResultPanel
           result={phase.view.result}
           graded={graded}
+          guest={guest}
           {...(phase.view.pointsEarned === undefined
             ? {}
             : { pointsEarned: phase.view.pointsEarned })}
