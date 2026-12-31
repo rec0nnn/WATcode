@@ -89,6 +89,8 @@ function Playground({ owner }: { owner: DraftOwner }) {
   const [code, setCode] = useState(() => loadDraft(owner, draftKey(family)) ?? STARTERS[family]);
   const { phase, run, running, guestRunsLeft } = useRun();
   const { user } = useAuth();
+  // The API's word comes first: a session can end while the page still shows someone signed in.
+  const guest = user === null || guestRunsLeft !== null;
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -141,7 +143,7 @@ function Playground({ owner }: { owner: DraftOwner }) {
             </select>
           </label>
           <div className="actions">
-            {(user === null || guestRunsLeft !== null) && <GuestNote runsLeft={guestRunsLeft} />}
+            {guest && <GuestNote runsLeft={guestRunsLeft} />}
             <button
               type="button"
               className="primary"
@@ -163,7 +165,7 @@ function Playground({ owner }: { owner: DraftOwner }) {
           family={family}
         />
       </section>
-      <RunPanel phase={phase} graded={false} />
+      <RunPanel phase={phase} graded={false} guest={guest} />
     </main>
   );
 }

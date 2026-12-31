@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { isSolved, STATUS_LABELS, type RunResult, type TestResult } from '@rp/shared';
 
 function TestRow({ test }: { test: TestResult }) {
@@ -66,16 +66,47 @@ function TestList({ title, tests }: { title: string; tests: TestResult[] }) {
 }
 
 /**
+ * Under a solved problem: the points it earned or, for guests, how to earn them. Guest runs never
+ * report points, so without `guest` a guest's first solve would look like a repeat.
+ */
+function SolvedNote({ guest, pointsEarned }: { guest: boolean; pointsEarned?: number }) {
+  const { pathname } = useLocation();
+  if (guest) {
+    // Signing up brings the code along but not the solve, hence "run this again". A full page
+    // load for the same reason as in GuestNote.
+    return (
+      <p className="points-note">
+        <Link to={`/register?next=${encodeURIComponent(pathname)}`} reloadDocument>
+          Create an account
+        </Link>{' '}
+        and run this again to save it and join the leaderboard. We’ll keep your code.
+      </p>
+    );
+  }
+  return (
+    <p className="points-note">
+      {pointsEarned === undefined
+        ? 'Already solved: no new points, but well done again.'
+        : `First solve: +${String(pointsEarned)} points.`}{' '}
+      <Link to="/leaderboard">See the leaderboard</Link>
+    </p>
+  );
+}
+
+/**
  * One run's result. `graded` runs belong to a problem: they get a verdict, and the problem's
  * tests are listed apart from the student's own check-expects (which don't affect the verdict).
  */
 export function ResultPanel({
   result,
   graded,
+  guest,
   pointsEarned,
 }: {
   result: RunResult;
   graded: boolean;
+  /** Run without an account, so nothing was saved. */
+  guest: boolean;
   /** Only on the run that first solved the problem. */
   pointsEarned?: number;
 }) {
@@ -112,12 +143,7 @@ export function ResultPanel({
       </div>
 
       {solved && (
-        <p className="points-note">
-          {pointsEarned === undefined
-            ? 'Already solved: no new points, but well done again.'
-            : `First solve: +${String(pointsEarned)} points.`}{' '}
-          <Link to="/leaderboard">See the leaderboard</Link>
-        </p>
+        <SolvedNote guest={guest} {...(pointsEarned === undefined ? {} : { pointsEarned })} />
       )}
 
       {result.error && <pre className="error-box">{result.error}</pre>}
