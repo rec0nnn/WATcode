@@ -1,6 +1,7 @@
 # WATcode
 
 [![CI](https://github.com/rec0nnn/WATcode/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rec0nnn/WATcode/actions/workflows/ci.yml)
+[Live Site](https://watcode.reconchen.ca/)
 
 LeetCode-style practice for the University of Waterloo's core CS courses, in your browser. Every
 submission is graded by public and hidden tests in a throwaway, locked-down container, and solved
