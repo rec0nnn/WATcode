@@ -197,7 +197,8 @@ button.link.danger {
   gap: 0.75rem;
 }
 
-.confirm {
+.confirm,
+.guest-note {
   font-size: 0.85rem;
 }
 

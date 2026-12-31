@@ -10,6 +10,12 @@ export interface RunJobData {
 }
 
 /**
+ * BullMQ priority of guest runs. Jobs without a priority go first, so a guest never keeps someone
+ * with an account waiting in the queue.
+ */
+export const GUEST_RUN_PRIORITY = 1;
+
+/**
  * Options for every run job. The API uses them when queueing, and the worker reads `attempts`
  * to tell a retry from a final failure.
  */

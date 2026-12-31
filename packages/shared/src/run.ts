@@ -110,6 +110,13 @@ export const isOutputTest = (test: ProblemTest): test is OutputTest => 'call' in
 export const RUN_STATES = ['queued', 'running', 'done', 'failed'] as const;
 export type RunState = (typeof RUN_STATES)[number];
 
+/** What POST /api/runs returns: the id to poll. */
+export interface RunAccepted {
+  id: string;
+  /** Present only on a guest run: how many more this address may start for now. */
+  guestRunsLeft?: number;
+}
+
 /** What GET /api/runs/:id returns. `result` is present once state is "done". */
 export interface RunView {
   id: string;

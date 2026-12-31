@@ -23,12 +23,6 @@ describe('runs API', () => {
   const get = (url: string, as: string | null = cookie) =>
     t.app.inject({ method: 'GET', url, headers: as ? { cookie: as } : {} });
 
-  it('requires an account to run anything', async () => {
-    const res = await post({ language: 'bsl', code: '1' }, null);
-    expect(res.statusCode).toBe(401);
-    expect(t.db.submissions.size).toBe(0);
-  });
-
   it('refuses new runs with 503 while the queue is full, and stores nothing', async () => {
     for (let i = 0; i < 3; i++) {
       expect((await post({ language: 'bsl', code: '1' })).statusCode).toBe(202);
@@ -144,8 +138,8 @@ describe('runs API', () => {
     expect((await get(`/api/runs/${id}`, other)).statusCode).toBe(404);
     expect((await get(`/api/submissions/${id}`, other)).statusCode).toBe(404);
     expect((await get(`/api/problems/${DOUBLE.slug}/submissions`, other)).json()).toEqual([]);
-    // Signed out: 401 everywhere.
-    expect((await get(`/api/runs/${id}`, null)).statusCode).toBe(401);
+    // Signed out: the run is just as absent, and nothing with code in it answers at all.
+    expect((await get(`/api/runs/${id}`, null)).statusCode).toBe(404);
     expect((await get(`/api/submissions/${id}`, null)).statusCode).toBe(401);
   });
 
@@ -174,6 +168,125 @@ describe('runs API', () => {
 
   it('has a health check', async () => {
     expect((await get('/api/health', null)).json()).toEqual({ ok: true });
+  });
+});
+
+describe('guest runs', () => {
+  type App = ReturnType<typeof testApp>;
+  let t: App;
+  afterEach(() => t.app.close());
+
+  const PLAYGROUND = { language: 'bsl', code: '1' };
+  const post = (over: { payload?: object; cookie?: string; ip?: string } = {}) =>
+    t.app.inject({
+      method: 'POST',
+      url: '/api/runs',
+      payload: over.payload ?? PLAYGROUND,
+      headers: over.cookie ? { cookie: over.cookie } : {},
+      remoteAddress: over.ip ?? '203.0.113.1',
+    });
+  const get = (url: string, cookie?: string) =>
+    t.app.inject({ method: 'GET', url, headers: cookie ? { cookie } : {} });
+
+  it('runs code for nobody in particular, behind the runs of people with accounts', async () => {
+    t = testApp({ guestRunsPerHour: 2 });
+    const res = await post({ payload: { problemSlug: DOUBLE.slug, code: '1' } });
+    expect(res.statusCode).toBe(202);
+    const { id, guestRunsLeft } = res.json<{ id: string; guestRunsLeft: number }>();
+    expect(guestRunsLeft).toBe(1);
+    expect(t.db.submissions.get(id)).toMatchObject({ userId: null, problemId: 1 });
+    expect(t.queue.guests).toEqual([id]);
+
+    const mine = await post({ cookie: await t.signUp() });
+    expect(mine.json()).not.toHaveProperty('guestRunsLeft');
+    expect(t.queue.guests).toEqual([id]);
+  });
+
+  it('shows a guest their result, but never code, history or solves', async () => {
+    t = testApp();
+    const { id } = (await post()).json<{ id: string }>();
+    expect((await get(`/api/runs/${id}`)).json()).toEqual({ id, state: 'queued' });
+    expect((await get(`/api/submissions/${id}`)).statusCode).toBe(401);
+    expect((await get(`/api/problems/${DOUBLE.slug}/submissions`)).statusCode).toBe(401);
+    expect((await get('/api/me/solved')).statusCode).toBe(401);
+    // Not even to someone with an account: it isn't theirs.
+    const cookie = await t.signUp();
+    expect((await get(`/api/runs/${id}`, cookie)).statusCode).toBe(404);
+    expect((await get(`/api/submissions/${id}`, cookie)).statusCode).toBe(404);
+  });
+
+  it('refuses an address that has used its runs, storing nothing, and nobody else', async () => {
+    t = testApp({ guestRunsPerHour: 2 });
+    // At the same moment, so the limit can't be beaten by not waiting for answers.
+    const codes = (await Promise.all([post(), post(), post(), post()])).map((r) => r.statusCode);
+    expect(codes.sort()).toEqual([202, 202, 429, 429]);
+    expect(t.db.submissions.size).toBe(2);
+
+    const res = await post();
+    expect(Number(res.headers['retry-after'])).toBeGreaterThan(3_000);
+    expect(res.json<{ error: string }>().error).toMatch(/guest runs.*account.*60 minutes/);
+
+    expect((await post({ ip: '203.0.113.2' })).statusCode).toBe(202);
+    expect((await post({ cookie: await t.signUp() })).statusCode).toBe(202);
+  });
+
+  it('counts only runs that were accepted', async () => {
+    t = testApp({ guestRunsPerHour: 1 });
+    expect((await post({ payload: { language: 'nope', code: '1' } })).statusCode).toBe(400);
+    expect((await post({ payload: { problemSlug: 'nope', code: '1' } })).statusCode).toBe(404);
+    expect((await post()).statusCode).toBe(202);
+    expect((await post()).statusCode).toBe(429);
+  });
+
+  it('holds back guests, but not accounts, while many guest runs are unfinished', async () => {
+    t = testApp({ guestRunsPerHour: 1, maxPendingRuns: 100 });
+    for (let i = 1; i <= 10; i++) {
+      expect((await post({ ip: `203.0.113.${i}` })).statusCode).toBe(202);
+    }
+    const res = await post({ ip: '203.0.113.99' });
+    expect(res.statusCode).toBe(503);
+    expect(res.headers['retry-after']).toBe('10');
+    expect(t.db.submissions.size).toBe(10);
+    expect((await post({ cookie: await t.signUp() })).statusCode).toBe(202);
+
+    // Being turned away didn't use up the guest's one run.
+    for (const s of t.db.submissions.values()) s.view = { ...s.view, state: 'done' };
+    expect((await post({ ip: '203.0.113.99' })).statusCode).toBe(202);
+  });
+
+  it('gives the run back when it could not be queued', async () => {
+    let down = true;
+    const working = fakeQueue().queue;
+    t = testApp({
+      guestRunsPerHour: 1,
+      runQueue: {
+        ...working,
+        enqueue: (id, opts) =>
+          down ? Promise.reject(new QueueUnavailableError(null)) : working.enqueue(id, opts),
+      },
+    });
+    expect((await post()).statusCode).toBe(503);
+    down = false;
+    expect((await post()).statusCode).toBe(202);
+  });
+
+  it('never turns an ended session into a guest run, which would earn no points', async () => {
+    t = testApp();
+    const cookie = await t.signUp();
+    t.db.sessions.clear();
+    const res = await post({ cookie });
+    expect(res.statusCode).toBe(401);
+    expect(res.json<{ error: string }>().error).toMatch(/signed out/);
+    expect(t.db.submissions.size).toBe(0);
+    // The dead cookie goes, so the next run can be a guest run.
+    expect(res.cookies.find((c) => c.name === 'rp_session')?.value).toBe('');
+  });
+
+  it('can be turned off, and then requires an account to run anything', async () => {
+    t = testApp({ guestRunsPerHour: 0 });
+    expect((await post()).statusCode).toBe(401);
+    expect(t.db.submissions.size).toBe(0);
+    expect(t.queue.queued).toEqual([]);
   });
 });
 

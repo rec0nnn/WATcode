@@ -8,8 +8,8 @@ import {
   type LanguageLevel,
 } from '@rp/shared';
 import { CodeEditor } from '../components/CodeEditor.tsx';
+import { GuestNote } from '../components/GuestNote.tsx';
 import { RunPanel } from '../components/RunPanel.tsx';
-import { SignInPrompt } from '../components/SignInPrompt.tsx';
 import { useAuth } from '../hooks/useAuth.ts';
 import { useRun } from '../hooks/useRun.ts';
 import { useTitle } from '../hooks/useTitle.ts';
@@ -87,7 +87,7 @@ function Playground({ owner }: { owner: DraftOwner }) {
   });
   const family = languageFamily(language);
   const [code, setCode] = useState(() => loadDraft(owner, draftKey(family)) ?? STARTERS[family]);
-  const { phase, run, running } = useRun();
+  const { phase, run, running, guestRunsLeft } = useRun();
   const { user } = useAuth();
 
   useEffect(() => {
@@ -111,7 +111,8 @@ function Playground({ owner }: { owner: DraftOwner }) {
   };
 
   const submit = useCallback(() => {
-    if (user) void run({ language, code });
+    // Undefined: we couldn't find out who is signed in. Null is a guest, who may run code too.
+    if (user !== undefined) void run({ language, code });
   }, [user, run, language, code]);
 
   return (
@@ -139,19 +140,18 @@ function Playground({ owner }: { owner: DraftOwner }) {
               </optgroup>
             </select>
           </label>
-          {user === null ? (
-            <SignInPrompt />
-          ) : (
+          <div className="actions">
+            {(user === null || guestRunsLeft !== null) && <GuestNote runsLeft={guestRunsLeft} />}
             <button
               type="button"
               className="primary"
               onClick={submit}
-              disabled={running || !user}
+              disabled={running || user === undefined}
               aria-keyshortcuts="Control+Enter"
             >
               {running ? 'Running…' : 'Run ▸'}
             </button>
-          )}
+          </div>
         </div>
         {/* Keyed by family, so the editor switches grammar and editing rules cleanly. */}
         <CodeEditor

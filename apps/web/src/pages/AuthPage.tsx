@@ -41,7 +41,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <p className="muted">
         {registering
           ? 'An account keeps your submissions and the problems you’ve solved. Just a username: no email needed.'
-          : 'Sign in to run code and see your past submissions.'}
+          : 'Sign in to save your progress, earn points and see your past submissions.'}
       </p>
       <form className="auth-form" onSubmit={submit}>
         <label>

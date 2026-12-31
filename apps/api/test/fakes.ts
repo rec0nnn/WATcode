@@ -25,7 +25,7 @@ export const DOUBLE: ProblemDetail = {
 };
 
 interface StoredSubmission {
-  userId: string;
+  userId: string | null;
   problemId: number | null;
   language: LanguageLevel;
   code: string;
@@ -41,7 +41,7 @@ export function fakeStore() {
   const leaderboardCalls: { course?: CourseId; page: number; viewerId: string | null }[] = [];
   const sessions = new Map<string, { userId: string; expiresAt: Date }>();
   const usernameOf = (id: string) => [...users].find(([, u]) => u.id === id)?.[0];
-  const own = (id: string, userId: string) => {
+  const own = (id: string, userId: string | null) => {
     const s = submissions.get(id);
     return s?.userId === userId ? s : undefined;
   };
@@ -162,9 +162,12 @@ export function fakeStore() {
 /** In-memory stand-in for the BullMQ queue. */
 export function fakeQueue() {
   const queued: string[] = [];
+  /** Those of `queued` that were queued as guest runs. */
+  const guests: string[] = [];
   const queue: RunQueue = {
-    enqueue: (id) => {
+    enqueue: (id, { guest } = { guest: false }) => {
       queued.push(id);
+      if (guest) guests.push(id);
       return Promise.resolve();
     },
     // Every queued job counts as pending: the fake never runs anything.
@@ -172,7 +175,7 @@ export function fakeQueue() {
     workers: () => Promise.resolve(1),
     close: () => Promise.resolve(),
   };
-  return { queue, queued };
+  return { queue, queued, guests };
 }
 
 /** The app with fake dependencies, plus a helper to sign a user up and get their cookie. */
@@ -185,6 +188,7 @@ export function testApp(overrides: Partial<AppDeps> = {}) {
     maxPendingRuns: 10,
     maxPendingRunsPerUser: 10,
     maxSignupsPerHour: 100,
+    guestRunsPerHour: 5,
     cookieSecure: false,
     ...overrides,
   });
