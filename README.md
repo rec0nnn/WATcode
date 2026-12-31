@@ -20,8 +20,7 @@ problems earn points on a leaderboard.
 
 WATcode is an independent student project, not affiliated with or endorsed by the University of
 Waterloo. No problem is taken from UW assignments, exams or notes; some resemble well-known
-exercises, written in our own words. It started as "Racket Practice", so the compose project,
-database and packages keep that name.
+exercises, written in our own words.
 
 ## Quick start
 
